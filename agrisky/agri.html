@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>农业气象 · AgriSky 云稼</title>
+<link rel="stylesheet" href="assets/base.css"/>
+</head>
+<body>
+<div id="hdr"></div>
+
+<main class="wrap">
+  <div class="phead">
+    <div class="eyebrow">02 · 农业气象</div>
+    <h1 id="h1">23 个样点里，8 个条件不利</h1>
+    <p class="lede">
+      这里看的是已经发生的事：近 30 天的水热条件，跟同一地点 1991–2020 年同期比，按固定规则打分。
+      气候条件不利不等于减产，还要看品种、灌溉，以及眼下处在哪个生育期。
+      下面季节循环那一节另取一套更大的样本——110 个产区样板，按各国产量排位取点，回答的是「常年长什么样」，不是「眼下怎么样」。
+    </p>
+  </div>
+
+  <div class="kpi" id="kpi" style="margin-top:24px"></div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="n">种</span><h2>按品种看</h2><span class="line"></span>
+      <span class="hint">色条为各等级产区占比</span></div>
+    <div class="ccards" id="crops"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="n">表</span><h2>产区明细</h2><span class="line"></span></div>
+    <div class="search">
+      <input id="q" type="search" placeholder="搜作物或产区，如 玉米 / 新疆 / 巴西"/>
+      <span class="qhint" id="qhint"></span>
+    </div>
+    <div class="tbl-card"><div class="tbl-scroll">
+      <table id="reg">
+        <thead><tr>
+          <th style="width:62px">品种</th><th style="width:154px">产区</th>
+          <th style="width:96px">农事阶段</th>
+          <th style="width:106px">30 天降水</th><th style="width:72px">距平</th>
+          <th style="width:96px">30 天均温</th><th style="width:66px">距平</th>
+          <th style="width:82px">水分盈亏</th><th style="width:60px">风险</th><th>主要判据</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div></div>
+    <p class="note">
+      <b>判据固定可复核</b>：降水距平 ≤ −35% 记 2 分、≤ −20% 记 1 分；≥ +60% 记 2 分、≥ +30% 记 1 分；
+      |均温距平| ≥ 2℃ 记 2 分；水分盈亏 ≤ −15mm 记 1 分。累计 ≥4 为高风险、3 为中高、1–2 为中、0 为低。
+      完整规则见「知识科普」F 卡。
+    </p>
+    <p class="note">
+      <b>取样口径</b>：美国 8 个（玉米带 4、大豆 1、小麦 2、棉花 1），巴西 5 个（大豆 3、玉米 1、白糖 1），
+      中国 3 个，乌克兰、俄罗斯、阿根廷、印度、泰国、印尼、马来各 1 个，合计 23 个样点。
+    </p>
+    <p class="note">
+      <b>缺测说明</b>：水分盈亏依赖参考蒸散（ET₀）。本轮 23 个样点里有 5 个没取到 ET₀——那空沙旺、石河子、
+      拉伯克、柔佛、廖内，该列留空、这一项也不计分，所以这 5 个点的风险分只会偏低不会偏高，其余 18 点计分完整。
+    </p>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="n">季</span><h2>分品种的季节循环</h2><span class="line"></span>
+      <span class="hint">灰带＝1991–2020 同月最小到最大，虚线＝常年，实线＝2026</span></div>
+    <p class="lede" style="margin:0 0 12px" id="seas-lede"></p>
+    <div class="tabs" id="ctabs"></div>
+    <div class="chips" id="cchips"></div>
+    <div class="seas-grid" id="seas"></div>
+    <p class="note">
+      <b>取样口径</b>：美国按产量取前 8 位州（玉米带、大豆带、小麦区、棉花带各 8 个），中国与巴西各取前 5，
+      其余国家不少于 2 个；玉米、大豆、小麦、白糖、棉花、棕榈油合计 110 个点。点位落在主产区的代表站点上，不是行政区平均。
+    </p>
+    <p class="note">
+      <b>深度口径</b>：土壤湿度用 MERRA-2 的表层（0–5cm）与根区（0–100cm）饱和度，不是 ERA5-Land 的 10cm / 20cm 单层。
+      两者趋势一致，但绝对值和振幅不同，跨站比较要看形状而非数值。序列截至 2026 年 11 月：10 月及以前取 POWER 月度产品，
+      11 月的月度产品到 12/04 仍未发布（接口返回 -999），改用同一套 MERRA-2 逐日格点聚合，温度取月均、降水求和、土壤湿度取月均，
+      与常年气候态同源，只是聚合层级不同。
+    </p>
+    <p class="note">
+      <b>      「热心市民关注」那一栏</b>：五个城市按城区坐标取格点（不是全市平均），气温与降水季节循环用 NASA POWER
+      月度序列，未来 15 天用 Open-Meteo 的逐日预报（ECMWF 与 GFS 混合）。月度数据滞后约一个月，所以「今年」那条线
+      画到 11 月为止（11 月由逐日聚合补齐）；15 天预报是模式输出，第 10 天以后只能看趋势。
+    </p>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="n">温</span><h2>中国玉米产区积温</h2><span class="line"></span>
+      <span class="hint">4 月 1 日–10 月 15 日 · ≥10℃ 活动积温</span>
+      <div class="toggle" id="gdd-tg" style="margin-left:auto">
+        <button class="on" data-mode="bar">逐年总量</button>
+        <button data-mode="curve">生长季累积</button>
+      </div></div>
+    <p class="lede" style="margin:0 0 14px" id="gdd-lede"></p>
+    <div class="gdd-grp"><h3>东北与内蒙古 · 春玉米</h3>
+      <span>4 月下旬播种，4/1 起算与播期起算基本重合，两种口径差 140–320℃·d</span></div>
+    <div class="gdd-grid" id="gdd-a"></div>
+    <div class="gdd-grp"><h3>黄淮海 · 夏玉米</h3>
+      <span>6 月中旬播种，4/1 起算会把小麦季的热量算进来，故卡内另列播期口径</span></div>
+    <div class="gdd-grid" id="gdd-b"></div>
+    <p class="note">
+      <b>测算口径</b>：日均温 =（Tmax + Tmin）/ 2；Tmax 高于 30℃ 按 30℃ 计（超过 30℃ 对玉米灌浆无增量，
+      美式 GDD 通行处理），Tmin 低于 10℃ 按 10℃ 计；日均温 ≥10℃ 的日才计入，<b>活动积温</b>为日均温之和，
+      <b>有效积温</b>为日均温减 10℃ 之和。窗口统一取 4 月 1 日–10 月 15 日共 198 天，是「生长季热量资源」口径，
+      各产区可比；常年值为 1991–2020 同期平均，区间为这 30 年的最小到最大。
+    </p>
+    <p class="note">
+      <b>两种看法</b>：逐年总量回答「这一季攒了多少」，生长季累积回答「什么时候攒到的」——
+      后者横轴是 4 月 1 日到 10 月 15 日，灰带为 1991–2020 同期累积的最小到最大，橙虚线是常年，蓝线是 2026。
+      两条线拉开最早的位置，就是这一季偏快或偏慢开始的地方。柱状图横轴为 2011–2026 年（标签是年份后两位），
+      橙色虚线是常年值。每个点代表一个气候段，不是全省平均。
+    </p>
+  </div>
+</main>
+
+<div class="wrap"><div class="foot" id="ftr"></div></div>
+
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script>
+window.__pageInit = function () {
+  const D = window.DATA, AG = D.agri, M = D.meta;
+  const { pct } = window.AGS;
+
+  const RK = { '高': 'rh', '中高': 'rm', '中': 'rn', '低': 'rl' };
+  const RC = { '高': 'var(--warm)', '中高': '#d9852b', '中': 'var(--b500)', '低': 'var(--green)' };
+
+  const n = AG.regions.length;
+  const risky = AG.count['高'] + AG.count['中高'];
+  const driest = [...AG.regions].sort((a, b) => a.pa - b.pa)[0];
+  const warmest = [...AG.regions].sort((a, b) => b.ta - a.ta)[0];
+
+  document.getElementById('h1').textContent = `${n} 个样点里，${risky} 个条件不利`;
+
+  document.getElementById('kpi').innerHTML = `
+    <div class="k"><div class="lb">监测样点</div><div class="vv num">${n}<small>个样点</small></div>
+      <div class="dd">覆盖 ${Object.keys(AG.by_crop).length} 个品种 · ${M.obs_end} 实况</div></div>
+    <div class="k"><div class="lb">高 / 中高风险</div><div class="vv num">${risky}<small>个</small></div>
+      <div class="dd">占 ${Math.round(risky / n * 100)}%，其中北美 ${AG.regions.filter(r => r.group === '北美' && (r.risk === '高' || r.risk === '中高')).length} 个</div></div>
+    <div class="k"><div class="lb">最干产区</div><div class="vv num">${driest.pa}<small>%</small></div>
+      <div class="dd">${driest.name} · 30 天仅 ${driest.p}mm（常年 ${driest.p_clim}mm）</div></div>
+    <div class="k"><div class="lb">最暖距平</div><div class="vv num">+${warmest.ta}<small>℃</small></div>
+      <div class="dd">${warmest.name} · 均温 ${warmest.t}℃（常年 ${warmest.t_clim}℃）</div></div>`;
+
+  const order = ['玉米', '大豆', '小麦', '白糖', '棉花', '棕榈油'];
+  document.getElementById('crops').innerHTML = order.filter(c => AG.by_crop[c]).map(c => {
+    const d = AG.by_crop[c];
+    const cnt = { '高': 0, '中高': 0, '中': 0, '低': 0 };
+    d.risks.forEach(r => cnt[r]++);
+    const bar = ['高', '中高', '中', '低'].map(k =>
+      `<i style="width:${cnt[k] / d.n * 100}%;background:${RC[k]}"></i>`).join('');
+    const worstTag = `<span class="tag ${RK[d.worst]}">${d.worst}风险</span>`;
+    const flags = [...new Set(d.flags)].slice(0, 3);
+    return `<div class="crop">
+      <div class="ch"><h3>${c}</h3>${worstTag}</div>
+      <div class="mn">30 天实况 ${d.n} 点 · 平均风险分 ${d.avg} · 季节样板 ${(D.seas ? Object.values(D.seas).filter(v => v.crop === c).length : 0)} 个</div>
+      <div class="bar">${bar}</div>
+      <ul>${flags.map(f => `<li>${f}</li>`).join('')}</ul>
+    </div>`;
+  }).join('');
+
+  document.querySelector('#reg tbody').innerHTML = AG.regions.map(r => `
+    <tr data-k="${r.crop} ${r.name} ${r.ctry}">
+      <td><b>${r.crop}</b></td>
+      <td>${r.name}<span class="sm">${r.ctry}</span></td>
+      <td style="color:var(--ink-3);font-size:11.5px;white-space:nowrap">${r.stage}</td>
+      <td class="num">${r.p} mm<span class="sm">常年 ${r.p_clim}</span></td>
+      <td class="num ${r.pa < 0 ? 'w-neg' : 'w-pos'}">${pct(r.pa)}</td>
+      <td class="num">${r.t}℃<span class="sm">常年 ${r.t_clim}</span></td>
+      <td class="num ${r.ta < 0 ? 'w-pos' : 'w-neg'}">${r.ta > 0 ? '+' : ''}${r.ta}℃</td>
+      <td class="num ${r.wb < 0 ? 'w-neg' : ''}">${r.wb == null ? '—' : r.wb + ' mm'}</td>
+      <td><span class="tag ${RK[r.risk]}">${r.risk}</span></td>
+      <td style="font-size:11.5px;color:var(--ink-3)">${r.flags.join('、') || '无明显异常'}</td>
+    </tr>`).join('');
+
+
+  /* ---------- 分品种季节循环 ---------- */
+  const SEAS = D.seas || {};
+  const METRICS = [
+    { k: 't', label: '气温', unit: '℃', color: '#d0403c', fmt: v => Math.round(v), dec: 1 },
+    { k: 'p', label: '降水', unit: 'mm/月', color: '#2a86d6', fmt: v => Math.round(v), dec: 0 },
+    { k: 'sm10', label: '表层湿度 0–5cm', unit: '%', color: '#c98a2b', fmt: v => Math.round(v), dec: 0 },
+    { k: 'sm20', label: '根区湿度 0–100cm', unit: '%', color: '#2f7d5f', fmt: v => Math.round(v), dec: 0 },
+  ];
+  const CROPS = ['玉米', '大豆', '小麦', '白糖', '棉花', '棕榈油'];
+  const CITY_TAB = '热心市民关注';
+  const CITY = (D.cities && D.cities.list) || [];
+  const CT = D.cities || {};
+  const CTRY_ORDER = ['美国', '中国', '巴西', '阿根廷', '乌克兰', '俄罗斯', '印度', '泰国', '印尼', '马来', '澳大利亚'];
+  let curCrop = (location.hash === '#city' && CITY.length) ? CITY_TAB : CROPS[0], curCtry = '全部';
+
+  const ALL = Object.values(SEAS);
+
+  function setLede(c) {
+    document.getElementById('seas-lede').innerHTML = c === CITY_TAB
+      ? `${CITY.length} 个城市，看的是<b>住在这里的人</b>最关心的两件事：常年这时候该多少度，和接下来半个月要不要加衣服。` +
+        `左边两张是 1991–2020 的气温与降水季节循环，右边是未来 15 天的逐日预报。`
+      : `${ALL.length} 个产区样板，按产量排位取样：<b>美国取前 8，中国、巴西各取前 5</b>，其余国家不少于 2 个。` +
+        `下面每张卡是同一个点的四条曲线——气温、降水、表层与根区湿度，各自跟 1991–2020 的同期比。`;
+  }
+
+  function lastVal(arr) {
+    for (let i = arr.length - 1; i >= 0; i--) if (arr[i] != null) return [i, arr[i]];
+    return [-1, null];
+  }
+
+  function card(o) {
+    const figs = METRICS.map((m, mi) => {
+      const s = o[m.k];
+      const [li, lv] = lastVal(s.last);
+      const cv = s.clim[li];
+      const dv = lv != null && cv != null ? lv - cv : null;
+      const unit = m.unit === '%' ? '%' : m.unit === '℃' ? '℃' : 'mm';
+      const sub = lv == null ? '—' :
+        `${li + 1}月 ${lv.toFixed(m.dec)}${unit}` +
+        (dv == null ? '' : `（${dv > 0 ? '+' : ''}${dv.toFixed(m.dec)}）`);
+      return `<figure>
+        <figcaption><span>${m.label}</span><b>${sub}</b></figcaption>
+        <canvas data-r="${o.crop}·${o.name}" data-m="${mi}"></canvas>
+      </figure>`;
+    }).join('');
+    return `<div class="rg">
+      <div class="rg-h"><h3>${o.name}</h3>${o.note ? `<span class="rg-tag">${o.note}</span>` : ''}</div>
+      <div class="rg-s">${o.ctry} · ${o.grp}</div>
+      <div class="quad">${figs}</div>
+    </div>`;
+  }
+
+  /* ---------- 热心市民关注：城市气温 ---------- */
+  const CITY_NOTE = {
+    '佛山': '12/04–12/08 是这半月最暖的一段：日均温从 24.9℃ 抬到 26.0℃，12/07 夜里最低还有 24.2℃。' +
+      '转折在 12/10——一天 99.9mm 的雨，把日均温从 12/09 的 23.3℃ 压到 16.8℃，12/11 再降到 15.1℃；' +
+      '12/12–12/13 回到 17℃ 上下。真正的冷在后头：12/16 日均温只剩 10.8℃，12/17 早上 9.3℃ 是窗口最低，12/18 又倒了 25.2mm。' +
+      '半月 264.4mm、13 个雨日，光 12/10 一天就占了近四成。',
+    '深圳': '暖得稳、退得也慢：12/07 夜里 24.0℃ 是窗口最高，12/10 才掉到 17.5℃ 的日均温，12/12–12/13 又回到 18.6–20.0℃。' +
+      '冷空气后段才到——12/15 起最低 11.5℃，12/16 日均温 12.5℃、早上 10.8℃ 是半月最低，比佛山高 1.5℃，' +
+      '靠海这一头对冷空气总是慢半拍。半月只有 61.7mm 雨、8 个雨日，不到佛山四分之一，一半以上就是 12/08–12/09 那两场。',
+    '东莞': '和佛山同一步调，雨更集中：12/06 日均温 26.0℃ 是最高、12/07 夜里 24.3℃；12/09 一场 33.0mm、12/10 再 67.8mm，' +
+      '两天 100.8mm，日均温从 12/09 的 23.0℃ 两天掉到 12/11 的 15.8℃。12/16 日均温 11.8℃、12/17 早上 10.1℃ 是窗口最低，' +
+      '12/18 还有 35.7mm。半月 235.2mm、12 个雨日——冬种和菜地这会儿要防的是渍水，不是缺水。',
+    '上海徐汇': '12/05–12/06 是这半月最反常的两天：日均温都是 20.7℃，12/06 白天冲到 27.6℃、夜里还有 16.7℃。' +
+      '12/07 一场 23.0mm 的雨把日均温打到 16.3℃，三天后 12/10 只剩 7.5℃；12/12–12/13 短暂回到 10℃ 出头，' +
+      '12/15 起再下一台阶——12/16 日均温 5.5℃、12/17 早上 3.2℃ 是窗口最低。半月 67.1mm、11 个雨日，' +
+      '雨量在五城里只比深圳多，但雨日多、晴天少，湿冷的感觉会更明显。',
+    '杭州': '比上海更极端：12/06 日均温 22.2℃、白天 29.3℃、夜里 17.4℃，是五城窗口最高；12/08 一场 24.7mm 的雨，' +
+      '日均温三天从 22.2℃ 跌到 9.4℃。中段在 8–10℃ 徘徊，12/15 起再降：12/16 日均温 3.1℃、白天只有 3.9℃、' +
+      '12/16–12/17 早上 2.5℃ 是窗口最低，比上海还低 0.7℃。半月 99.1mm、12 个雨日，前期捂得太暖、跌得太快，苗和人都得留个缓冲。',
+  };
+
+  function cityCard(c, i) {
+    const t = c.t, p = c.p;
+    const nMon = t.last.filter(v => v != null).length;
+    const pYear = p.clim.reduce((a, b) => a + (b || 0), 0);
+    return `<div class="rg city">
+      <div class="rg-h"><h3>${c.name}</h3><span class="rg-tag">${c.prov}</span></div>
+      <div class="rg-s">${c.note} · ${c.lat.toFixed(2)}°N ${c.lon.toFixed(2)}°E · 12 月常年 ${t.clim[11].toFixed(1)}℃ · 今年前 ${nMon} 个月均温偏高 ${c.ytd_dev}℃</div>
+      <div class="cq">
+        <figure>
+          <figcaption><span>气温季节循环</span><b>1 月 ${t.clim[0].toFixed(1)} / 7 月 ${t.clim[6].toFixed(1)}℃</b></figcaption>
+          <canvas data-ci="${i}" data-ck="t"></canvas>
+        </figure>
+        <figure>
+          <figcaption><span>降水季节循环</span><b>常年合计 ${Math.round(pYear)} mm</b></figcaption>
+          <canvas data-ci="${i}" data-ck="p"></canvas>
+        </figure>
+        <figure class="w">
+          <figcaption><span>未来 15 天</span><b>最高 ${c.f15.txm} / 最低 ${c.f15.tnm}℃ · 累计 ${c.f15.rain} mm</b></figcaption>
+          <canvas data-ci="${i}" data-ck="f"></canvas>
+        </figure>
+      </div>
+      <p class="cq-note">${CITY_NOTE[c.name] || ''}</p>
+    </div>`;
+  }
+
+  function renderCity() {
+    document.getElementById('cchips').innerHTML = '';
+    document.getElementById('seas').innerHTML = CITY.map(cityCard).join('');
+    document.querySelectorAll('#seas canvas').forEach(cv => {
+      const c = CITY[+cv.dataset.ci], k = cv.dataset.ck;
+      if (k === 'f') {
+        window.AGS.f15Chart(cv, Object.assign({ pfloor: 10 }, c.f15));
+      } else {
+        window.AGS.bandChart(cv, {
+          clim: c[k].clim, min: c[k].min, max: c[k].max, last: c[k].last,
+          color: k === 't' ? '#d0403c' : '#2a86d6', fmt: v => Math.round(v), ticks: 3,
+        });
+      }
+    });
+  }
+
+  function renderCrop(c) {
+    setLede(c);
+    if (c === CITY_TAB) { renderCity(); return; }
+    const items = ALL.filter(o => o.crop === c);
+    const nCtry = {};
+    items.forEach(o => nCtry[o.ctry] = (nCtry[o.ctry] || 0) + 1);
+
+    document.getElementById('cchips').innerHTML = ['全部', ...CTRY_ORDER.filter(k => nCtry[k])]
+      .map(k => `<button data-k="${k}" class="${k === curCtry ? 'on' : ''}">${k}` +
+        `<small>${k === '全部' ? items.length : nCtry[k]}</small></button>`).join('');
+    document.querySelectorAll('#cchips button').forEach(b => {
+      b.addEventListener('click', () => {
+        curCtry = b.dataset.k;
+        renderCrop(curCrop);
+      });
+    });
+
+    const show = curCtry === '全部' ? items : items.filter(o => o.ctry === curCtry);
+    const order = CTRY_ORDER.filter(k => show.some(o => o.ctry === k));
+    document.getElementById('seas').innerHTML = order.map(k => `
+      <div class="ctry-h"><span>${k}</span><small>${show.filter(o => o.ctry === k).length} 个产区</small></div>
+      ${show.filter(o => o.ctry === k).map(card).join('')}`).join('');
+
+    document.querySelectorAll('#seas canvas').forEach(cv => {
+      const o = SEAS[cv.dataset.r], m = METRICS[+cv.dataset.m];
+      window.AGS.bandChart(cv, {
+        clim: o[m.k].clim, min: o[m.k].min, max: o[m.k].max, last: o[m.k].last,
+        color: m.color, fmt: m.fmt, ticks: 3,
+      });
+    });
+  }
+
+  function renderTabs() {
+    const list = CROPS.filter(c => ALL.some(v => v.crop === c));
+    document.getElementById('ctabs').innerHTML =
+      list.map(c => {
+        const cnt = ALL.filter(v => v.crop === c).length;
+        return `<button data-c="${c}" class="${c === curCrop ? 'on' : ''}">${c}<small>${cnt}</small></button>`;
+      }).join('') +
+      (CITY.length ? `<button data-c="${CITY_TAB}" class="ct ${curCrop === CITY_TAB ? 'on' : ''}">${CITY_TAB}<small>${CITY.length}</small></button>` : '');
+    document.querySelectorAll('#ctabs button').forEach(b => {
+      b.addEventListener('click', () => {
+        curCrop = b.dataset.c;
+        document.querySelectorAll('#ctabs button').forEach(x => x.classList.toggle('on', x === b));
+        renderCrop(curCrop);
+      });
+    });
+  }
+
+  renderTabs();
+  renderCrop(curCrop);
+
+  /* ---------- 东北春玉米积温 ---------- */
+  const CORN = D.corn || [];
+  if (CORN.length) {
+    const hot = [...CORN].sort((a, b) => b.anom - a.anom);
+    const up = CORN.filter(c => c.anom > 0).length;
+    const down = CORN.filter(c => c.anom <= 0);
+    document.getElementById('gdd-lede').innerHTML =
+      `4 月 1 日到 10 月 15 日，${CORN.length} 个产区的活动积温` +
+      (up === CORN.length ? `<b>全部高于常年</b>。` : `有 <b>${up} 个</b>高于常年。`) +
+      `偏高最多的是 <b>${hot[0].prov}${hot[0].part}</b>（${hot[0].stn}），` +
+      `<b>+${hot[0].anom}℃·d</b>，常年 ${hot[0].clim}，` +
+      (hot[0].rank >= 98 ? `是 30 年里最高的一年；` : `落在 30 年第 ${hot[0].rank} 百分位；`) +
+      (down.length ? `低于常年的有 ${down.map(c => c.prov + c.part).join('、')}。` : `没有产区低于常年。`) +
+      `积温偏高意味着灌浆期热量充足，但也会加快生育进程、缩短灌浆时间，产量影响要看后期昼夜温差与初霜来得早晚。`;
+
+    const card = c => `
+      <div class="gdd">
+        <div class="gdd-h"><h3>${c.prov}${c.part}</h3><span>${c.stn}</span></div>
+        <div class="gdd-v num">${c.act}<small>℃·d</small>
+          <span class="tag ${c.anom >= 0 ? 'rm' : 'rn'}" style="margin-left:6px">${c.anom >= 0 ? '+' : ''}${c.anom}</span></div>
+        <div class="gdd-s">常年 ${c.clim} · 30 年 ${c.min}–${c.max}</div>
+        <div class="gdd-s">有效积温 ${c.eff} · 30 年均 ${c.eff_clim}</div>
+        ${c.sow ? `<div class="gdd-s">${c.sow.from} 播期起算 ${c.sow.act}（常年 ${c.sow.clim}）</div>` : ''}
+        <canvas data-g="${c.prov}${c.part}"></canvas>
+      </div>`;
+
+    document.getElementById('gdd-a').innerHTML = CORN.filter(c => c.sys === '春玉米').map(card).join('');
+    document.getElementById('gdd-b').innerHTML = CORN.filter(c => c.sys !== '春玉米').map(card).join('');
+
+    let gddMode = 'bar';
+    function drawGdd() {
+      document.querySelectorAll('#gdd-a canvas, #gdd-b canvas').forEach(cv => {
+        const c = CORN.find(x => x.prov + x.part === cv.dataset.g);
+        if (gddMode === 'curve' && c.curve) window.AGS.gddCurve(cv, c.curve, D.corn_days);
+        else window.AGS.gddChart(cv, c);
+      });
+    }
+    drawGdd();
+
+    document.getElementById('gdd-tg').addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b || b.dataset.mode === gddMode) return;
+      gddMode = b.dataset.mode;
+      e.currentTarget.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      drawGdd();
+    });
+  }
+
+  const q = document.getElementById('q');
+  const hint = document.getElementById('qhint');
+  q.addEventListener('input', () => {
+    const k = q.value.trim().toLowerCase();
+    let c = 0;
+    document.querySelectorAll('#reg tbody tr').forEach(tr => {
+      const hit = !k || tr.dataset.k.toLowerCase().includes(k);
+      tr.classList.toggle('hidden', !hit);
+      if (hit) c++;
+    });
+    hint.textContent = k ? `匹配 ${c} 个产区` : '';
+  });
+};
+</script>
+</body>
+</html>

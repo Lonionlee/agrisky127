@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>天气展望 · AgriSky 云稼</title>
+<link rel="stylesheet" href="assets/base.css"/>
+</head>
+<body>
+<div id="hdr"></div>
+
+<main class="wrap">
+  <div class="phead">
+    <div class="eyebrow">03 · 天气展望</div>
+    <h1>未来两周，六个区各自怎么走</h1>
+    <p class="lede">
+      每个区两张图，上面是温度距平，比常年高还是低；下面是日降水，哪天下了多少。
+      左边一周是已经发生的，右边两周是预报，中间那条浅色虚线是今天。图后面是解读，
+      再往下是这个区对应的机构原始图件——美国的 NOAA 6–10 天、中国的中央气象台 1–3 天、
+      黑海的乌克兰 15 天、南美的巴西 15 天，各归各位，不攒在一处。
+    </p>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="n">览</span><h2>六区一览</h2><span class="line"></span>
+      <span class="hint">点击跳至详解</span></div>
+    <div class="grid g3" id="overview"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="n">详</span><h2>分区详解</h2><span class="line"></span>
+      <span class="hint">图为分区内样点等权平均，区内附对应机构的原始图件</span></div>
+    <div id="list"></div>
+    <p class="note">
+      分区聚合会平滑单个样点的极端值：一个样点雨量翻几倍，并进区内四个样点的平均后往往只剩几个百分点。
+      要看单点极端，请用下方明细表（明细表随农业气象块在周二、周四更新，与本页的分区预报并不同步刷新）。
+      这一版逐日预报从 12/04 起、到 12/17 收（14 天），北美、南美两区只到 12/16（13 天），其余四区满 14 天；
+      常年同期取同样那些天做分母。窗口比上一版整体后移一天，两版数字不能逐个对比。
+    </p>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="n">窗</span><h2>关键窗口</h2><span class="line"></span></div>
+    <div class="grid g3" id="windows"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="n">表</span><h2>样点明细</h2><span class="line"></span>
+      <span class="hint">未来 14 天逐点预报</span></div>
+    <div class="tbl-card"><div class="tbl-scroll">
+      <table id="out">
+        <thead><tr>
+          <th style="width:64px">品种</th><th style="width:160px">产区</th>
+          <th style="width:112px">14 天降水</th><th style="width:74px">距平</th>
+          <th style="width:104px">14 天均温</th><th style="width:70px">距平</th><th>判读</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div></div>
+  </div>
+</main>
+
+<div class="wrap"><div class="foot" id="ftr"></div>
+  <p class="note" style="margin:10px 0 0;font-size:11.5px">
+    <b>图件时次</b>：NOAA/CPC 6–10 天展望为 12/03 发布、有效 12/09–12/13（逐日产品，12/04 09 时重抓；上一版 12/02 发布、有效 12/08–12/12）；
+    U.S. Drought Monitor 为 2026-12-01 期（12/03 发布），已替换上一期 11/24；
+    中央气象台全国降水量（12/04 06 时发布）与最高气温（12/04 07 时发布）均为 08 时起报的三期——
+    12/04 08 时—12/05 08 时、12/05 08 时—12/06 08 时、12/06 08 时—12/07 08 时，两组均于 12/04 09 时重抓。
+    干旱指标条用的是 NASA POWER 月度格点，最新到 2026-09，比 USDM 图滞后三个多月，读排位时留意这个时差。
+    乌克兰的 15 天自 12/04 起，巴西的 15 天自 12/03 起。
+  </p>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script>
+window.__pageInit = function () {
+  const D = window.DATA, OL = D.outlook, AG = D.agri;
+  const { outlookTemp, outlookRain, pct, fx } = window.AGS;
+  const GS = OL.groups;
+  const G = g => GS.find(x => x.g === g);
+
+  /* ---------------- 15 天卡（放到对应的区里） ---------------- */
+  const F15 = D.f15 || [];
+  const f15Of = ctry => F15.map((p, i) => ({ p, i })).filter(x => x.p.ctry === ctry);
+
+  function f15Card(p0, i) {
+    const p = Object.assign({}, p0, {
+      days: p0.days.slice(0, 15), p: p0.p.slice(0, 15), t: p0.t.slice(0, 15),
+      tx: p0.tx.slice(0, 15), tn: p0.tn.slice(0, 15),
+    });
+    p.rain = +(p.p.reduce((a, b) => a + (b || 0), 0)).toFixed(1);
+    p.rain7 = +(p.p.slice(0, 7).reduce((a, b) => a + (b || 0), 0)).toFixed(1);
+    p.rain8 = +(p.p.slice(7).reduce((a, b) => a + (b || 0), 0)).toFixed(1);
+    p.wet = p.p.filter(v => v && v >= 1).length;
+    const tone = p.rain >= 60 ? '水汽充足' : p.rain >= 20 ? '有一定降水' : '偏干';
+    return `<div class="cc">
+      <div class="cc-top"><div>
+        <div class="cc-name">${p.ctry} · ${p.name}</div>
+        <span class="cc-sub">未来 15 天 · ${p.days[0]} 起</span>
+      </div><div class="tag ${p.rain >= 20 ? 'rl' : 'rm'}">${tone}</div></div>
+      <div class="val num">${p.rain}<small>mm</small>
+        <span class="dg">前 7 天 ${p.rain7} · 后 8 天 ${p.rain8}</span></div>
+      <canvas id="f15c${i}" style="height:170px"></canvas>
+      <div class="legend">
+        <span><i style="background:#2a86d6"></i>日降水（左轴 mm）</span>
+        <span><i style="background:#d0403c"></i>日均温（右轴 ℃）</span>
+        <span><i style="background:rgba(208,64,60,.2)"></i>最低—最高</span>
+      </div>
+      <div class="read">
+        ${p.wet} 天有雨（≥1mm），累计 ${p.rain}mm；均温 ${p.tmean}℃，最高 ${p.txmax}℃。
+        ${p.rain < 5 ? '整段几乎没有降水，前段后段谈不上节奏，只看温度。' : p.rain8 > p.rain7 ? '后段水汽更多，节奏在往湿的方向走。' : p.rain8 > p.rain7 * 0.5 ? '前段雨水集中，后段还有补充。' : '前段雨水集中，后段转干。'}
+      </div>
+    </div>`;
+  }
+
+  /* ---------------- 各区对应的机构图件 ---------------- */
+  const NMC_RAIN = [
+    ['12/04 08 时—12/05 08 时', 'nmc_rain1.jpg'],
+    ['12/05 08 时—12/06 08 时', 'nmc_rain2.jpg'],
+    ['12/06 08 时—12/07 08 时', 'nmc_rain3.jpg'],
+  ];
+  const NMC_TMAX = [
+    ['12/04 08 时—12/05 08 时（24 小时）', 'nmc_tmax1.jpg'],
+    ['12/05 08 时—12/06 08 时（48 小时）', 'nmc_tmax2.jpg'],
+    ['12/06 08 时—12/07 08 时（72 小时）', 'nmc_tmax3.jpg'],
+  ];
+
+  /* ---------------- 干旱指标条 ---------------- */
+  const DR = D.drought || { pts: [] };
+  const dcol = v => v == null ? 'var(--ink-4)'
+    : v < 20 ? '#bf3b34' : v < 40 ? '#e0913f' : v < 60 ? '#c3d0dc' : v < 80 ? '#5aa5e6' : '#1668b3';
+
+  function dqRow(p) {
+    return `<div class="dq-r">
+      <div class="dq-n">${p.short}<small>${p.crop}</small></div>
+      ${[p.p3_pct, p.p12_pct, p.sm_pct].map(v => `<div class="dq-c">
+        <div class="dq-b"><i style="width:${v == null ? 0 : Math.max(2, v)}%;background:${dcol(v)}"></i></div>
+        <span>${v == null ? '—' : v}</span></div>`).join('')}
+    </div>`;
+  }
+
+  const FIG = {
+    '北美': () => `<div class="oc-figs">
+      <div class="of-h"><b>美国 · NOAA/CPC 6–10 天</b><em>12/03 发布，有效 12/09–12/13；逐日产品，CPC 每工作日下午 3–4 时（美东）换图，颜色越深表示偏离常年的可能性越大</em></div>
+      <div class="of-grid c2">
+        <figure class="imgfig"><img src="assets/img/noaa_610_prcp.png" alt="NOAA/CPC 6–10 天降水（12/03 发布，有效 12/09–12/13）" loading="lazy"/>
+          <figcaption><b>降水</b>：绿色偏多、棕色偏少。这一版是「两头湿、中间干」。湿在北：华盛顿州西部—俄勒冈西北 60–70% 是全图最深的一档，50–60% 罩住俄勒冈大部、爱达荷中部，40–50% 铺到内华达北部—犹他—加州中北部，33–40% 的浅绿压到蒙大拿西部与怀俄明西缘。湿在东南：佛罗里达半岛中部 50–60%，40–50% 外圈罩住佐治亚、阿拉巴马南部、南卡罗来纳。偏少只有两块：北部大平原（蒙大拿东部—北达科他—南达科他—明尼苏达西部）33–40%，西南（新墨西哥—德州西部—亚利桑那东南）33–40%，新墨西哥南部—德州西部有一小块 40–50%。大平原中部（内布拉斯加—堪萨斯—俄克拉何马—科罗拉多）、五大湖与东北（密歇根—纽约—新英格兰）整片灰色 Near Normal。阿拉斯加西部近正常、东南部与阿留申偏多；夏威夷大岛偏多，其余近正常。</figcaption></figure>
+        <figure class="imgfig"><img src="assets/img/noaa_610_temp.png" alt="NOAA/CPC 6–10 天气温（12/03 发布，有效 12/09–12/13）" loading="lazy"/>
+          <figcaption><b>气温</b>：红色偏暖、蓝色偏冷。暖的范围比上一版大得多，几乎盖住美国本土：90–100% 这一档从北达科他—南达科他—明尼苏达—威斯康星—密歇根，一直拉到纽约—新英格兰，是两块连片的深红；80–90% 往南铺到爱荷华—伊利诺伊—印第安纳—俄亥俄—宾夕法尼亚—弗吉尼亚—北卡，70–80% 到密苏里—肯塔基—田纳西—南卡—佛州；50–60% 退到堪萨斯—俄克拉何马，40–50% 到德州中部，33–40% 的浅橙只剩德州南部、加州沿海与南部、华盛顿—俄勒冈东部。唯一的灰色近正常压在西部的内华达—犹他—科罗拉多—亚利桑那—新墨西哥，加州沿海还夹着一条窄灰带。偏冷只剩阿拉斯加西部—西南部 33–50%，整张图没有一块蓝色压到美国本土。夏威夷偏暖。</figcaption></figure>
+      </div>
+      <div class="of-sub">美国干旱监测<span>USDM 截至 ${DR.usdm_date}（12/03 发布，已换掉上一期 11/24）；右侧指标为 NASA POWER 格点，至 ${DR.last}，比左图滞后</span></div>
+      <div class="of-grid dr">
+        <figure class="imgfig"><img src="${DR.usdm_img}" alt="U.S. Drought Monitor，2026 年 12 月 1 日" loading="lazy"/>
+          <figcaption><b>U.S. Drought Monitor</b>：白为无旱，黄 D0 异常干 → 橙 D1 → 深橙 D2 → 红 D3 → 深褐 D4 极端干。最深的一档仍压在南部：密西西比大部、阿拉巴马西部、路易斯安那北部、阿肯色东部连成一整块 D4，密西西比州几乎全境都在里面，比上一期更连片。D3 红环在外围：阿肯色中部、田纳西西部、阿拉巴马中部、路易斯安那中部。德州东部—俄克拉何马东部 D1–D3，南德州与德州西部另有两块 D2–D3（标 L）。堪萨斯 D1–D2，西南堪萨斯—科罗拉多东南有一小块 D3。玉米带只剩 D0–D1，内布拉斯加西部到 D2。西部这一期没有缓和：俄勒冈中部、爱达荷南部、蒙大拿中南部、怀俄明中南部、科罗拉多西部都有 D3 红核，华盛顿州东部 D2–D3，北达科他 D0–D1。东北角的缅因—新罕布什尔 D2–D3。内华达、加州大部、亚利桑那无旱。标「SL」表示短期与长期影响同时存在，「L」只算长期。</figcaption></figure>
+        <div class="dq">
+          <div class="dq-h"><div>样点</div><div>近 3 月降水</div><div>近 12 月降水</div><div>根区墒情</div></div>
+          ${DR.pts.map(dqRow).join('')}
+          <p class="dq-note">数字是<b>百分位</b>：把 1991–2020 年同窗口的值排序，当前值落在第几位。越靠左越干，20 以下算亏空明显。<br/>
+          干旱的重心仍在南部：D4 的核心落在密西西比—阿拉巴马西部—路易斯安那北部—阿肯色东部，得州东部、俄克拉何马东部是 D1–D3 的边缘，堪萨斯 D1–D2；玉米带只剩 D0–D1。
+          四个样点的墒情排位照旧：堪萨斯 13、拉伯克 17，明显低于伊利诺伊 57、爱荷华 73。
+          拉伯克近 12 个月降水排在第 14 百分位，长期亏空，这是图上给它标「L」的原因：靠一两场雨补不回来。</p>
+        </div>
+      </div>
+      <p class="of-link"><b>看图</b>：这一版 CPC 把湿区放在西北角和东南角，干旱从两头往中间挤——北部大平原和西南角两块偏少，玉米带北缘正好被北边那块盖住。暖的范围比上一版大得多，只有西部四角一块 Near Normal、阿拉斯加一块偏冷。对上左边日序列就是：这段 13 天（12/04–12/16）雨 51.8 毫米、常年同期的 3.4 倍，但 42.8 毫米压在 12/06 一天，其余 12 天加起来只有 9 毫米，12/07–12/13 七天只有 1.3 毫米。偏暖 4.2℃，12/04–12/06 逐日距平 +7.7、+8.9、+8.1℃，直到 12/15 才第一次略低于常年（-0.1℃）。南部平原的冬小麦既拿到水又继续偏暖，旺长与抗寒不足仍是这一版最该盯的一条；玉米带收尾被 12/06 那场雨拖住两三天，之后转干反而利于脱水。<br/><b>口径</b>：NOAA 这两张是 12/03 发布的概率距平（相对 1991–2020），有效 12/09–12/13，比起左边日序列的 12/04–12/16 晚五天起，两者不是同一时段。这是逐日产品，CPC 每工作日下午换图，页面每次刷新都重抓。颜色深浅只说明「偏多/偏暖的可能性大」，幅度仍要看左边的日序列。</p>
+    </div>`,
+
+    '南美': () => `<div class="oc-figs">
+      <div class="of-h"><b>巴西 · 未来 15 天（WorldAgWeather 同参数重绘）</b><em>柱为日降水，红线为日均温，红带为最低到最高</em></div>
+      <div class="of-grid c2">${f15Of('巴西').map(x => f15Card(x.p, x.i)).join('')}</div>
+      <p class="of-link"><b>图源</b>：WorldAgWeather 属订阅制，公开页面没有可引用的图件；这里用 Open-Meteo 的 16 天逐日预报（ECMWF 与 GFS 混合）取前 15 天重绘，变量与时段对齐，模式权重不同，绝对值会有出入。看趋势与量级，别对着小数点比。</p>
+    </div>`,
+
+    '黑海': () => {
+      const u = f15Of('乌克兰')[0];
+      const p0 = u ? u.p : null;
+      const sum = a => +(a.reduce((x, y) => x + (y || 0), 0)).toFixed(1);
+      const r7 = p0 ? sum(p0.p.slice(0, 7)) : null;
+      const r8 = p0 ? sum(p0.p.slice(7, 15)) : null;
+      const tn15 = p0 ? p0.tn.slice(0, 15) : [];
+      const mi = tn15.length ? tn15.indexOf(Math.min(...tn15.filter(v => v != null))) : -1;
+      const tmin = mi >= 0 ? tn15[mi] : null;
+      const mday = mi >= 0 ? p0.days[mi].slice(5).replace('-', '/') : '';
+      return `<div class="oc-figs">
+      <div class="of-h"><b>乌克兰 · 未来 15 天（WorldAgWeather 同参数重绘）</b><em>柱为日降水，红线为日均温，红带为最低到最高</em></div>
+      <div class="of-grid c2">
+        ${u ? f15Card(p0, u.i) : ''}
+        <div class="of-side">
+          <div class="os-t">这 15 天要盯的三个数</div>
+          <div class="os-i"><b>${r7}<small>mm</small></b><span>前 7 天降水，12/05 的 0.1、12/07 的 0.3、12/09 的 0.6 毫米，其余全为零</span></div>
+          <div class="os-i"><b class="wm">${r8}<small>mm</small></b><span>后 8 天降水，只有 12/13 的 0.6 毫米，其余为零</span></div>
+          <div class="os-i"><b class="cl">${tmin}℃</b><span>15 天内最低气温，出现在 ${mday}</span></div>
+          <p class="os-p">这一版把冷切成两段：前段 12/04–12/05 还在零上下（日均 -0.2、+0.2℃，最高 2.1 和 2.2℃），12/06–12/07 一步掉到 -4.5 和 -6.3℃（最低 -8.8℃）；12/08–12/12 回到 0 附近，12/11 日均 +2.0℃、最高 6.6℃，是这 15 天最暖的一天；然后 12/13–12/15 直接坠下去，日均 -5.4、-10.8、-10.6℃，最低 -14.4 和 ${tmin}℃，是这一版最硬的一段；12/16–12/17 又弹回 +0.1 和 +2.3℃（最高 4.3℃）。15 天累计只有 1.6 毫米，落在零下地面上连薄雪都算不上，铺不出能护住分蘖节的雪盖，「干冷裸冻」没变，只是中旬那三天比上一版冷五度以上。单点 16 天口径，第 10 天以后可信度低，先当方向看。</p>
+        </div>
+      </div>
+      <p class="of-link"><b>图源</b>：WorldAgWeather 属订阅制，公开页面没有可引用的图件；用 Open-Meteo 的 16 天逐日预报（ECMWF 与 GFS 混合）取前 15 天重绘，变量与时段对齐，模式权重不同，绝对值会有出入。</p>
+    </div>`;
+    },
+
+    '中国': () => `<div class="oc-figs">
+      <div class="of-h"><b>中国 · 中央气象台 1–3 天</b><em>12/04 06 时发布的降水、07 时发布的最高气温，均自 08 时起报</em></div>
+      <div class="of-sub">降水量预报<span>三期首尾相接，各为 24 小时累计，不要相加</span></div>
+      <div class="of-grid c3">${NMC_RAIN.map(([t, f]) => `
+        <figure class="imgfig"><img src="assets/img/${f}" alt="中央气象台降水量预报 ${t}" loading="lazy"/>
+          <figcaption>${t}</figcaption></figure>`).join('')}</div>
+      <div class="of-sub">最高气温预报</div>
+      <div class="of-grid c3">${NMC_TMAX.map(([t, f]) => `
+        <figure class="imgfig"><img src="assets/img/${f}" alt="中央气象台最高气温预报 ${t}" loading="lazy"/>
+          <figcaption>${t}</figcaption></figure>`).join('')}</div>
+      <p class="of-link"><b>看图</b>：这三天是「雨带东移、逐日南压」。12/04 的雨带从四川东部—重庆—陕西南部斜着铺到河南—山东，25–50 毫米的核心只有一块，压在河南中部到鲁西南（郑州以东—商丘—菏泽），中心 90 毫米；外围 10–25 毫米罩住湖北、皖北、苏北；江南只剩湖南—江西—闽西—桂东—粤北的 0–10 毫米零星。12/05 雨带整体东移南压到湖北—安徽—江苏，核心落在鄂东—皖中—苏南（武汉—合肥—南京一线），中心 80 毫米；黄淮、江淮、江南大部转成 0–10 毫米。12/06 再往南收，核心退到皖南—苏南（中心 90 毫米），江南其余 0–10 毫米。北边同时在下雪：12/04 新疆北部塔城—阿勒泰、内蒙古中部—河北北部、辽西有雨夹雪，河北东北部—北京—天津—辽东半岛—山东半岛北部还标了冻雨；12/05 山西北部—河北西部转雨夹雪，内蒙古中部雪中心 12 毫米；12/06 雪区扩到内蒙古中南部—陕北—山西—河北，内蒙古中部雪中心 15 毫米，河北西部仍有冻雨。最高气温是「北降南稳」的三步走：24 小时东北 -16~-12℃（黑龙江北部）、吉林 -8~-4、辽宁 -4~0，华北 0~8、黄淮 8~12、江淮 12~16、江南 16~20、华南 20~28；48 小时东北再降一档（黑龙江 -20 以下、吉林 -12~-8、辽宁 -8~0），华北 4~8、黄淮 8~12、江南 16~20；72 小时冷空气压到江南，华北 4~8、黄淮 8~12、江淮 12~16、江南北部 12~16、南部 16~20、华南 20~24。这与左侧日序列对得上：14 天雨 ${G('中国').rain14} 毫米、常年同期 ${G('中国').rain14c} 毫米，全部落在 12/04–12/08 这五天（1.5、1.3、0.9、0.4、0.2），12/09 之后一滴没有；12/06 起转冷、12/07 日均温转负，和 48/72 小时图上那条南压的线是同一波。<br/><b>口径</b>：降水三期时段互不重叠但同为 24 小时累计，不要相加；最高气温为 08 时起报的 24/48/72 小时。图件为 12/04 09 时重抓。</p>
+    </div>`,
+  };
+
+
+  /* ---------------- 每区文案 ---------------- */
+  const TXT = {
+    '北美': {
+      v: '暖得凶 · 雨压在一天里', tone: 'warn',
+      ps: g => [
+        `13 天（12/04–12/16）合计 ${g.rain14} 毫米，常年同期 ${g.rain14c} 毫米，是常年的 3.4 倍；有雨日只有 ${g.rd} 天——雨几乎全压在 12/06 一天：42.8 毫米，占整段八成以上；12/04 另有 6.3 毫米，12/07–12/13 七天只有 1.3 毫米，末尾 12/14–12/16 也只补了 1.2 毫米。前 7 天 ${g.r1} 毫米、后 7 天 ${g.r2} 毫米，和上一版「分两段下」完全是两种形态。`,
+        `暖得更极端，但尾巴收住了：14 天均温 ${g.t14}℃，比常年高 ${g.ta}℃。12/05 逐日距平 +8.9℃ 是这一段最高的一天，12/04–12/06 连续三天在 +7.7 以上；12/07 一天掉到 +2.9℃，12/11 又抬到 +6.1℃，之后一路往下，12/15 首次略低于常年（-0.1℃），12/16 回到 +1.4℃。前 7 天均温距平 +${g.a1}℃、后 7 天 +${g.a2}℃，14 天里只有 12/15 一天不在常年之上。`,
+        `南部平原的冬小麦继续「有水又暖」：墒情补得住，但暖着长的苗抗寒锻炼不足，一旦 1 月来强冷空气，冻害风险比常年高。玉米带已经收完，12/06 那 42.8 毫米一场就够停两三天工，之后转干反而利于收尾脱水。`
+      ],
+      r: `雨更集中、暖更极端，风险还是「旺长与抗寒不足」；好在末尾两天开始往常年靠。`
+    },
+    '南美': {
+      v: '天天有雨 · 温度略低于常年', tone: 'ok',
+      ps: g => [
+        `13 天（12/04–12/16）合计 ${g.rain14} 毫米，常年 ${g.rain14c} 毫米，多六成；这段 13 天里 13 天有雨（≥1 毫米），量前后对半：前 7 天 ${g.r1}、后 7 天 ${g.r2}。最大三天是 12/06 的 16.5、12/11 的 15.8、12/16 的 12.7 毫米。`,
+        `温度比上一版低了一点：14 天均温 ${g.t14}℃，距平 ${g.ta}℃。12/13–12/15 偏低 1.1–1.5℃，12/07–12/08 偏高 0.7–0.9℃，其余在 0 到 -1℃ 之间摆动。前 7 天 -0.4℃、后 7 天 -0.9℃，是湿季里偏凉的一档，但没有冷空气过程。`,
+        `马托格罗索 15 天 138.2 毫米、帕拉纳 129.5 毫米，大豆播种出苗水分充裕；南里奥格兰德与阿根廷潘帕斯的墒情跟着转好，圣保罗的宿根蔗也受益。`
+      ],
+      r: `雨多是好事也是麻烦：土壤过湿拖慢播种收尾，真菌病压力上来，南里奥格兰德和帕拉纳要盯排水。`
+    },
+    '黑海': {
+      v: '干冷到底 · 中旬一段硬冻', tone: 'warn',
+      ps: g => [
+        `14 天（12/04–12/17）合计只有 ${g.rain14} 毫米，常年同期 ${g.rain14c} 毫米，少四成；有雨日 3 天（12/09 的 1.5、12/12 的 3.6、12/17 的 1.4），前 7 天 ${g.r1}、后 7 天 ${g.r2}——后段反而比前段多一点，和上一版「后段一滴没有」不一样。`,
+        `冷分两段：12/06–12/07 掉到 -5.7、-7.0℃（偏低 7.7 和 8.4℃），中间 12/09–12/12 回到 0 附近（12/11 甚至还高出常年 0.7℃），然后 12/14–12/15 直接坠到 -9.2、-12.8℃——12/15 偏低 12.8℃，是这一版全站最冷的一天；12/17 又反弹到 +1.4℃（高出常年 2.5℃）。14 天均温 ${g.t14}℃、距平 ${g.ta}℃；前 7 天 -4.4℃、后 7 天 -4.2℃。`,
+        `赫尔松单点 15 天只有 1.6 毫米，15 天最低 -15.0℃ 就出现在 12/15。这点水落在零下地面上连雪盖都铺不出，冬小麦还是裸着冻；12/14–12/15 那三天比上一版冷五度以上，晚播弱苗的越冬风险要按最坏算。`
+      ],
+      r: `冷是实的、水几乎没有，中旬那三天是全期最硬的一段；转机只在 12/16 之后。`
+    },
+    '南亚': {
+      v: '全程无雨 · 中旬偏暖近 5℃', tone: 'warn',
+      ps: g => [
+        `14 天（12/04–12/17）一滴雨没有，常年同期本来也只有 ${g.rain14c} 毫米，是干季的常态。`,
+        `温度是单边往上：12/04 起从 +2.5℃ 一路爬，12/11 到 +4.8℃ 是这一段最高，之后在 +2.9~+4.2℃ 之间横着。前 7 天均温距平 +${g.a1}℃、后 7 天 +${g.a2}℃，14 天没有一天低于常年——仅有的偏低是 12/01–12/02 的 -0.6 和 -1.1℃，已经在过去那一段里。`,
+        `马邦的甘蔗还在榨季前生长，只能靠灌溉；中旬升温近 5℃ 会把蒸散抬上去，灌水频次要往上调。无雨对已成熟待榨的甘蔗糖分积累反倒是好事。`
+      ],
+      r: `这个区只有一个样点，代表性有限，判断只适用于马邦中西部。`
+    },
+    '东南亚': {
+      v: '雨回到常年 · 天天湿、持续偏暖', tone: 'ok',
+      ps: g => [
+        `14 天（12/04–12/17）合计 ${g.rain14} 毫米，常年 ${g.rain14c} 毫米，基本持平（+1%）——上一版还多三成，这一版收回来了；14 天天天有雨，但每天只有 4–10 毫米，没有一场大的。前 7 天 ${g.r1}、后 7 天 ${g.r2}，节奏几乎对半。`,
+        `温度 ${g.t14}℃，比常年高 ${g.ta}℃，14 天没有一天低于常年，距平在 +1.0 到 +1.9℃ 之间，比上一版收窄。温差小、湿度高，是典型的湿季形态。`,
+        `廖内和柔佛的棕榈园土壤持续过湿，采收和果串运输都受影响；那空沙旺的甘蔗受益，低洼地块要防积水。总量回到常年，积水压力比上一版小，但「天天湿」对采收的拖累没变。`
+      ],
+      r: `总量不极端，麻烦在节奏：采收进度会被动放慢，真菌病仍要防。`
+    },
+    '中国': {
+      v: '冷空气按点进场 · 雨收回到常年两倍内', tone: 'warn',
+      ps: g => [
+        `14 天（12/04–12/17）合计只有 ${g.rain14} 毫米，常年同期 ${g.rain14c} 毫米——比例上仍是 1.8 倍，绝对量很小；雨全在前五天：12/04 的 1.5、12/05 的 1.3、12/06 的 0.9、12/07 的 0.4、12/08 的 0.2，12/09 之后一滴没有，后 7 天 ${g.r2} 毫米。`,
+        `温度是「暖—冷」两段，转折在 12/05–12/07：12/03、12/04 日均温 -0.2 和 -0.6℃、距平 +4.6℃；12/05 掉 3.1℃ 到 -3.7℃，12/07 转负（-7.5℃、偏低 1.0℃）。之后一路偏低，12/13–12/15 偏低 1.8–2.5℃，最低 12/14 的 -10.7℃；12/16–12/17 回到 -7.7、-6.8℃，高出常年 0.3 和 1.6℃。14 天均温 ${g.t14}℃、距平 ${g.ta}℃，全靠前四天拉起：前 7 天 +${g.a1}℃、后 7 天 ${g.a2}℃。`,
+        `冬小麦这条线从「担心旺长」变成「担心冻害」：12/03–12/04 还在 +4.6℃ 的偏暖里长，12/05 冷空气一到，三天内日均温掉 6.9℃，12/07 转负并一路偏低到 12 月中旬，12/14 见底。抗寒锻炼没做完就进严寒，弱苗和晚播地块风险最高。长春、石河子的玉米棉花已收，降温影响有限；12/04–12/06 那几毫米若落在东北是雪，对越冬反而有利。`
+      ],
+      r: `这一版的核心还是 12/05 那波冷空气：前期偏暖把苗养嫩了，中期一路偏低，冻害这条要盯到 1 月。`
+    }
+  };
+
+  /* ---------------- 概览 ---------------- */
+  const ord = ['北美', '南美', '黑海', '南亚', '东南亚', '中国'];
+  document.getElementById('overview').innerHTML = ord.map(n => {
+    const g = G(n), t = TXT[n];
+    const tc = t.tone === 'warn' ? 'var(--amber)' : 'var(--b600)';
+    return `<a class="card" href="#g-${n}" style="text-decoration:none;display:block;transition:.18s">
+      <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px">
+        <b style="font-size:14.5px;color:var(--b900)">${n}</b>
+        <span style="font-size:10.5px;color:var(--ink-3)">${g.n} 个样点</span>
+      </div>
+      <div style="font-size:12px;font-weight:600;color:${tc};margin-bottom:9px">${t.v}</div>
+      <div style="display:flex;gap:14px;font-size:11px;color:var(--ink-3)">
+        <span>温度距平 <b class="num" style="font-size:13px;color:${g.ta > 0 ? 'var(--warm)' : 'var(--cool)'}">${g.ta > 0 ? '+' : ''}${g.ta}℃</b></span>
+        <span>降水 <b class="num" style="font-size:13px;color:${g.dep < 0 ? 'var(--warm)' : 'var(--cool)'}">${pct(g.dep)}</b></span>
+      </div>
+    </a>`;
+  }).join('');
+
+  /* ---------------- 详解卡 ---------------- */
+  document.getElementById('list').innerHTML = ord.map((n, i) => {
+    const g = G(n), t = TXT[n];
+    const tone = t.tone === 'warn'
+      ? 'color:var(--amber);border-color:#efd6b4;background:var(--amber-l)'
+      : 'color:var(--b600);border-color:var(--b200);background:var(--b50)';
+    return `<section class="oc" id="g-${n}">
+      <div class="oc-head">
+        <h3>${n}</h3>
+        <span class="sub">${g.names.map(x => x.split('·')[1]).join('、')} · ${g.crops.join(' / ')}</span>
+        <span class="verdict" style="${tone}">${t.v}</span>
+      </div>
+      <div class="oc-body">
+        <div class="oc-chart">
+          <div class="cap"><b>温度距平（℃）</b><span>相对 1991–2020 同日</span></div>
+          <canvas id="ct${i}"></canvas>
+          <div class="cap" style="margin-top:12px"><b>日降水（mm）</b><span>虚线为常年日均</span></div>
+          <canvas id="cp${i}"></canvas>
+          <div class="xlab">
+            <span>${OL.past[0].slice(5)}</span>
+            <span>今天 ${OL.days[0].slice(5)}</span>
+            <span>${OL.days[OL.days.length - 1].slice(5)}</span>
+          </div>
+          <div class="oc-legend">
+            <span><i style="background:#d0403c"></i>偏暖</span>
+            <span><i style="background:#2b6cb0"></i>偏冷</span>
+            <span><i style="background:#a9c8e6"></i>已发生降水</span>
+            <span><i style="background:#2a86d6"></i>预报降水</span>
+            <span><i class="dash" style="border-color:#8fa4b8"></i>常年</span>
+            <span><i style="background:#7d91a521"></i>±1σ</span>
+          </div>
+        </div>
+        <div class="oc-text">
+          <div class="oc-facts">
+            <div><div class="l">14 天降水</div><div class="v num">${g.rain14}<small style="font-size:11px;color:var(--ink-3)">mm</small></div></div>
+            <div><div class="l">常年同期</div><div class="v num" style="color:var(--ink-3)">${g.rain14c}<small style="font-size:11px">mm</small></div></div>
+            <div><div class="l">均温距平</div><div class="v num" style="color:${g.ta > 0 ? 'var(--warm)' : 'var(--cool)'}">${g.ta > 0 ? '+' : ''}${g.ta}<small style="font-size:11px">℃</small></div></div>
+            <div><div class="l">有雨日</div><div class="v num">${g.rd}<small style="font-size:11px;color:var(--ink-3)">天</small></div></div>
+          </div>
+          ${t.ps(g).map(x => `<p>${x}</p>`).join('')}
+          <p style="font-size:11.5px;color:var(--ink-3);padding-top:6px">${t.r}</p>
+        </div>
+      </div>
+      ${FIG[n] ? FIG[n]() : ''}
+    </section>`;
+  }).join('');
+
+  function drawAll() {
+    ord.forEach((n, i) => {
+      const g = G(n);
+      const ct = document.getElementById('ct' + i), cp = document.getElementById('cp' + i);
+      if (!ct || !cp) return;
+      outlookTemp(ct, g, g.cut);
+      outlookRain(cp, g, g.cut);
+    });
+  }
+  requestAnimationFrame(drawAll);
+  let rt;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { drawAll(); drawF15(); }, 180); });
+
+  /* ---------------- 关键窗口 ---------------- */
+  const S = D.stats;
+  const wins = [
+    ['12 月上旬', '峰顶能不能确认', `ONI 从 ${fx(S.oni.prev)} 抬到 ${S.oni.latest.toFixed(2)}，是季度窗口滚进 9 月高温段的结果；周度序列本身仍在 +3.2~+3.4℃ 横盘。要确认峰顶，就看 12 月这四周能不能守住 +3.2；连着 4 周低于 +2.5℃，才算真正转向。`],
+    ['12 月上中旬', '北美这轮雨够不够用', `13 天 51.8 毫米，是常年 15.4 毫米的 3.4 倍，但 42.8 毫米压在 12/06 一天，12/07 之后基本归零。同期偏暖 4.2℃、蒸散也快，补进去的水留不住多少；一场暴雨能让南部平原的旱情缓一截，离解除还远。`],
+    ['12 月中旬', '中国这波冷有多硬', `12/05 冷空气进场，分区日均温从 12/04 的 -0.6℃ 三天掉到 12/07 的 -7.5℃，之后一路偏低，12/14 见底 -10.7℃（偏低 2.5℃），12/17 才回到 -6.8℃。前期 +4.6℃ 的偏暖把冬小麦养嫩了，这一冷一暖的落差，是这一版最该复核的一条。`]
+  ];
+  document.getElementById('windows').innerHTML = wins.map((w, i) => `
+    <div class="kc">
+      <h3><span class="ix">${i + 1}</span>${w[1]}</h3>
+      <p style="font-size:11px;color:var(--b600);font-weight:600;margin-bottom:6px">${w[0]}</p>
+      <p>${w[2]}</p>
+    </div>`).join('');
+
+  /* ---------------- 明细表 ---------------- */
+  function jd(fpa, fta) {
+    const wet = fpa >= 30, dry = fpa <= -30, hot = fta >= 2, cold = fta <= -2;
+    if (dry && hot) return ['偏干偏热', 'var(--warm)'];
+    if (wet && hot) return ['偏湿偏热', 'var(--amber)'];
+    if (dry) return ['偏干', 'var(--amber)'];
+    if (wet) return ['偏湿', 'var(--cool)'];
+    if (cold) return ['偏冷', 'var(--cool)'];
+    return ['接近常年', 'var(--ink-3)'];
+  }
+
+  /* ---------------- 区内 15 天卡绘制 ---------------- */
+  function drawF15() {
+    F15.forEach((p0, i) => {
+      const cv = document.getElementById('f15c' + i);
+      if (!cv) return;
+      window.AGS.f15Chart(cv, Object.assign({}, p0, {
+        days: p0.days.slice(0, 15), p: p0.p.slice(0, 15), t: p0.t.slice(0, 15),
+        tx: p0.tx.slice(0, 15), tn: p0.tn.slice(0, 15),
+      }));
+    });
+  }
+  drawF15();
+
+  document.querySelector('#out tbody').innerHTML = AG.regions.map(r => {
+    const [tag, c] = jd(r.fpa, r.fta);
+    return `<tr>
+      <td><b>${r.crop}</b></td>
+      <td>${r.name}<span class="sm">${r.stage}</span></td>
+      <td class="num">${r.fp} mm<span class="sm">常年 ${r.fp_clim}</span></td>
+      <td class="num ${r.fpa < 0 ? 'w-neg' : 'w-pos'}">${pct(r.fpa)}</td>
+      <td class="num">${r.ft}℃<span class="sm">常年 ${r.ft_clim}</span></td>
+      <td class="num ${r.fta < 0 ? 'w-pos' : 'w-neg'}">${r.fta > 0 ? '+' : ''}${r.fta}℃</td>
+      <td style="font-size:11.5px;color:${c}">${tag}</td>
+    </tr>`;
+  }).join('');
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>研判首页 · AgriSky 云稼</title>
+<link rel="stylesheet" href="assets/base.css"/>
+</head>
+<body>
+<div id="hdr"></div>
+
+<main class="wrap">
+  <div class="phead">
+    <div class="eyebrow">研判首页 · 2026-12-04</div>
+    <h1>厄尔尼诺峰值已现，太平洋背景仍在深冷位相</h1>
+    <p class="lede">
+      海温距平连着 <b>21</b> 周在 +2.0℃ 以上，最近 8 周停在 +3.2 到 +3.4℃ 之间，
+      增强阶段已经过去，但也还没看到转向。麻烦的是 PDO 连着 82 个月为负，暖事件压在冷背景上。
+      历史上这种组合的区域响应最乱，下面几条判断都留了余地。
+    </p>
+  </div>
+
+  <div class="banner" id="banner" style="margin-top:24px"></div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="n">判</span><h2>五条研判</h2><span class="line"></span>
+      <span class="hint">置信度低者为机理推断，不构成预报</span></div>
+    <div class="grid g2" id="judge"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="n">览</span><h2>分板块细看</h2><span class="line"></span>
+      <span class="hint">五个板块独立成页，左侧导航可随时切换</span></div>
+    <div class="grid g2" id="entries"></div>
+  </div>
+</main>
+
+<div class="wrap"><div class="foot" id="ftr"></div></div>
+
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script>
+window.__pageInit = function () {
+  const D = window.DATA, S = D.stats, M = D.meta, AG = D.agri, OL = D.outlook;
+  const { fx } = window.AGS;
+
+  const risky = AG.count['高'] + AG.count['中高'];
+  const NA_RISKY = AG.regions.filter(r => r.group === '北美' && (r.risk === '高' || r.risk === '中高')).length;
+  const RISKY_TXT = NA_RISKY / (risky || 1) >= 0.4
+    ? `近 30 天气象条件判定，集中在北美（${NA_RISKY}/${risky}）`
+    : `近 30 天气象条件判定，北美 ${NA_RISKY}/${risky}，其余分散在黑海、中国`;
+
+  document.getElementById('banner').innerHTML = `
+    <div class="bn">
+      <div class="k">ONI · 官方判据</div>
+      <div class="v num">${fx(S.oni.latest)}<small>℃</small></div>
+      <div class="badge">${S.level}</div>
+      <div class="t">3 个月滑动平均，截至 ${M.oni_end}；去趋势后 RONI 为 ${fx(S.roni.latest)}</div>
+    </div>
+    <div class="bn">
+      <div class="k">PDO · 背景位相</div>
+      <div class="v num">${fx(S.pdo.latest)}<small>PDO</small></div>
+      <div class="badge">冷位相 · ${S.pdo.neg_months} 个月</div>
+      <div class="t">海温背景与暖事件反向，是本季最大的不确定来源</div>
+    </div>
+    <div class="bn">
+      <div class="k">产区风险 · ${AG.regions.length} 个样点</div>
+      <div class="v num">${risky}<small>/ ${AG.regions.length}</small></div>
+      <div class="badge">高 ${AG.count['高']} · 中高 ${AG.count['中高']}</div>
+      <div class="t">${RISKY_TXT}</div>
+    </div>`;
+
+  const dif = (S.oni.latest - S.roni.latest).toFixed(2);
+  const na = OL.groups.find(g => g.g === '北美');
+  const sa = OL.groups.find(g => g.g === '南美');
+  const cn = OL.groups.find(g => g.g === '中国');
+
+  const J = [
+    {
+      t: '峰值到了，还没开始往下掉',
+      c: ['中高', 'mid'],
+      p: `周度距平从 8 月起连续 <b>${S.nino.weeks_above2}</b> 周 ≥ +2.0℃，近 8 周在
+          +${S.nino.last8_min}~+${S.nino.last8_max}℃ 窄幅横盘，10 月 ${S.nino.prev}℃、11 月 ${S.nino.latest}℃，基本持平。
+          没有新的西风爆发推，再往上抬的动能没了。`,
+      ev: `CPC 周度数据，到 11 月 25 日。现在只能说峰值已现，还不能说在衰减，要连着 4 周低于 +2.5℃ 才算转向。`
+    },
+    {
+      t: `ONI 和 RONI 差 ${dif}℃，两个数别混用`,
+      c: ['高', 'hi'],
+      p: `ONI ${fx(S.oni.latest)} 已经够超强，扣掉增暖趋势的 RONI 只有 ${fx(S.roni.latest)}，还是强。
+          差的这 <b>${dif}℃</b> 就是被扣掉的增暖本底。对外说 ONI 没问题，但要跟历史事件比强度得用 RONI，
+          不然近十年的事件都被高估。`,
+      ev: `CPC 的 oni 与 RONI 文件，都是 ASO 2026。差异来自趋势扣除，不是数据出错。`
+    },
+    {
+      t: 'PDO 冷得太久，典型响应套不上',
+      c: ['高', 'hi'],
+      p: `PDO 连续 <b>${S.pdo.neg_months}</b> 个月为负，最新 ${S.pdo.latest}。冷 PDO 会削弱厄尔尼诺对南方降水的正响应，
+          同时把北美西部的暖干放大。但这一版北美偏暖依旧、雨是常年的 3.4 倍，典型响应这次没套上，别硬套。`,
+      ev: `ERSSTv6，到 ${M.pdo_end}。北美四个样点未来 14 天均温偏高 <b>+${na.ta}℃</b>，同期雨量已到 <b>${na.rain14}mm</b>（常年 ${na.rain14c}mm），这一版对不上「冷 PDO＝暖干」的典型响应。`
+    },
+    {
+      t: '北美暖得凶，中国冷空气按点进场',
+      c: ['中高', 'mid'],
+      p: `北美未来两周均温偏高 ${na.ta}℃，是这一版六个区里最极端的：12/05 单日距平 +8.9℃，12/04–12/06 连续三天在 +7.7 以上。
+          雨也猛——14 天 ${na.rain14}mm（常年 ${na.rain14c}mm），12/06 一场 ${na.mx}mm，占整段八成以上，之后七天几乎为零。
+          中国正相反：12/04 还在 +4.6℃ 的回暖里，12/05 冷空气到场后三天掉 6.9℃，12/07 转负并一路偏低，最低 12/14 的 -10.7℃；
+          雨却收回到 ${cn.rain14}mm，只剩常年 ${cn.rain14c}mm 的 1.8 倍。`,
+      ev: `Open-Meteo 逐日预报加 1991–2020 同期气候态，分区按样点等权平均，窗口 12/04–12/17（北美、南美因模式末端缺值只到 12/16）。逐日分解在天气展望页。`
+    },
+    {
+      t: '国内冬季倾向暖冬，但信号很弱',
+      c: ['低', 'low'],
+      p: `厄尔尼诺年冬季我国偏暖的历史概率大概七成，冷 PDO 又把这个倾向往下压。现在模式对东亚大槽深度的分歧还很大。
+          倾向是气温接近常年略偏高、南方降水偏多，置信度低，等 12 月中旬那波环流调整完再看。`,
+      ev: `这条是从机理推的，没有直接数据撑着，别跟前四条一样用。要落到产区，看农业气象页的实际水热。`
+    }
+  ];
+
+  const wide = J.length % 2 === 1;
+  document.getElementById('judge').innerHTML = J.map((j, i) => `
+    <div class="jc${wide && i === J.length - 1 ? ' wide' : ''}">
+      <div class="jc-top"><h3>${j.t}</h3><span class="conf ${j.c[1]}">${j.c[0]}</span></div>
+      <p>${j.p}</p>
+      <div class="ev">${j.ev}</div>
+    </div>`).join('');
+
+  const E = [
+    ['ocean.html', '01', '海洋指数', `六个指数的 20 年走势与季节循环，NOAA 四区周度原图与两套口径的对照，对明年逐季的预期值，加上热含量的经度带与深度剖面、信风与环流的拆解。`],
+    ['agri.html', '02', '农业气象', `${AG.regions.length} 个样点近 30 天的水热条件与风险打分，110 个产区的分品种季节循环，中国玉米产区积温，外加一份城市气温关注。`],
+    ['outlook.html', '03', '天气展望', `6 个区未来 14 天的逐日图与解读，每个区后面挂对应机构的原图和 15 天预期——美国的 NOAA、中国的中央气象台、乌克兰与巴西的 15 天。`],
+    ['knowledge.html', '04', '知识科普', `六张图解：分级尺、赤道剖面、Walker 两态、指数三问、作物关键期日历、风险分分布。ENSO 怎么分级、每个指数回答什么，都配图讲。`]
+  ];
+  document.getElementById('entries').innerHTML = E.map(([h, n, t, p]) => `
+    <a class="entry" href="${h}">
+      <div class="en">${n}</div>
+      <h3>${t}</h3>
+      <p>${p}</p>
+      <div class="go">进入</div>
+    </a>`).join('');
+};
+</script>
+</body>
+</html>

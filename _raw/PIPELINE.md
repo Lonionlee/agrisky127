@@ -1,0 +1,194 @@
+# 数据管线备忘
+
+项目根目录：`C://Users//diana//Documents//云稼研判台`（2026-11-24 从 WorkBuddy 会话目录迁入，已固定，不再随对话变化）。
+
+站点 `../agrisky`（纯静态，无依赖）。所有取数脚本在本目录，产出 JSON，最后 `build_data.py` 合并成 `../agrisky/assets/data.js`。
+
+## 一条命令刷新
+
+```bash
+python refresh.py outlook   # 天气展望：每天 09:00
+python refresh.py ocean     # 海洋指数：每周四 08:30
+python refresh.py agri      # 农业气象：每周二、周四 08:30
+python refresh.py all       # 全量（约 8–12 分钟，Open-Meteo 配额紧张时更久）
+```
+
+`refresh.py` 会依次取数 → 合并 → 构建 → `node _smoke.js` 五页自检 → 同步桌面副本
+`C:\Users\diana\OneDrive\Desktop\云稼研判台_20261119`（副本不存在则跳过）。
+单步失败不中断，末尾打印失败清单并以退出码 1 结束；失败时不伪造数据。
+
+## 各块的数据源与产出
+
+| 块 | 脚本 | 产出 | 源 |
+|---|---|---|---|
+| 天气展望 | `fetch_daily.py` | `daily.json` | Open-Meteo forecast + archive（1991–2020 气候态） |
+| | `fetch_f15.py` | `f15.json` | Open-Meteo 16 天（乌克兰/巴西） |
+| | `fetch_noaa.py` | `noaa_610_{prcp,temp}.png`、`noaa610.json` | CPC 6–10 天概率距平（**逐日产品，每次都抓**） |
+| | `fetch_nmc.py` | `nmc_{rain,tmax}{1,2,3}.jpg` | 中央气象台 3 天降水（06 时发布）/最高气温（07 时发布），取不到回退前一天 |
+| | `fetch_usdm.py` | `usdm_YYYYMMDD.png` | USDM 周报，自动回填 `build_data.py` 的 `usdm_date/usdm_img` |
+| 海洋指数 | `fetch_indices.py` | 十个 `.txt` | CPC `oni/RONI/soi.3m/wksst/heat_content/850 信风`；PSL `dmi`；NCEI `ersst.v5.pdo`；CPC `nao` |
+| | `parse.py` | `panel.json` | 解析上表 → 月度序列 + 季节统计 + 判读统计 |
+| | `fetch_fcst.py` | `fcst.json` | NOAA/CPC RONI 分位展望 |
+| | `fetch_nino4.py` | `cpc_nino4_regions.png` | CPC 周度幻灯片 PDF → 第 5 页渲染（2.2 倍），含四区最新周值 |
+| 农业气象 | `fetch.py` | `agri.json` | 23 产区实况/预报（Open-Meteo） |
+| | `fetch2.py` / `fetch3.py` | 追加同上 | 被限流的产区改用窄窗口 / NASA POWER 兜底 |
+| | `fetch_power2.py` | `monthly2.json` | NASA POWER 月度，110 产区 |
+| | `fetch_gdd.py` | `gdd.json` | 中国 10 产区玉米积温（4/1–10/15，Tmax 截 30℃、Tmin 下限 10℃） |
+| | `fetch_drought.py` | `drought.json` | POWER 降水/根区土壤湿度百分位 |
+| | `fetch_city.py` | `city.json` | 佛山/深圳/东莞/上海徐汇/杭州 |
+| 构建 | `build_data.py` | `assets/data.js` | 合并上列全部 JSON |
+| 校对 | `_dump.py` | —（只打印） | 把 `data.js` 的分区逐日、15 天卡、城市、统计摊平，改文案时对数字用 |
+
+## 坑（都已踩过）
+
+- **无日期的 URL 缓存会永久命中（2026-11-24 踩到，影响最大）**：`fetch.py` 的实况 URL 里
+  `past_days=45&forecast_days=14` 是相对量、URL 本身不带日期，而缓存 key 是 `md5(url)`，
+  于是第二天再跑仍读上一轮抓的文件——17 个产区里 16 个的「近 30 天」窗口停在 11/19（少了 4 天），
+  降水被系统性低估，风险等级跟着偏。已改：`get(url, fresh=True)` 把当天日期并入 key，实况/预报走
+  `fresh=True`，气候态（1991–2020，URL 固定）继续长期命中。`fetch_city.py` 的 15 天预报同理，
+  tag 改成 `f_<tag>_<yyyymmdd>`，不再需要手删 `cacheC/f_c_*`。
+  **判定方法**：跑完看 `agri.json` 的 `obs_end` 不可靠（它是 `today-1` 算出来的，不是数据末日期），
+  要直接看某个产区缓存文件的 `daily.time` 末值是否等于昨天。
+- **agri.json 会被覆盖**：`fetch.py` 管 23 个产区，`fetch2/3` 只管尾部 5 个并整体重写。`refresh.py` 按「作物+产区」合并，直接手跑三个脚本会把产区砍到 5 个。
+- **单点重试走 `python fetch.py <产区名>`**（2026-11-25 加）：带参数时只跑指定产区，结果按「作物+产区」并回 `agri.json`，
+  不动其余产区。加产区时常见某个点的 30 年档案请求 429，用它补一次即可，不要为此整体重跑 23 个点。
+- **农业气象的 23 个样点口径**（2026-11-25 定）：美国 8 个（玉米带 4：爱荷华/内布拉斯加/明尼苏达/印第安纳，
+  大豆 1：伊利诺伊，小麦 2：堪萨斯/北达科他，棉花 1：德州拉伯克），巴西 5 个（大豆 3：马托格罗索/戈亚斯/南里奥格兰德，
+  玉米 1：帕拉纳，白糖 1：圣保罗），中国 3 个，其余国家各 1 个。**这套点位与 `fetch_daily.py`（天气展望的 17 点）是两套，
+  互不影响**：改这里不会动 outlook 页的分区平均，反之亦然。
+- **水分盈亏不再缺测**：早前拉伯克/那空沙旺/石河子/柔佛/廖内五点的 et0 为 null，`agri.html` 有一段「五个样点蒸散缺失」的说明；
+  2026-11-25 复跑时 Open-Meteo 已给出全部 et0（59/59 有值），该段说明已改写，别再按旧说法写。
+- **PDO 只能用 NCEI**：`psl.noaa.gov/pdo/data/pdo.timeseries.ersstv5.data` 是另一套（2x2 网格重算，产出日期滞后两三个月，格式首行是「起年 止年」两列）。站点口径用 `ncei.noaa.gov/pub/data/cmb/ersst/v5/index/ersst.v5.pdo.dat`，缺测写 `99.99`。
+- **信风文件没有 `.txt` 后缀**：`/data/indices/wpac850`、`epac850`、`cpac850`。
+- **CPC 定宽 6 字符**：`wpac850`/`epac850` 含 ORIGINAL/ANOMALY/STANDARDIZED 三块，`read_fixed` 只能取第一块，遇空行 break。
+- **WWV 公开序列已下线**：PMEL `wwv.dat` 不再更新，改 OHC 300m + CPC 次表层剖面图。
+- **NMC 图件截断**：下载常在整 KB 边界断掉，需加 `?v=随机` 重下并用 PIL `load()` 校验。
+  2026-11-26 起用 `_nmc_grab.py <rain|tmax> <fff> <out>` 单张抓：一次一个进程、间隔 4 s，先落
+  `_nmc_new/` 校验再拷进站点；直链别再加别的参数。
+- **CPC `fxus06.html` 的有效期有两种写法**（2026-11-26）：跨月是「Nov 30 - Dec 04, 2026」，
+  同月会省略后一个月份写成「Dec 01 - 05, 2026」，旧正则只认前一种，直接 `FAIL 解析不到 Valid/Issued`
+  并把整个 `fetch_noaa` 打断。已改成月份可选的正则 + `re.match` 拆日期，`vmd` 两种都能出。
+- **最高气温 `data-id` 的时次是 0800**：11/26 那期是 `..._20261126080002412`（024/048/072 三张都要拼），
+  页面 `data-id` 可能仍停在 11/24 20:00，**别信页面**，按 0800 探 HEAD（200 且约 120 KB 才算有）。
+- **NMC 两个页面的缓存行为不一样**（2026-11-22 发现）：`/publish/precipitation/1-day.html`（2-day/3-day 同理）的 `img#imgpath` 会跟着更新，
+  直接读 `data-id` 就能拿到当天的 `SEVP_NMC_STFC_SFER_ER24_ACHN_L88_P9_<yyyymmddhh><fff>000`；但 `/publish/temperature/hight.html` 的 HTML
+  一直停在 11/19，`data-id` 是旧的，而 `.../RFFC/medium/SEVP_NMC_RFFC_SNWFD_ETM_ACHN_L88_P9_<yyyymmdd>0800<fff>12.jpg` 在服务器上
+  已有 11/22 08:00 的新图。所以最高气温**不能信页面的 data-id**，要按 `0800` + `02412/04812/07212` 拼 URL 先探 HEAD，
+  200 且体积约 120KB 才算有。图件按「有效期」而不是「发布日」判新旧：1–3 天预报的窗口一过，哪怕只隔三天也该重抓。
+- **`fetch_daily.py` 也踩了「无日期 URL 永久命中」这个坑**（2026-11-29 发现并修）：预报 URL 里只有
+  `past_days=7&forecast_days=14` 这种相对量，缓存 key 是 `md5(url)`，于是 `daily.json` 的「预报」其实一直是
+  11/19 那份缓存——尾部只剩 4–6 天、日期还整体错位，11/27–11/29 三天的 outlook 数字全建在这上面（北美显示 −32%、
+  南美 −28%，真值是 +104%、+69%）。已改：`get(url, fresh=True)` 把当天日期并进 key，预报走 fresh，气候态
+  （1991–2020，URL 带固定起止日）继续长期命中。**修完 17 个样点全部拿到完整 14 天**，页面「14 天」这个标签这才名副其实。
+  判定方法：跑完看 `daily.json` 里 `days[-1]` 那天各点是否都有值；或直接查 `cache2/` 里预报缓存文件 `time` 的首值是否等于今天−7。
+- **Open-Meteo 免费配额**：连续大批量会 429。失败产区交给 `fetch2/3`，`.cache/` 下有按坐标缓存，重跑会命中。
+- **PDF/图中数字别凭印象**：图注要放大原图核对（NOAA 6–10 天气温图是「西部+东北偏暖、德州偏冷」，容易写反）。每次换图都要重读一遍，别沿用上一版的描述。
+- **次表层剖面图没有脚本抓，要手抓**（2026-11-26 补记）：`https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/ocean/anim/wkxzteq_anm.gif`，
+  16 帧动画、末帧是最新一候（标题写「Pentad centered on …」）。判定新旧要 `PIL` 打开末帧看图上的日期，别看文件 mtime
+  （站点文件是整站拷贝时间）。图注里的「最新一候中心」必须跟着改。
+- **`ocean.html` 的正文判断依赖图，不依赖数值**：四区表每周一换周（周四跑时最新周是「上周三为中心」），
+  官方幻灯片 PDF 也是周一出新版；确认版本看 PDF 首页「Update prepared by … <date>」。
+- **`meta.built` 曾写死 "2026-11-19"**（2026-11-26 发现并修）：`parse.py` 里是常量，于是全站页脚「数据截至」一直停在 11/19。
+  已改为 `datetime.date.today().isoformat()`，每次 parse 自动跟上。
+
+- **NOAA 6–10 天是逐日产品，别用「5 天」规则卡**（2026-11-23 定案）：CPC 每工作日下午 3–4 时（美东）换图，
+  发广州时间次日凌晨。之前靠人工「超 5 天才抓」，结果常年停在上一两版（11/23 页面上还是 11/21 发布那版）。
+  现在 `fetch_noaa.py` 已进 `refresh.py outlook`，每次刷新都抓，并会比对 `outlook.html` 里写的有效期，
+  不一致就打印 `PAGE_STALE`——图变了图注必须重读，不能沿用上一版描述。
+  有效期与发布时次从 `fxus06.html` 的 `Valid: ... (6-10 Day Outlook)` / `Issued: ...` 机读，别靠图猜。
+- **NOAA/USDM 直链（2026-11-22 实测）**：
+  `https://www.cpc.ncep.noaa.gov/products/predictions/610day/610prcp.new.gif`（另有 `610temp.new.gif`），原图 3300×2550，缩到 **1200×927** 存 PNG；
+  USDM 是 `https://droughtmonitor.unl.edu/data/png/<YYYYMMDD>/<YYYYMMDD>_usdm.png`，日期取周二（11/22 当天最新为 11/17 期，11/19 周四发布），
+  原图 3300×2550 缩到 **1300×1005**。USDM 的期次写在 `build_data.py` 的 `drought` 块（`usdm_date`/`usdm_img`），换图必须同步改，否则页脚和 alt 对不上。
+- **NMC 拼 URL 别多补 0**（2026-11-23 踩到）：`data-id` 已经含「起报时次 + fffmm + 后缀」，降水是
+  `SEVP_NMC_STFC_SFER_ER24_ACHN_L88_P9_<yyyymmddhh><fff>00`（如 `20261123010002400`，01 UTC＝09 时），
+  最高气温是 `<yyyymmdd>0800<fff>12`（如 `20261123080002412`）。照模板再补一个 0 会 404。
+  降水的 `...02400.JPG` 实际是 PNG（文件头 `\x89PNG`），扩展名骗人，但浏览器照常解码，沿用即可。
+- **降水 1/2/3 天页的 `data-id` 会跟着更新**（11/23 复核：三页都是当次 09 时起报的 024/048/072）；
+  图内页脚写的发布时次是「06 时发布、08 时起报」，站点 `data-time` 是 09:00，正文用图内那个。
+- **f15 与分区序列在窗口末端对不上**（2026-11-23）：每日 `fetch_daily.py` 的分区序列尾部会留 `null`
+  （黑海 p 只到 12/03），而 `fetch_f15.py` 的 16 天能到 12/07，于是「分区后段无雨」和「单点 12/03–05
+  还有 12mm」同时成立。写正文别把两边混着说，要点明口径差。
+- **`a2`（后七天距平）的分母会错位**：`build_data.py` 里温度序列有 `null` 而气候态没有，`mn()` 各算各的均值，
+  后段 `a2` 会被气候态的天数拉大（北美 11/23 实测 a2=+6.1，逐日实际 +6.0/+7.6/+3.0）。正文尽量写逐日距平，
+  别直接引 `a2`。
+- **`a1`/`a2` 会因后段全空而崩**（2026-11-26）：北美/南美预报只到 12/02 时，`mn(T, q7)` 返回 `None`，
+  `None - float` 直接把 `build_data.py` 打断，`data.js` 不更新（页面还挂着前一天的数）。已加 `dif()`：
+  两边都有值才算差，否则写 `null`；打印也改成 `NA`。`g.a2` 为 `null` 时页面不能直接引，写 `r2`/`a2` 前先确认有值。
+- **POWER 月度接口会超时**：`power.larc.nasa.gov/api/temporal/monthly/point` 一次拉 1991–2026 四十年，90s 常读不完（2026-11-22 实测 TimeoutError）；
+  `fetch_drought.py` 又默认吃 `cacheP/` 缓存不发新请求，所以 `drought.json` 的 `last` 容易卡在两个月前。要刷得删缓存、放宽 timeout 单独跑，别指望 refresh.py。
+- **逐日序列尾部有 `null`**：模式没覆盖到的那天会留空。`refresh.py` 的 `summary()` 求均值前要先剔掉非数值，否则
+  TypeError —— 而且它抛在 `drop_lock()` 之前，会留下 `.refresh.lock`，下次运行要等 25 分钟才报超时（手动删掉即可）。
+  已修：摘要计算跳过 `None`，并把 `drop_lock()` 放进 `finally`。
+- **月度序列同样被「无日期缓存」锁死**（2026-11-30 发现并修）：`fetch_power2.py` 的 URL 只有 `start=1991&end=2026`，
+  缓存 key 是 `cacheP/m_<lat>_<lon>.json`，一旦落盘就永久命中，所以 `monthly2.json` 的 `last` 一直停在 9 月，
+  分品种季节循环那条「2026」线也跟着断在 9 月。**修法**：新增 `update_monthly_tail.py`——只按 `start=end=2026` 重抓
+  （响应很小，不会像 40 年那样超时），把当年各月覆盖回 `last` 数组，1991–2020 的 clim/min/max 完全不动；
+  先 `--dry` 看 `changed cells`，正常应等于「区域数 × 4 条序列 × 新增月数」（11/30 实测 440 = 110×4×1，说明只有 10 月变、其余月份无修订）。
+  `build_data.py` 的 `meta.monthly_end` 已改为读 `monthly2.json` 的 `end` 字段（原先写死 '2026-09'，跟 `meta.built` 是同一个毛病）。
+- **POWER 月度的实际可得性**（2026-11-30 实测）：10 月已出，11 月仍返回 `-999`，要等 12 月中旬。别按「今天 11/30 就该有 11 月」写页面。
+- **`city.json` 的月度也被缓存锁住**：`cacheC/c_<lat>_<lon>.json` 同理，要拿新月份必须把这几个 `c_*.json` 移走再跑 `fetch_city.py`
+  （先挪到 `archive/cacheC_<日期>/` 备查）。注意 `agri.html` 的 `CITY_NOTE` 是写死的 15 天叙述，**重跑城市数据后必须同步改写**，
+  否则卡片换成了新窗口、文字还在讲上一窗口的事。
+- **NMC 图「页面写了时次、文件却没换」**（2026-11-30 发现）：11/29 那次刷新在 `_nmc_new/` 里落了 11/29 06/07 时那组、
+  正文与页脚也改了，但站点 `agrisky/assets/img/nmc_rain*.jpg` 的 mtime 仍是 11/26 09:26、体积与 `_nmc_new` 对不上——
+  也就是说 11/29 六张图根本没拷进站点，页面挂的是 11/26 那批，正文却写着 11/29。**判据**：别信页脚文字，`ls --time-style`
+  看站点文件时间，或直接裁图右下角读「X月X日X时发布」。换图后立刻比一次站点与 `_nmc_new` 的体积/时间。
+- **`_smoke.js` 的 ROOT 曾写死旧会话目录**（2026-11-25 发现并修）：`ROOT` 原为
+  `C:/Users/diana/WorkBuddy/2026-11-19-09-48-15/agrisky`，迁到 `Documents/云稼研判台` 后仍在跑那份 11/24 的陈旧副本，
+  `refresh.py` 报「五页自检 OK」其实没验到线上页面（概览卡颜色打印的是旧数据：+5.5/-62 而非 +6.1/-58）。
+  已改成 `path.join(__dirname,'..','agrisky')`，跟随脚本位置。
+- **「14 天」其实只有 7–10 天**（2026-11-24 发现，2026-11-26 修）：Open-Meteo 日前预报只给到第 7–10 天
+  （11/26 起报：北美/南美到 12/02，其余四区到 12/03），之后全是 `null`。原先 `rain14c`/`t14c` 按满 14 天算气候态，
+  分母被拉大，`dep`/`ta` 系统性偏负（11/26 未修时北美 −60%、南美 −38%，按同天数的气候态应是 −32%、+26%）。
+  已改：`build_data.py` 先取「有预报的日期索引」再对气候态求和/求均，页面卡片与正文现在同口径。标签仍写「14 天」，
+  正文里要说明实际只覆盖 7–8 天。
+
+## 页面里写死的数字
+
+`ocean.html`、`outlook.html`、`agri.html`、`index.html` 的正文有部分手写数字（如「连续 82 个月为负」「r=0.83」「11/29–30 第二波冷空气」）。
+刷新后要逐个核对是否与 `data.js` 一致，不一致就改；改不动就删掉具体数字，只留判断。
+
+## 产区与积温口径（2026-11-25 调整）
+
+- **季节循环产区**：110 个。美国按产量取前 8（玉米带/大豆带/小麦区/棉花带各 8），中国、巴西各前 5，
+  其余国家不少于 2。配置在 `fetch_power2.py` 的 `REGIONS`，输出 `monthly2.json`。
+- **玉米积温**：`fetch_gdd.py` 独立计算，输出 `gdd.json`；窗口 **4/1–10/15（198 天）**，
+  日均温 =(Tmax+Tmin)/2，Tmax 截断 30℃、Tmin 下限 10℃，日均≥10℃ 才计入：
+  活动积温 = Σ日均温，有效积温 = Σ(日均温−10)。中国 10 个产区（东北 8 + 黄淮海 2），
+  另给按实际播期（春玉米 4/25、夏玉米 6/11）起算的对照值。
+- `fetch_gdd_curve.py` 已废弃（旧的 NASA POWER T2M、4/1–10/31、未截断口径），不要再调用。
+- `fetch_monthly.py` 不再算积温（避免两套口径打架），只出月度气象。
+
+## 2026-12-04 补记：月度尾段的两个新坑
+
+- **`update_monthly_tail.py` 的补丁会被 `fetch_power2.py` 冲掉**：11/30 补进去的 10 月，
+  在 12/03 跑 agri 时被 fetch_power2 按缓存重写回 9 月（`monthly2.json` 里 10 月又变 null），
+  页面上却还写着「截至 10 月」。已把 `update_monthly_tail.py` 挂进 `refresh.py agri` 的
+  fetch_power2 之后，每次刷新自动补，不再依赖手工补。
+- **POWER 月度比逐日落后一个月以上**：12/04 查 2026-11 月度仍是 `-999`，而**逐日已经有完整 30 天**。
+  所以 `update_monthly_tail.py` 加了逐日兜底：月度没给的月份，用同一套 MERRA-2 逐日格点聚合
+  （T2M 取月均、PRECTOTCORR 求和、GWETTOP/GWETROOT 取月均），门槛是有效日 ≥28 天才写，否则留空。
+  12/04 实测 110/110 全部补齐，`monthly2.json` 记 `tail_src` 说明「11 月起为逐日聚合」。
+  页面上（`agri.html` 的深度口径那段）要同步写清，别让读者以为 11 月也是月度产品。
+- **缓存 tag 也踩了「无日期永久命中」**：原 tag 是 `y2026_<lat>_<lon>`，10/11 月的 -999 会被永久缓存，
+  之后月度出来了也读不到。已改成 `y2026_<yyyymmdd>_<lat>_<lon>`（逐日那条同理 `d2026MM_<yyyymmdd>_...`）。
+- **城市月度另立一个脚本**：`update_city_tail.py` 只补 `city.json` 的缺月（月度→逐日兜底），
+  不碰 `cacheC/c_*.json`（挪走会触发 36 年月度重拉、常超时）。注意它顺带重算 `ytd_dev`/`hot`/`cold`——
+  页面「今年前 N 个月均温偏高」用的是这个均值，分母变了必须重算，否则 11 月加进去还是 10 月的平均。
+  降水取整要跟 `fetch_city.py` 一致（0 位小数），否则每月都会被判成「有变化」。
+- **判据**：跑完看 `monthly2.json` 的 `end` 与各产区 `t.last` 末位非空月是否等于「上月」；
+  城市看 `city.json` 的 `ytd_dev` 是否变过。
+
+## 2026-12-03 补记：三张机构图改成脚本化
+
+- **四区原图**（`cpc_nino4_regions.png`）以前是手工截的微信图，没源文件。现在 `fetch_nino4.py` 下载
+  `enso_evolution-status-fcsts-web.pdf`（约 4.6 MB，周更，PDF 内日期是周一），用 pymupdf 把
+  **第 5 页**（索引 4，标题 `Niño Region SST Departures (°C) Recent Evolution`）渲染成 2.2 倍 PNG。
+  别按文字匹配页号——第 2 页目录里就有 “Relative”，会匹配错。
+- **中央气象台六图**：`fetch_nmc.py` 一次抓完三张降水 + 三张最高气温，每张间隔 5 秒，
+  最高气温当天 08 时前取不到会自动回退前一天；文件仍叫 `nmc_rain{1,2,3}.jpg`、`nmc_tmax{1,2,3}.jpg`。
+- **USDM**：`fetch_usdm.py` 从本周二往回找，抓到后缩到 1300 宽并**回填 `build_data.py`** 的期次，
+  不用再手工改。周四 8:30 前跑会用上一周的期次（USDM 周四发布）。
+- **CPC 次表层 GIF** 仍是手工抓（`wkxzteq_anm.gif`，540×405/16 帧）。注意 PNG 截图只会截到**第一帧**
+  （最老的那个候），页面上是动画在播；写图注时按**最后一帧**的日期写。

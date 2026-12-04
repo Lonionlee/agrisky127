@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>海洋指数 · AgriSky 云稼</title>
+<link rel="stylesheet" href="assets/base.css"/>
+</head>
+<body>
+<div id="hdr"></div>
+
+<main class="wrap">
+  <div class="phead">
+    <div class="eyebrow">01 · 海洋指数</div>
+    <h1>六个指数的当前状态</h1>
+    <p class="lede">
+      线型图是 2006 年以来的逐月序列，鼠标划过任意一张，六张图的游标会一起走，方便看同一时刻各个指数在做什么。
+      季节图只画三条：1991–2020 的常年值、这 30 年里每个月的最高与最低，以及今年走到哪。
+      往下一张官方四区图专门对口径——同一个 Niño3.4，官方写 2.4、本页写 3.3，差在哪一块说明白。再往下两块看深层：热含量拆到经度带与深度剖面，环流拆成信风、Walker、SOI 和季风季降水。
+    </p>
+  </div>
+
+  <div class="banner" id="banner" style="margin-top:24px"></div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="n">图</span><h2>指数走势</h2><span class="line"></span>
+      <span class="hint">灰虚线＝1991–2020 常年值，灰带＝同期历史最小到最大</span></div>
+    <div class="grid g2" id="charts"></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="n">区</span><h2>四区周度距平</h2><span class="line"></span>
+      <span class="hint">官方幻灯片原图，和本页口径的差别一并说明</span></div>
+    <div class="grid g2 g2k">
+      <div class="cc">
+        <div class="cc-top"><div>
+          <div class="cc-name">Niño 四区海温距平演变</div>
+          <span class="cc-sub">NOAA/CPC 周度更新 · 11/30 版 · 右列为相对距平</span>
+        </div></div>
+        <img class="fig-img" src="assets/img/cpc_nino4_regions.png"
+          alt="Niño 4、3.4、3、1+2 四区海温距平近一年演变与最新周值"/>
+        <div class="read">
+          四区同在 3 月转正，走法却完全不同：Niño4 在 6–7 月冲到 +0.6 就回落，此后在 +0.1~+0.3 之间横了半年，
+          现在 <b>+0.3℃</b>；Niño3.4 爬到 <b>+2.4℃</b> 后已经<b>连续三周没动</b>；Niño3 稳在 <b>+3.9℃</b>；
+          只有东端 Niño1+2 还在抬，从 4.9 升到 <b>+5.2℃</b>。
+          这种「东强西弱、西端先平」是<b>东太平洋型</b>暖事件走到成熟期的典型形态，正距平压在日界线以东，
+          对我国冬季风、菲律宾—印尼降水的传导比中太平洋型更直接；但这一季被冷 PDO 削了一层，
+          与下方耦合判读里 PDO 判「不一致」是同一件事。
+        </div>
+      </div>
+
+      <div class="cc">
+        <div class="cc-top"><div>
+          <div class="cc-name">同一周，两套口径</div>
+          <span class="cc-sub">同一周（截至 2026-11-25）的两套算法</span>
+        </div></div>
+        <table class="mini" style="margin-top:6px;line-height:1.55">
+          <thead><tr>
+            <th>区域</th><th style="width:92px">官方图 · 相对</th>
+            <th style="width:92px">CPC 文件 · 绝对</th><th style="width:60px">差</th>
+          </tr></thead>
+          <tbody>
+            <tr><td>Niño 4</td><td class="num">+0.3</td><td class="num">+1.6</td><td class="num">1.3</td></tr>
+            <tr><td>Niño 3.4</td><td class="num"><b>+2.4</b></td><td class="num"><b>+3.4</b></td><td class="num">1.0</td></tr>
+            <tr><td>Niño 3</td><td class="num">+3.9</td><td class="num">+4.7</td><td class="num">0.8</td></tr>
+            <tr><td>Niño 1+2</td><td class="num">+5.2</td><td class="num">+5.9</td><td class="num">0.7</td></tr>
+          </tbody>
+        </table>
+        <p class="note">
+          对外引用时分清楚：讲强度、讲等级，用 RONI / ONI 这套相对口径，也是官方判据；
+          讲东太比常年高多少、会不会压住对流，用绝对距平。两套混着讲，最容易被同行问住。
+        </p>
+        <div class="read" style="margin-top:14px">
+          两列差 0.7–1.3℃，量级正好是热带平均海温比常年高出的那一截（本季约 +0.9℃）——
+          相对距平就是减掉这块全热带共同的增暖，只看「这一个区比热带整体多暖多少」。
+          各区差不完全一样，是因为相对距平的常年基准自带一点区域差异，不是算错。
+          这也解释了为什么官方图写 2.4、本页那条周度曲线写 3.4（11 月月均 3.30）：<b>不是数据打架，是分母不同</b>。
+          判定用哪套：NOAA 正式判据 RONI 走相对口径（本页 <b>+2.01℃</b>，与官方图最接近）；
+          绝对距平适合看物理量，蒸发、对流触发这些阈值都按绝对升温定。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="n">预</span><h2>ENSO 预期</h2><span class="line"></span>
+      <span class="hint" id="fc-issued"></span></div>
+    <div class="grid g2">
+      <div class="cc">
+        <div class="cc-top"><div>
+          <div class="cc-name">RONI 预测路径</div>
+          <span class="cc-sub">NOAA/CPC 官方展望 · 未来 9 个重叠三月季</span>
+        </div></div>
+        <canvas id="fcv" style="height:190px"></canvas>
+        <div class="legend">
+          <span><i style="background:#b42318"></i>中位数（预期值）</span>
+          <span><i style="background:rgba(214,86,74,.28)"></i>50% 区间</span>
+          <span><i style="background:rgba(214,86,74,.14)"></i>90% 区间</span>
+        </div>
+        <div class="read" id="fc-read"></div>
+      </div>
+      <div class="cc">
+        <div class="cc-top"><div>
+          <div class="cc-name">分季预期值</div>
+          <span class="cc-sub">括号内为 5%–95% 概率区间</span>
+        </div></div>
+        <div class="tbl-scroll" style="margin-top:6px">
+          <table class="mini" id="fc-tbl">
+            <thead><tr><th>季节</th><th>中位数</th><th>90% 区间</th><th>强度</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="note" style="margin:10px 0 0">
+          中位数是「最可能落点」，不是预报值。落在区间内任一位置的概率都不可忽略，越往后区间越宽。
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="n">热</span><h2>OHC / WWV 海洋热含量追踪</h2><span class="line"></span>
+      <span class="hint">上层 300m 的热量按经度带拆开，看它堆在哪一段</span></div>
+
+    <div class="grid g2">
+      <div class="cc">
+        <div class="cc-top"><div>
+          <div class="cc-name">三条经度带的热含量</div>
+          <span class="cc-sub">赤道 5°S–5°N · 0–300m 温度距平 · 逐月</span>
+        </div></div>
+        <div class="val num" id="heat-v"></div>
+        <canvas id="heat" style="height:190px"></canvas>
+        <div class="legend" id="heat-lg"></div>
+        <table class="mini" style="margin:2px 0 12px">
+          <thead><tr><th>经度带</th><th style="width:96px" id="heat-m">2026-10</th><th style="width:96px">近 12 月均值</th></tr></thead>
+          <tbody id="heat-tb"></tbody>
+        </table>
+        <div class="read" id="heat-read"></div>
+      </div>
+
+      <div class="cc">
+        <div class="cc-top"><div>
+          <div class="cc-name">赤道次表层温度剖面</div>
+          <span class="cc-sub">5°S–5°N · 0–450m · 逐候更新</span>
+        </div></div>
+        <img class="fig-img" src="assets/img/cpc_subsurface_eq.gif" alt="赤道次表层温度距平剖面"/>
+        <div class="read" id="sec-read"></div>
+      </div>
+    </div>
+
+    <div class="grid g2" style="margin-top:12px">
+      <div class="cc">
+        <div class="cc-top"><div>
+          <div class="cc-name">热含量领先海温多久</div>
+          <span class="cc-sub">OHC（180°–100°W）与 Niño3.4 的滞后相关</span>
+        </div></div>
+        <canvas id="lag" style="height:150px"></canvas>
+        <div class="legend"><span>横轴＝OHC 领先的月数，纵轴为相关系数 r</span></div>
+        <div class="read" id="lag-read"></div>
+      </div>
+
+      <div class="cc">
+        <div class="cc-top"><div>
+          <div class="cc-name">WWV 这一栏为什么换了口径</div>
+          <span class="cc-sub">暖水体积的公开序列现状</span>
+        </div></div>
+        <div class="read" style="margin-top:4px">
+          WWV 指 20℃ 等温线以上的暖水<b>体积</b>，单位是 10¹⁴ m³。NOAA PMEL 早年提供月度文本序列，
+          现在这个入口已经下线，网页上只剩图。所以这里换成两个还拿得到数的口径：
+        </div>
+        <div class="tbl-scroll" style="margin-top:8px">
+          <table class="mini">
+            <thead><tr><th>口径</th><th>覆盖</th><th>频率</th><th>与 WWV 的关系</th></tr></thead>
+            <tbody>
+              <tr><td><b>OHC 300m</b></td><td>0–300m 温度距平积分</td><td>月</td><td>同源同向，漏掉 300m 以下</td></tr>
+              <tr><td><b>次表层剖面</b></td><td>0–450m、120°E–80°W</td><td>候</td><td>看得到暖水的深度与位置</td></tr>
+              <tr><td><b>WWV</b></td><td>20℃ 等温线以上体积</td><td>月</td><td>原口径，现已无公开数值</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="read" style="margin-top:8px">
+          三个口径不能直接换算成同一个数，只能比方向和先后。本节用前两个：月度看趋势，候尺度看结构。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="n">环</span><h2>季风与环流</h2><span class="line"></span>
+      <span class="hint">信风、Walker 环流、南方涛动，三样合起来看</span></div>
+    <div class="grid g2">
+      <div class="cc">
+        <div class="cc-top"><div>
+          <div class="cc-name">两区 850hPa 信风</div>
+          <span class="cc-sub">东风为正 · 西太 135°E–180° / 东太 135°W–120°W</span>
+        </div></div>
+        <div class="val num" id="wind-v"></div>
+        <canvas id="wind" style="height:150px"></canvas>
+        <div class="legend" id="wind-lg"></div>
+        <div class="read" id="wind-read"></div>
+      </div>
+
+      <div class="cc">
+        <div class="cc-top">
+          <div><div class="cc-name">Walker 环流</div><span class="cc-sub" id="wk-sub"></span></div>
+          <div class="toggle" id="wk-tg">
+            <button class="on" data-mode="line">线型图</button>
+            <button data-mode="season">季节图</button>
+          </div>
+        </div>
+        <div class="val num" id="wk-v"></div>
+        <canvas id="wk" style="height:150px"></canvas>
+        <div class="legend" id="wk-lg"></div>
+        <div class="read" id="wk-read"></div>
+      </div>
+    </div>
+
+    <div class="grid g2" style="margin-top:12px">
+      <div class="cc">
+        <div class="cc-top">
+          <div><div class="cc-name">南方涛动 SOI</div><span class="cc-sub" id="soi-sub"></span></div>
+          <div class="toggle" id="soi-tg">
+            <button class="on" data-mode="line">线型图</button>
+            <button data-mode="season">季节图</button>
+          </div>
+        </div>
+        <div class="val num" id="soi-v"></div>
+        <canvas id="soi" style="height:150px"></canvas>
+        <div class="legend" id="soi-lg"></div>
+        <div class="read" id="soi-read"></div>
+      </div>
+
+      <div class="cc">
+        <div class="cc-top"><div>
+          <div class="cc-name">季风季降水，常年对今年</div>
+          <span class="cc-sub">6–9 月累计 · 同一批产区样板</span>
+        </div></div>
+        <div class="mbars" id="mbar"></div>
+        <div class="read" id="mbar-read"></div>
+      </div>
+    </div>
+
+    <p class="note">
+      环流到季风是一条链：赤道太平洋信风减弱 → Walker 环流东移、下沉支压到中东太 → 西太副高偏东偏弱 →
+      东亚夏季风的水汽通道偏南、印度季风被压制。链条每一环都有例外，PDO 就是今年的例外。
+    </p>
+  </div>
+
+  <div class="sec">
+    <div class="sec-h"><span class="n">表</span><h2>耦合判读</h2><span class="line"></span>
+      <span class="hint">逐项对照典型厄尔尼诺冬季该有的形态</span></div>
+    <div class="tbl-card"><div class="tbl-scroll">
+      <table id="coup">
+        <thead><tr>
+          <th style="width:96px">指数</th><th style="width:88px">当前</th>
+          <th style="width:150px">典型暖事件年形态</th>
+          <th style="width:74px">一致性</th><th>这说明什么</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div></div>
+    <p class="note">
+      只有 PDO 判了不一致，但它权重最高。冷 PDO 会让暖事件对东亚冬季风的影响变钝，同时加强北美西部的暖干，
+      这一季北美产区的干热就跟它有关。
+    </p>
+  </div>
+</main>
+
+<div class="wrap"><div class="foot" id="ftr"></div></div>
+
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script>
+window.__pageInit = function () {
+  const D = window.DATA, OC = D.ocean, S = D.stats, M = D.meta, FC = D.fcst;
+  const { fx, lineChart, seasonChart, fanChart, multiChart, lagChart } = window.AGS;
+
+  document.getElementById('banner').innerHTML = `
+    <div class="bn">
+      <div class="k">Niño3.4 · 周度</div>
+      <div class="v num">${fx(S.nino.latest)}<small>℃</small></div>
+      <div class="badge">连续 ${S.nino.weeks_above2} 周 ≥ +2.0℃</div>
+      <div class="t">直接观测量，最新周值，比 ONI 灵敏但波动大</div>
+    </div>
+    <div class="bn">
+      <div class="k">ONI · 官方判据</div>
+      <div class="v num">${fx(S.oni.latest)}<small>℃</small></div>
+      <div class="badge">${S.level}</div>
+      <div class="t">3 个月滑动平均，按季中心月归档，截至 ${M.oni_end}</div>
+    </div>
+    <div class="bn">
+      <div class="k">OHC 300m · 燃料</div>
+      <div class="v num">${fx(S.ohc.latest)}<small>℃</small></div>
+      <div class="badge">近 12 月均值 ${fx(S.ohc.mean12)}</div>
+      <div class="t">次表层蓄热仍充足，是事件能维持到明年初的物理基础</div>
+    </div>`;
+
+  const LIST = [
+    { key: 'nino', read: () => `连续 <b>${S.nino.weeks_above2}</b> 周 ≥ +2.0℃，近 8 周在 +${S.nino.last8_min}~+${S.nino.last8_max}℃ 盘整，<b>峰值已现、尚未回落</b>。` },
+    { key: 'oni', read: () => `季度滑动后为 <b>${fx(S.oni.latest)}</b>，前值 ${fx(S.oni.prev)}；滑动平均抹平峰顶，因此比周度值低约 ${(S.nino.latest - S.oni.latest).toFixed(1)}℃，属正常。` },
+    { key: 'pdo', read: () => `连续 <b class="cool">${S.pdo.neg_months}</b> 个月为负，近 12 月均值 ${S.pdo.mean12}，冷位相稳固，短期看不到转正迹象。` },
+    { key: 'nao', read: () => `8 月 ${S.nao.aug} 到 10 月 ${S.nao.latest}，两个月摆动 <b>${S.nao.swing} 个标准差</b>；3 月均值 ${S.nao.mean3}，仍是噪声而非信号。` },
+    { key: 'iod', read: () => `最新 <b>${fx(S.iod.latest)}</b>，处中性区间。<b class="cool">注意</b>：该序列更新到 ${S.iod.end}，比其它指标滞后约半年，当前参考价值有限。` },
+    { key: 'ohc', read: () => `上层 300m 热含量 <b>${fx(S.ohc.latest)}℃</b>，近 12 月均值 ${S.ohc.mean12}，次表层蓄热充足，为事件维持提供支撑。` }
+  ];
+
+  const MODES = LIST.map(() => 'line');
+  const el = document.getElementById('charts');
+
+  el.innerHTML = LIST.map((c, i) => {
+    const d = OC[c.key];
+    return `<div class="cc">
+      <div class="cc-top">
+        <div><div class="cc-name">${d.name}</div><span class="cc-sub">${d.sub}</span></div>
+        <div class="toggle" data-i="${i}">
+          <button class="on" data-mode="line">线型图</button>
+          <button data-mode="season">季节图</button>
+        </div>
+      </div>
+      <div class="val num">${fx(d.latest[1])}<small>${d.unit}</small><span class="dg">截至 ${d.latest[0]}</span></div>
+      <canvas id="cv${i}" data-i="${i}" style="height:150px"></canvas>
+      <div class="legend" id="lg${i}"></div>
+      <div class="read">${c.read()}</div>
+    </div>`;
+  }).join('');
+
+  function legend(i) {
+    const d = OC[LIST[i].key];
+    const L = document.getElementById('lg' + i);
+    if (MODES[i] === 'line') {
+      L.innerHTML = `<span><i style="background:${d.color}"></i>${d.y0}–2026 逐月</span>
+        <span><i class="dash" style="border-color:#b9c8d8"></i>零线</span>
+        <span style="color:var(--ink-3)">悬停联动</span>`;
+    } else {
+      L.innerHTML = `<span><i class="dash" style="border-color:#9fb0c0"></i>1991–2020 常年</span>
+        <span><i style="background:rgba(125,145,165,.3)"></i>历史最小—最大</span>
+        <span><i style="background:${d.color}"></i>2026 年</span>`;
+    }
+  }
+
+  let hover = null;
+
+  function draw(i) {
+    const d = OC[LIST[i].key], cv = document.getElementById('cv' + i);
+    if (!cv) return;
+    if (MODES[i] === 'line') lineChart(cv, d, d.color, hover);
+    else seasonChart(cv, d, d.color);
+    legend(i);
+  }
+
+  function drawAll() { LIST.forEach((_, i) => draw(i)); }
+
+  el.querySelectorAll('.toggle').forEach(t => {
+    t.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const i = +t.dataset.i, m = b.dataset.mode;
+      if (MODES[i] === m) return;
+      MODES[i] = m;
+      t.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      draw(i);
+    });
+  });
+
+  /* 时间序列联动游标 */
+  let pending = false;
+  el.addEventListener('mousemove', e => {
+    const cv = e.target.closest('canvas'); if (!cv) return;
+    const i = +cv.dataset.i, d = OC[LIST[i].key];
+    if (MODES[i] !== 'line') return;
+    const r = cv.getBoundingClientRect();
+    const x = e.clientX - r.left;
+    const span = r.width - 48;             // P.l 38 + P.r 10
+    let k = Math.round((x - 38) / span * (d.line.length - 1));
+    k = Math.max(0, Math.min(d.line.length - 1, k));
+    const date = d.line[k][0];
+    if (date === hover) return;
+    hover = date;
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => { pending = false; drawAll(); });
+  });
+  el.addEventListener('mouseleave', () => {
+    if (!hover) return;
+    hover = null; drawAll();
+  });
+
+  requestAnimationFrame(drawAll);
+
+  /* ---------- ENSO 预期 ---------- */
+  const seasons = FC.seasons || [];
+  document.getElementById('fc-issued').textContent = `NOAA/CPC 发布于 ${FC.issued}｜状态：${FC.status}`;
+  const lv = v => {
+    const a = Math.abs(v);
+    const w = v > 0 ? '厄尔尼诺' : '拉尼娜';
+    if (a < 0.5) return '中性';
+    if (a < 1.0) return '弱' + w;
+    if (a < 1.5) return '中等' + w;
+    if (a < 2.0) return '强' + w;
+    return '超强' + w;
+  };
+  const tagc = v => Math.abs(v) < 0.5 ? 'tag rn' : Math.abs(v) < 2.0 ? 'tag rm' : 'tag rh';
+  document.querySelector('#fc-tbl tbody').innerHTML = seasons.map(s => `
+    <tr>
+      <td><b>${s.label}</b><span style="color:var(--ink-3);font-size:11px"> ${s.code}</span></td>
+      <td class="num"><b>${fx(s.p50)}</b>℃</td>
+      <td class="num" style="color:var(--ink-2)">${fx(s.p5, 1)} ~ ${fx(s.p95, 1)}</td>
+      <td><span class="${tagc(s.p50)}">${lv(s.p50)}</span></td>
+    </tr>`).join('');
+
+  const fcv = document.getElementById('fcv');
+  requestAnimationFrame(() => fanChart(fcv, seasons));
+
+  const first = seasons[0], peak = seasons.reduce((a, s) => Math.abs(s.p50) > Math.abs(a.p50) ? s : a, seasons[0]);
+  const tail = seasons[seasons.length - 1];
+  const cross = seasons.find(s => s.p50 < 0.5);
+  document.getElementById('fc-read').innerHTML = `
+    官方预期是 <b>${first.label}（${first.code}）中位 ${fx(first.p50)}℃</b>，之后逐季衰减：
+    ${peak.code} 到 ${tail.code} 由 ${fx(peak.p50)} 落到 ${fx(tail.p50)}℃。
+    ${cross ? `按中位数，<b>${cross.label}</b> 起跌破 +0.5℃，事件退出厄尔尼诺区间。` : ''}
+    但 ${tail.label} 的 90% 区间仍有 ${fx(tail.p5, 1)}~${fx(tail.p95, 1)}℃，跨度接近 1.5℃，
+    说明明年下半年的位相还谈不上确定。`;
+
+  let rt;
+  window.addEventListener('resize', () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => { drawAll(); fanChart(fcv, seasons); drawExtra(); }, 180);
+  });
+
+  /* ================= 热含量追踪 ================= */
+  const HT = D.heat, CIR = D.circ;
+  const heatCv = document.getElementById('heat');
+
+  function drawHeat() {
+    document.getElementById('heat-v').innerHTML =
+      `${fx(HT.bands[2].latest[1])}<small>℃</small><span class="dg">${HT.end} · 180°–100°W</span>`;
+    multiChart(heatCv, HT.bands.map(b => ({
+      name: b.name, color: b.color, pts: b.line, unit: '℃', w: b.name === HT.bands[2].name ? 2 : 1.3,
+    })), {});
+    document.getElementById('heat-lg').innerHTML = HT.bands.map(b =>
+      `<span><i style="background:${b.color}"></i>${b.name}<em>${b.sub}</em></span>`).join('');
+    document.getElementById('heat-m').textContent = HT.bands[0].latest[0];
+    document.getElementById('heat-tb').innerHTML = HT.bands.map(b => `
+      <tr><td><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${b.color};margin-right:6px"></i>${b.name}</td>
+        <td class="num"><b>${fx(b.latest[1])}</b></td>
+        <td class="num" style="color:var(--ink-2)">${fx(b.mean12)}</td></tr>`).join('');
+  }
+
+  function drawExtra() {
+    drawHeat();
+    const lagCv = document.getElementById('lag');
+    if (lagCv) lagChart(lagCv, HT.lag, HT.best_lag, '#124a75');
+    const windCv = document.getElementById('wind');
+    if (windCv) multiChart(windCv, [
+      { name: '东太信风', color: CIR.epac.color, pts: CIR.epac.line, unit: ' m/s' },
+      { name: '西太信风', color: CIR.wpac.color, pts: CIR.wpac.line, unit: ' m/s' },
+    ], {});
+    drawWk(); drawSoi();
+  }
+
+  document.getElementById('heat-read').innerHTML = `
+    三条带从西往东一层比一层高：全赤道 <b>${fx(HT.bands[0].latest[1])}</b>、
+    160°E 往东 <b>${fx(HT.bands[1].latest[1])}</b>、180°–100°W 核心区 <b>${fx(HT.bands[2].latest[1])}</b>。
+    从西到东抬升 <b>${(HT.bands[2].latest[1] - HT.bands[0].latest[1]).toFixed(1)}℃</b>，说明热量不在西边暖池，
+    而在中东太的次表层堆着——暖水已经东移并下沉，这是事件还能维持的燃料。`;
+
+  document.getElementById('sec-read').innerHTML = `
+    东侧 140°–90°W、80–140m 的深红是东移下沉的暖水，核心已超过 <b>+12℃</b>（上一候还是 +10℃），而且压得比上一候更浅；
+    西侧 150°E–170°E、120–200m 的蓝色，是暖池被抽空后留下的冷水，核心到 <b>−8℃</b>。
+    一深一浅同时出现，说明暖水已经完成东移，眼下处在「热量到位、还在往表层放」的阶段——这也是 Niño1+2 还能往 +5.2℃ 抬的物理来源。
+    <span style="color:var(--ink-3)">图件为 NOAA/CPC 逐候滚动动画（近 16 个候），最新一候中心为 2026-11-29。</span>`;
+
+  const lagDrop = (HT.lag.find(x => x[0] > HT.best_lag && x[1] < 0.5) || [HT.best_lag + 3])[0];
+  document.getElementById('lag-read').innerHTML = `
+    OHC 领先 <b>${HT.best_lag} 个月</b>时相关最高（r = ${HT.best_r}），同期只有 ${HT.corr0}。
+    也就是说，次表层攒热之后大约两个月，Niño3.4 才跟上。这条领先关系是拿 1979 年以来的逐月序列算的，
+    不是理论推导；${lagDrop} 个月以后相关掉到 0.5 以下，再往后就没有参考价值。`;
+
+  /* ================= 季风与环流 ================= */
+  const WK = CIR.walker, SOI = CIR.soi;
+  let wkMode = 'line', soiMode = 'line';
+
+  document.getElementById('wk-sub').textContent = '两区信风同月标准化后的合成 · 正为偏强';
+  document.getElementById('soi-sub').textContent = `塔希提减达尔文气压 · 截至 ${S.soi.end}`;
+
+  function wkLegend() {
+    const L = document.getElementById('wk-lg');
+    L.innerHTML = wkMode === 'line'
+      ? `<span><i style="background:${WK.color}"></i>2006 年以来逐月（σ）</span>
+         <span><i class="dash" style="border-color:#b9c8d8"></i>零线</span>`
+      : `<span><i class="dash" style="border-color:#9fb0c0"></i>1991–2020 常年</span>
+         <span><i style="background:rgba(125,145,165,.3)"></i>历史最小—最大</span>
+         <span><i style="background:${WK.color}"></i>2026 年</span>`;
+  }
+  function soiLegend() {
+    const L = document.getElementById('soi-lg');
+    L.innerHTML = soiMode === 'line'
+      ? `<span><i style="background:${SOI.color}"></i>2006 年以来逐月</span>
+         <span><i class="dash" style="border-color:#b9c8d8"></i>零线</span>`
+      : `<span><i class="dash" style="border-color:#9fb0c0"></i>1991–2020 常年</span>
+         <span><i style="background:rgba(125,145,165,.3)"></i>历史最小—最大</span>
+         <span><i style="background:${SOI.color}"></i>2026 年</span>`;
+  }
+
+  function drawWk() {
+    const cv = document.getElementById('wk');
+    if (!cv) return;
+    document.getElementById('wk-v').innerHTML =
+      `${fx(S.walker.latest)}<small>σ</small><span class="dg">${WK.latest[0]}</span>`;
+    if (wkMode === 'line') lineChart(cv, WK, WK.color, null);
+    else seasonChart(cv, WK, WK.color);
+    wkLegend();
+  }
+  function drawSoi() {
+    const cv = document.getElementById('soi');
+    if (!cv) return;
+    document.getElementById('soi-v').innerHTML =
+      `${fx(S.soi.latest, 1)}<small></small><span class="dg">${S.soi.end}</span>`;
+    if (soiMode === 'line') lineChart(cv, SOI, SOI.color, null);
+    else seasonChart(cv, SOI, SOI.color);
+    soiLegend();
+  }
+
+  document.getElementById('wk-tg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.dataset.mode === wkMode) return;
+    wkMode = b.dataset.mode;
+    e.currentTarget.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    drawWk();
+  });
+  document.getElementById('soi-tg').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.dataset.mode === soiMode) return;
+    soiMode = b.dataset.mode;
+    e.currentTarget.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    drawSoi();
+  });
+
+  requestAnimationFrame(drawExtra);
+
+  document.getElementById('wind-v').innerHTML =
+    `${fx(S.epac.latest)}<small>m/s</small><span class="dg">东太 · ${CIR.epac.latest[0]}</span>`;
+  document.getElementById('wind-lg').innerHTML = `
+    <span><i style="background:${CIR.epac.color}"></i>东太 135°W–120°W<em>常年 ${fx(S.epac.clim, 1)}</em></span>
+    <span><i style="background:${CIR.wpac.color}"></i>西太 135°E–180°<em>常年 ${fx(S.wpac.clim, 1)}</em></span>
+    <span style="color:var(--ink-3)">正值＝东风，负值＝西风异常</span>`;
+  const mLab = s => `${+s.slice(5, 7)} 月`;
+  const epPrev = CIR.epac.line[CIR.epac.line.length - 2];
+  document.getElementById('wind-read').innerHTML = `
+    ${mLab(CIR.epac.latest[0])}东太 <b>${fx(S.epac.latest, 1)}</b>，同月常年 ${fx(S.epac.clim, 1)}；西太 ${fx(S.wpac.latest, 1)}，常年 ${fx(S.wpac.clim, 1)}。
+    两边都掉到常年以下，东太差得更多。信风一弱，暖水就往东走，这是上面那层热含量能堆到 180°–100°W 的直接原因。
+    ${mLab(epPrev[0])}东太 ${fx(epPrev[1], 1)} m/s，${mLab(CIR.epac.latest[0])}${S.epac.latest >= epPrev[1] ? '回到' : '再掉到'} ${fx(S.epac.latest, 1)}——
+    ${S.epac.latest >= epPrev[1]
+      ? `一个月回升 ${(S.epac.latest - epPrev[1]).toFixed(1)} m/s，但只有常年 ${fx(S.epac.clim, 1)} 的三分之一，谈不上恢复。`
+      : `一个月又弱了 ${Math.abs(epPrev[1] - S.epac.latest).toFixed(1)} m/s，谈不上恢复。`}`;
+
+  const wkLow = WK.line.slice(-12).reduce((a, b) => b[1] < a[1] ? b : a);
+  document.getElementById('wk-read').innerHTML = `
+    合成值 <b>${fx(S.walker.latest)}σ</b>，近 12 个月里 <b>${S.walker.neg_months}</b> 个月为负，
+    ${mLab(wkLow[0])}低到 ${fx(S.walker.low12)}σ。环流不是慢慢转的，是 4 月以后一路塌下来的：2 月还在 +0.3σ，
+    6 月 −1.9σ，8 月见底。现在回到 ${fx(S.walker.latest)} 附近横着，跟海温「峰值已现、未回落」是同一件事。`;
+
+  let soiNeg = 0;   // 以 −0.5 为「实质转负」门槛，避免把 ±0.1 的噪声算成一次转向
+  for (let i = SOI.line.length - 1; i >= 0 && SOI.line[i][1] < -0.5; i--) soiNeg++;
+  const soiTurn = SOI.line[SOI.line.length - soiNeg];
+  document.getElementById('soi-read').innerHTML = `
+    ${mLab(S.soi.end)} <b>${fx(S.soi.latest, 1)}</b>，${mLab(soiTurn[0])}才刚转负（${fx(soiTurn[1], 1)}），之后连负 ${soiNeg} 个月。
+    SOI 是气压差，跟海温不是一回事：它读的是大气那边有没有响应。这轮响应来得比海温晚，
+    但方向很干净，说明耦合是成立的，不是单边加热。数据比海温序列晚三个月，9 月以后还没出。`;
+
+  const MB = D.monsoon || [];
+  const mxAbs = Math.max(20, ...MB.map(m => Math.abs(m.dep)));
+  document.getElementById('mbar').innerHTML = MB.map(m => `
+    <div class="mb">
+      <span class="mb-n">${m.n}</span>
+      <span class="mb-b"><i class="${m.dep >= 0 ? 'p' : 'n'}"
+        style="width:${Math.abs(m.dep) / mxAbs * 50}%;${m.dep >= 0 ? 'left:50%' : 'right:50%'}"></i></span>
+      <span class="mb-v num">${m.dep > 0 ? '+' : ''}${m.dep}%</span>
+    </div>`).join('');
+  const mbMax = MB.reduce((a, m) => Math.abs(m.dep) > Math.abs(a.dep) ? m : a, MB[0] || { dep: 0, n: '' });
+  const mbPos = MB.filter(m => m.dep > 0).length;
+  document.getElementById('mbar-read').innerHTML = `
+    季风季（6–9 月）跑完了。${MB.length} 个小样点里 ${mbPos} 个偏多，偏差最大的是 <b>${mbMax.n}</b>（${mbMax.dep > 0 ? '+' : ''}${mbMax.dep}%）。
+    但方向是分片的：印度北方邦、马哈拉施特拉偏多，卡纳塔克偏少；中国华北西部偏多，山东半岛反过来偏少。
+    季风降水本来就一块一块下，全国或全国级平均会抹掉这个结构，这里不取平均。`;
+
+
+  let ninoHot = 0;
+  for (let i = OC.nino.line.length - 2; i >= 0 && OC.nino.line[i][1] >= 1.5; i--) ninoHot++;
+  const rows = [
+    ['Niño3.4', fx(S.nino.latest) + '℃', '持续 ≥ +1.5℃', '一致', `事件核心区，最强信号，已在高位停留 ${ninoHot} 个月`],
+    ['ONI', fx(S.oni.latest) + '℃', '≥ +2.0℃ 即超强', '一致', '官方分级依据，已达超强阈值'],
+    ['RONI', fx(S.roni.latest) + '℃', '≥ +1.5℃ 为强', '一致但偏弱', '扣除增暖趋势后的真实强度，未达超强'],
+    ['PDO', fx(S.pdo.latest), '应为正位相（暖）', '不一致', '冷背景削弱东亚响应、放大北美暖干'],
+    ['NAO', fx(S.nao.latest), '无稳定约束', '中性', `月际摆动 ${S.nao.swing}σ，本月正位相不足以定性`],
+    ['IOD DMI', fx(S.iod.latest), '易出现正偶极子', '一致但偏弱', `数据截至 ${S.iod.end}，滞后半年，只能作背景参考`],
+    ['OHC 300m', fx(S.ohc.latest) + '℃', '偏高，蓄热充足', '一致', '次表层仍有热量供应，事件不至于快速崩塌'],
+    ['信风 850hPa', `东 ${fx(S.epac.latest, 1)}<br/>西 ${fx(S.wpac.latest, 1)}`, '两区同时转西风异常', '一致', '东太弱得更多，是暖水东移的直接推手'],
+    ['Walker 环流', fx(S.walker.latest) + 'σ', '应为塌陷（≤ −1σ）', '一致', '大气端已经跟上，不是单边加热'],
+    ['SOI', fx(S.soi.latest, 1), '应为持续负值', '一致', `连负 ${soiNeg} 个月，数据截至 ${S.soi.end}`]
+  ];
+  const cl = c => c === '一致' ? 'tag rl' : c === '不一致' ? 'tag rh' : c === '中性' ? 'tag rn' : 'tag rm';
+  document.querySelector('#coup tbody').innerHTML = rows.map(r => `
+    <tr><td><b>${r[0]}</b></td><td class="num"><b>${r[1]}</b></td>
+      <td style="color:var(--ink-3)">${r[2]}</td>
+      <td><span class="${cl(r[3])}">${r[3]}</span></td>
+      <td>${r[4]}</td></tr>`).join('');
+};
+</script>
+</body>
+</html>

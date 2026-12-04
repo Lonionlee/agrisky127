@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>知识科普 · AgriSky 云稼</title>
+<link rel="stylesheet" href="assets/base.css"/>
+<style>
+  /* 本页专用：图不进卡片，靠留白与细线分隔 */
+  .fig{margin:18px 0 0;}
+  .fig svg{width:100%;height:auto;display:block;overflow:visible;}
+  .fig-cap{font-size:11px;line-height:1.8;color:var(--ink-3);margin:10px 0 0;max-width:780px;}
+  .fig-cap b{color:var(--ink-2);font-weight:600;}
+  .krow{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:start;margin-top:26px;}
+  .ktxt p{margin:0 0 11px;font-size:12.8px;line-height:1.82;color:var(--ink-2);}
+  .ktxt p:last-child{margin-bottom:0;}
+  .ktxt b{color:var(--b800);}
+  .ktxt h4{font-size:11px;letter-spacing:.12em;color:var(--ink-4);font-weight:600;margin:0 0 8px;text-transform:uppercase;}
+  .klist{list-style:none;padding:0;margin:0;font-size:12.7px;color:var(--ink-2);line-height:1.8;}
+  .klist li{padding:11px 0;border-bottom:1px dashed var(--line-2);display:grid;grid-template-columns:20px 1fr;gap:10px;}
+  .klist li:first-child{padding-top:0;}
+  .klist li:last-child{border-bottom:0;}
+  .klist .no{font-size:10px;font-weight:700;color:var(--b400);padding-top:4px;letter-spacing:.04em;}
+  .klist b{color:var(--b900);}
+  .klist em{font-style:normal;color:var(--ink-3);font-size:11.5px;display:block;margin-top:3px;}
+  @media(max-width:820px){
+    .krow{grid-template-columns:1fr;gap:20px;}
+    .fig-cap{max-width:none;}
+  }
+</style>
+</head>
+<body>
+<div id="hdr"></div>
+
+<main class="wrap">
+  <div class="phead">
+    <div class="eyebrow">04 · 知识科普</div>
+    <h1>这些数字是怎么来的</h1>
+    <p class="lede">
+      分级阈值、指数含义、风险分的算法都写在这里。规则是固定的，可以自己复算，没有人工调整。
+      看不懂某个数就先看它属于哪一组——海温说「多暖」，热含量说「还能烧多久」，信风和气压说「大气跟上了没有」。
+    </p>
+  </div>
+
+  <!-- 一 · 分级 -->
+  <section class="sec">
+    <div class="sec-h"><span class="n">一</span><h2>ONI 落在哪一档，算哪一级</h2><span class="line"></span>
+      <span class="hint">分档阈值取自 CPC，不是我们定的</span></div>
+    <div class="fig" id="fig-level"></div>
+    <div class="krow">
+      <div class="ktxt">
+        <p>判据是 Niño3.4 区（5°S–5°N，170°W–120°W）海温距平的 <b>3 个月滑动平均</b>，也就是 ONI；
+          连续 5 个月超过阈值才算一次事件，只超一个月叫「一次暖脉冲」，不算厄尔尼诺。</p>
+        <p>本季 ONI <b id="v-oni"></b>，已经进超强档；同一时次扣掉全球增暖趋势的 RONI 是 <b id="v-roni"></b>，
+          还在强档。两个数差的那 <b id="v-dif"></b> 就是被扣掉的增暖本底——跟历史事件比强度要用 RONI，否则近十年的事件都被高估。</p>
+      </div>
+      <div class="ktxt">
+        <h4>分档与本季位置</h4>
+        <table class="mini">
+          <thead><tr><th>ONI 区间</th><th>强度等级</th><th style="width:70px">本季</th></tr></thead>
+          <tbody id="lv-table"></tbody>
+        </table>
+        <p style="font-size:11.3px;color:var(--ink-3);margin-top:8px">
+          表里只列暖位相。冷位相（拉尼娜）用同一套绝对值，符号相反。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 二 · 剖面 -->
+  <section class="sec">
+    <div class="sec-h"><span class="n">二</span><h2>暖水是怎么搬到东太平洋的</h2><span class="line"></span>
+      <span class="hint">赤道剖面示意，非按比例</span></div>
+    <div class="fig" id="fig-section"></div>
+    <p class="fig-cap">
+      <b>看什么</b>：温跃层（20℃ 等温线）的倾斜程度。常年西深东浅，东风把暖水堆在西边；
+      厄尔尼诺期东风减弱，暖水东移，温跃层在东端被压深 20–40 米——这就是次表层比表层先出现正距平的原因，
+      也是判断「事件还有多少后劲」的依据。
+    </p>
+    <div class="krow">
+      <div class="ktxt">
+        <p>表层海温只是结果。<b>真正决定事件能撑多久的是上层海洋存了多少热量</b>：赤道 0–300 米温度距平（OHC）
+          在东、中、西三个经度带都是正距平，说明暖水不止一层皮，垂直方向也厚。</p>
+        <p>反过来，如果只有表层暖、次表层已经转冷，那事件通常已过峰值，往下走只是时间问题。本季不属于这种情形。</p>
+      </div>
+      <div class="ktxt">
+        <p><b>WWV 为什么不用了。</b>赤道暖水体积（20℃ 等温线以上）原来有 PMEL 的公开月序列，
+          现在已经停止更新。本台改用两个替代口径：OHC 300 米（温度积分）与 CPC 逐候次表层剖面图，
+          一个给数、一个给形。</p>
+        <p style="color:var(--ink-3);font-size:12.2px">两者不完全等价：OHC 是整层热量，WWV 只算 20℃ 以上的那部分水体。趋势一致，绝对值不能互换。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 三 · Walker -->
+  <section class="sec">
+    <div class="sec-h"><span class="n">三</span><h2>Walker 环流：大气那边的开关</h2><span class="line"></span>
+      <span class="hint">同一根链条的两种状态</span></div>
+    <div class="fig" id="fig-walker"></div>
+    <p class="fig-cap">
+      常年状态：西太平洋暖、空气上升成云致雨，东太平洋冷、空气下沉，近地面吹东风把水汽往西推。
+      厄尔尼诺期海水东移，上升支跟着往东搬，东太平洋降水转多、西侧（印尼、澳洲北部）转干。
+      本季两区信风合成指数 <b id="v-walker"></b>，说明这条环流确实被压塌了，不是只暖在海上。
+    </p>
+  </section>
+
+  <!-- 四 · 三组指数 -->
+  <section class="sec">
+    <div class="sec-h"><span class="n">四</span><h2>十几个指数，其实只回答三个问题</h2><span class="line"></span>
+      <span class="hint">分组看，别混成一堆</span></div>
+    <div class="fig" id="fig-groups"></div>
+    <div class="krow" style="margin-top:22px">
+      <div class="ktxt">
+        <table class="mini">
+          <thead><tr><th style="width:82px">指数</th><th>含义</th><th style="width:74px">时效</th></tr></thead>
+          <tbody id="idx-table"></tbody>
+        </table>
+      </div>
+      <div class="ktxt">
+        <p><b>为什么要分组。</b>三组的更新速度差很多：海温周度就出，热含量按月，大气指数常滞后一个月。
+          拿周度的 Niño3.4 去质疑月度的 ONI，或者拿还没跟上来的 SOI 否定已经发生的大气响应，都是常见误判。</p>
+        <p><b>看一致性的顺序。</b>先看海温够不够强，再看热含量是否支撑，最后看大气有没有接上。
+          三者同向，结论可以硬一点；有一组不配合，就把语气放软——本季 PDO 就是那个不配合的。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 五 · 遥相关链 -->
+  <section class="sec">
+    <div class="sec-h"><span class="n">五</span><h2>遥相关链：从赤道海温到我国降水</h2><span class="line"></span>
+      <span class="hint">链条越长，可预报性越差</span></div>
+    <div class="fig" id="fig-chain"></div>
+    <p class="fig-cap">
+      厄尔尼诺不直接「管」我国的天气，它要经过三到四步传导，每一步都会衰减或改型。
+      <b>本季的关键</b>：冷 PDO 会削弱第二、三步——Walker 环流东移之后，西太副高的响应被背景冷海温拉住，
+      所以南方降水偏多的信号会比典型年份钝。这正是本季不宜直接套历史相似年的原因。
+    </p>
+  </section>
+
+  <!-- 六 · 关键期 -->
+  <section class="sec">
+    <div class="sec-h"><span class="n">六</span><h2>同一场旱，落在不同月份含义不同</h2><span class="line"></span>
+      <span class="hint">深色为最关键窗口</span></div>
+    <div class="fig" id="fig-cal"></div>
+    <p class="fig-cap">
+      气象条件本身没有好坏，落在哪个生育期才决定轻重。同样是 −60% 的降水距平，
+      落在大豆结荚期是减产的直接原因，落在收获尾期只是影响运输和品质。
+      <b>所以看产区风险时，先看它现在处在哪个阶段</b>，再决定这个分数要不要当回事。
+    </p>
+  </section>
+
+  <!-- 七 · 风险分 -->
+  <section class="sec">
+    <div class="sec-h"><span class="n">七</span><h2>风险分是四条规则加出来的</h2><span class="line"></span>
+      <span class="hint">固定规则，可复算</span></div>
+    <div class="fig" id="fig-score"></div>
+    <div class="krow" style="margin-top:24px">
+      <div class="ktxt">
+        <h4>四条规则</h4>
+        <table class="mini">
+          <thead><tr><th>条件</th><th style="width:56px">记分</th></tr></thead>
+          <tbody>
+            <tr><td>降水距平 ≤ −35%</td><td class="num">2</td></tr>
+            <tr><td>降水距平 ≤ −20%</td><td class="num">1</td></tr>
+            <tr><td>降水距平 ≥ +60%</td><td class="num">2</td></tr>
+            <tr><td>降水距平 ≥ +30%</td><td class="num">1</td></tr>
+            <tr><td>均温距平 ≥ +2℃ 或 ≤ −2℃</td><td class="num">2</td></tr>
+            <tr><td>水分盈亏 ≤ −15mm</td><td class="num">1</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="ktxt">
+        <h4>分档与本季分布</h4>
+        <table class="mini">
+          <thead><tr><th style="width:76px">累计分</th><th>等级</th><th style="width:74px">产区数</th></tr></thead>
+          <tbody id="rk-table"></tbody>
+        </table>
+        <p style="font-size:11.3px;color:var(--ink-3);margin-top:8px">
+          规则固定、可复核，不含人工调整；灌溉条件、品种抗性与库存未纳入计分。
+          分高只说明<b>气象条件不利</b>，不等于减产。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 八 · 防误读 -->
+  <section class="sec">
+    <div class="sec-h"><span class="n">八</span><h2>三条最容易踩的误读</h2><span class="line"></span></div>
+    <ul class="klist">
+      <li><span class="no">01</span><div>
+        <b>别把周度值当 ONI。</b>周度 Niño3.4 是瞬时观测，ONI 是 3 个月滑动平均。本季两者差
+        <span id="v-gap"></span>℃，混用会直接误判强度等级。
+        <em>看周度图谈「还在加强」可以，谈「已经超强」必须用 ONI。</em>
+      </div></li>
+      <li><span class="no">02</span><div>
+        <b>别把「距平」当「绝对量」。</b>石家庄 14 天降水偏多 549%，绝对值只有 10mm；干区一场小雨也能算出巨大百分比。
+        <em>看距平必须同时看绝对值，否则会把干区的小雨读成大水。</em>
+      </div></li>
+      <li><span class="no">03</span><div>
+        <b>别把区域风险当产量结论。</b>气象风险只说明「条件不利」，是否减产还取决于品种、灌溉、播期与库存。
+        <em>本台不给产量预测，也不给价格判断。</em>
+      </div></li>
+    </ul>
+  </section>
+
+  <!-- 九 · 用法 -->
+  <section class="sec">
+    <div class="sec-h"><span class="n">九</span><h2>怎么用这套页面</h2><span class="line"></span></div>
+    <ul class="klist">
+      <li><span class="no">01</span><div><b>先读研判首页的五条。</b>确认现在是什么状态，哪几条有数据撑着，哪一条只是机理推断。<em>首页把置信度直接标在每条上，低置信的不要拿来当依据。</em></div></li>
+      <li><span class="no">02</span><div><b>再进海洋指数核对信号是否一致。</b>多个指数互相矛盾时（本季 PDO 与 ONI 就是反向的），把所有结论降一档使用。<em>一致性比强度更重要。</em></div></li>
+      <li><span class="no">03</span><div><b>最后落到农业气象与天气展望。</b>看具体产区、未来两周和作物阶段，把气候状态变成能执行的动作。<em>顺序别反，先看气候状态再看产区，不然容易被单个产区的极端数字带跑。</em></div></li>
+    </ul>
+  </section>
+</main>
+
+<div class="wrap"><div class="foot" id="ftr"></div></div>
+
+<script src="assets/data.js"></script>
+<script src="assets/common.js"></script>
+<script>
+window.__pageInit = function () {
+  const D = window.DATA, S = D.stats, M = D.meta, AG = D.agri;
+
+  /* ---------- 画图公共参数 ---------- */
+  const C = {
+    ink:'#0e2336', i2:'#3d5566', i3:'#7d91a5', i4:'#a9b9c8',
+    line:'#dce8f4', line2:'#eaf2fa', paper:'#ffffff',
+    b50:'#f2f8fe', b100:'#e3effa', b200:'#bcdaf3', b400:'#5aa5e6', b600:'#1668b3', b800:'#0d4675', b900:'#0a3560',
+    warm:'#d0403c', warml:'#fdeeed', cool:'#2b6cb0', coolL:'#e9f1fb',
+    amber:'#b45309', green:'#0d7a5f'
+  };
+  const FONT = "Inter,system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif";
+  const svg = (w, h, body, extra = '') =>
+    `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" ${extra}
+      style="width:100%;height:auto;font-family:${FONT}">${body}</svg>`;
+  const txt = (x, y, s, o = {}) => {
+    const { size = 10.5, fill = C.i2, anchor = 'start', weight = 400, ls = 0, op = 1 } = o;
+    return `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="${anchor}"
+      font-weight="${weight}" letter-spacing="${ls}" opacity="${op}">${s}</text>`;
+  };
+  const fx = (v, n = 2) => v == null ? '—' : (v > 0 ? '+' : '') + Number(v).toFixed(n);
+
+  const oni = S.oni.latest, roni = S.roni.latest, pdo = S.pdo.latest;
+
+  /* ---------- 一 · 分级尺 ---------- */
+  (function () {
+    const W = 680, H = 176, x0 = 54, x1 = 646, vmin = -2.6, vmax = 3.2;
+    const X = v => x0 + (v - vmin) / (vmax - vmin) * (x1 - x0);
+    const segs = [
+      [-2.6, -2.0, '超强', '#c2d6ef'], [-2.0, -1.5, '强', '#d3e3f6'],
+      [-1.5, -1.0, '中等', '#e3eefb'], [-1.0, -0.5, '弱', '#eff5fd'],
+      [-0.5, 0.5, '中性', '#f4f7fb'],
+      [0.5, 1.0, '弱', '#fdf2ea'], [1.0, 1.5, '中等', '#fbe3d5'],
+      [1.5, 2.0, '强', '#f7cab6'], [2.0, 3.2, '超强', '#eda78c']
+    ];
+    let s = '';
+    segs.forEach(([a, b, lab, col]) => {
+      const w = X(b) - X(a);
+      s += `<rect x="${X(a)}" y="66" width="${w}" height="30" fill="${col}"/>`;
+      if (w > 34) s += txt(X(a) + w / 2, 86, lab, { size: 10, fill: C.i2, anchor: 'middle' });
+    });
+    // 刻度
+    for (let v = -2.5; v <= 3.01; v += 0.5) {
+      s += `<line x1="${X(v)}" y1="96" x2="${X(v)}" y2="102" stroke="${C.i4}" stroke-width="1"/>`;
+      s += txt(X(v), 114, (v > 0 ? '+' : '') + v.toFixed(1), { size: 9, fill: C.i3, anchor: 'middle' });
+    }
+    s += `<line x1="${x0}" y1="66" x2="${x0}" y2="102" stroke="${C.i4}" stroke-width="1"/>`;
+    s += txt(x0, 62, '拉尼娜 ←', { size: 9.5, fill: C.i3 });
+    s += txt(x1, 62, '→ 厄尔尼诺', { size: 9.5, fill: C.warm, anchor: 'end' });
+
+    // 本季标记：ONI 实线，RONI 虚线
+    s += `<line x1="${X(oni)}" y1="22" x2="${X(oni)}" y2="96" stroke="${C.ink}" stroke-width="1.6"/>`;
+    s += `<circle cx="${X(oni)}" cy="22" r="3" fill="${C.ink}"/>`;
+    s += txt(X(oni) - 8, 18, `ONI ${fx(oni)}`, { size: 10.5, fill: C.ink, anchor: 'end', weight: 600 });
+    s += `<line x1="${X(roni)}" y1="40" x2="${X(roni)}" y2="96" stroke="${C.warm}" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+    s += txt(X(roni) - 8, 46, `RONI ${fx(roni)}`, { size: 10, fill: C.warm, anchor: 'end', weight: 500 });
+    // 两者差值标注
+    s += `<path d="M${X(roni)} 130 L${X(oni)} 130" stroke="${C.i4}" stroke-width="1"/>`;
+    s += `<path d="M${X(roni)} 126 L${X(roni)} 134 M${X(oni)} 126 L${X(oni)} 134" stroke="${C.i4}" stroke-width="1"/>`;
+    s += txt((X(oni) + X(roni)) / 2, 148, `差 ${(oni - roni).toFixed(2)}℃（增暖本底）`,
+      { size: 9.5, fill: C.i3, anchor: 'middle' });
+    const defs = `<defs><marker id="ar1" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M8 4 L0 1 L0 7 Z" fill="${C.i4}"/></marker></defs>`;
+    document.getElementById('fig-level').innerHTML = svg(W, H, defs + s);
+  })();
+
+  document.getElementById('v-oni').textContent = fx(oni);
+  document.getElementById('v-roni').textContent = fx(roni);
+  document.getElementById('v-dif').textContent = (oni - roni).toFixed(2) + '℃';
+  document.getElementById('v-walker').textContent = fx(S.walker.latest) + 'σ';
+  document.getElementById('v-gap').textContent = (S.nino.latest - oni).toFixed(2);
+
+  document.getElementById('lv-table').innerHTML = [
+    ['±0.5 以内', '中性', 0], ['0.5 – 1.0', '弱', 1], ['1.0 – 1.5', '中等', 2],
+    ['1.5 – 2.0', '强', 3], ['≥ 2.0', '超强', 4]
+  ].map(([r, t, k]) => {
+    const hit = oni < 0.5 ? 0 : (oni < 1.0 ? 1 : (oni < 1.5 ? 2 : (oni < 2.0 ? 3 : 4)));
+    const on = k === hit;
+    return `<tr${on ? ` style="background:${C.warml}"` : ''}><td${on ? ' style="font-weight:700"' : ''}>${r}</td>
+      <td${on ? ' style="font-weight:700"' : ''}>${t}</td>
+      <td class="num">${on ? `<b>${oni.toFixed(2)}</b>` : ''}</td></tr>`;
+  }).join('');
+
+  /* ---------- 二 · 赤道剖面 ---------- */
+  (function () {
+    const W = 680, H = 300;
+    const px0 = 76, px1 = 648, surf = 84, bot = 246, dmax = 220;
+    const Y = d => surf + d / dmax * (bot - surf);
+    const X = lon => px0 + (lon - 140) / 120 * (px1 - px0);   // 140°E → 260(=80°W)
+    let s = '';
+
+    // 深度刻度
+    [0, 50, 100, 150, 200].forEach(d => {
+      s += `<line x1="${px0 - 6}" y1="${Y(d)}" x2="${px1}" y2="${Y(d)}" stroke="${C.line2}" stroke-width="1"/>`;
+      s += txt(px0 - 10, Y(d) + 3, d + 'm', { size: 9, fill: C.i4, anchor: 'end' });
+    });
+
+    const curve = pts => pts.reduce((acc, [lon, d], i) => {
+      if (!i) return `M${X(lon)} ${Y(d)}`;
+      const [plon, pd] = pts[i - 1], mx = (X(plon) + X(lon)) / 2;
+      return acc + ` C ${mx} ${Y(pd)}, ${mx} ${Y(d)}, ${X(lon)} ${Y(d)}`;
+    }, '');
+
+    const CLIM = [[140, 152], [165, 132], [190, 96], [215, 62], [240, 48], [260, 44]];
+    const NOW = [[140, 130], [165, 120], [190, 106], [215, 98], [240, 92], [260, 88]];
+
+    // 暖池水体（常年温跃层以上）
+    s += `<path d="${curve(CLIM)} L${px1} ${surf} L${px0} ${surf} Z" fill="${C.warml}" opacity=".8"/>`;
+
+    // 东端异常暖水：两条温跃层之间填色
+    const topP = [], botP = [];
+    for (let lon = 186; lon <= 260; lon += 4) {
+      const t = (lon - 186) / 74;
+      topP.push([X(lon), Y(96 + (44 - 96) * Math.pow(t, .72))]);
+      botP.push([X(lon), Y(106 + (88 - 106) * t)]);
+    }
+    const anom = 'M' + topP.map(p => p.join(' ')).join(' L')
+      + ' L' + botP.reverse().map(p => p.join(' ')).join(' L') + ' Z';
+    s += `<path d="${anom}" fill="${C.warm}" opacity=".2"/>`;
+
+    s += `<path d="${curve(CLIM)}" fill="none" stroke="${C.b600}" stroke-width="2"/>`;
+    s += `<path d="${curve(NOW)}" fill="none" stroke="${C.warm}" stroke-width="2" stroke-dasharray="7 4"/>`;
+    s += `<line x1="${px0}" y1="${surf}" x2="${px1}" y2="${surf}" stroke="${C.b400}" stroke-width="1.4"/>`;
+
+    // 日期变更线
+    s += `<line x1="${X(180)}" y1="${surf}" x2="${X(180)}" y2="${bot}" stroke="${C.i4}" stroke-width="1" stroke-dasharray="2 4"/>`;
+    s += txt(X(180), bot + 16, '180°', { size: 9, fill: C.i4, anchor: 'middle' });
+    s += txt(px0, bot + 16, '140°E', { size: 9, fill: C.i4 });
+    s += txt(px1, bot + 16, '80°W', { size: 9, fill: C.i4, anchor: 'end' });
+
+    // Niño3.4 区
+    s += `<rect x="${X(190)}" y="${surf - 7}" width="${X(240) - X(190)}" height="7" fill="${C.b600}" opacity=".3"/>`;
+    s += txt((X(190) + X(240)) / 2, surf - 13, 'Niño3.4 区', { size: 9, fill: C.b800, anchor: 'middle' });
+
+    // 信风
+    [26, 40].forEach((y, i) => {
+      s += `<line x1="${px1 - 16 - i * 10}" y1="${y}" x2="${X(206) + i * 10}" y2="${y}"
+        stroke="${C.b600}" stroke-width="1.2" marker-end="url(#ar2)" opacity=".5"/>`;
+    });
+    s += txt(px0, 30, '近地面信风（常年偏强，本季减弱）', { size: 9.5, fill: C.b800 });
+
+    // 文字
+    s += txt(X(148), surf + 26, '西太平洋暖池', { size: 10.5, fill: C.b900, weight: 600 });
+    s += txt(px1 - 2, surf + 18, '东太平洋冷舌', { size: 9.5, fill: C.b900, weight: 600, anchor: 'end' });
+    s += txt(X(158), Y(132) + 16, '温跃层 · 常年', { size: 9.5, fill: C.b600 });
+    s += txt(X(158), Y(120) - 7, '温跃层 · 本季', { size: 9.5, fill: C.warm });
+
+    // 东端压深标注
+    s += `<path d="M${X(254)} ${Y(44)} L${X(254)} ${Y(88)}" stroke="${C.warm}" stroke-width="1"/>`;
+    s += `<path d="M${X(254) - 4} ${Y(44)} L${X(254)} ${Y(44)} M${X(254) - 4} ${Y(88)} L${X(254)} ${Y(88)}"
+      stroke="${C.warm}" stroke-width="1"/>`;
+    s += txt(X(250), Y(66), '压深 ≈40m', { size: 9.5, fill: C.warm, anchor: 'end' });
+
+    const defs = `<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M10 5 L0 1 L0 9 Z" fill="${C.b600}"/></marker></defs>`;
+    document.getElementById('fig-section').innerHTML = svg(W, H, defs + s);
+  })();
+
+  /* ---------- 三 · Walker 两态 ---------- */
+  (function () {
+    const W = 680, H = 232;
+    const panel = (ox, label, mode) => {
+      const w = 300, surf = 172;
+      let s = '';
+      // 海面
+      s += `<line x1="${ox}" y1="${surf}" x2="${ox + w}" y2="${surf}" stroke="${C.b400}" stroke-width="1.4"/>`;
+      s += `<path d="M${ox} ${surf} L${ox + w} ${surf} L${ox + w} ${surf + 26} L${ox} ${surf + 26} Z"
+        fill="${C.b50}"/>`;
+      // 陆地
+      s += `<path d="M${ox} ${surf} L${ox + 34} ${surf} L${ox + 26} ${surf - 26} L${ox + 6} ${surf - 32} L${ox} ${surf - 20} Z"
+        fill="#e7eef6" stroke="${C.line}" stroke-width="1"/>`;
+      s += `<path d="M${ox + w - 30} ${surf} L${ox + w} ${surf} L${ox + w} ${surf - 34} L${ox + w - 22} ${surf - 22} Z"
+        fill="#e7eef6" stroke="${C.line}" stroke-width="1"/>`;
+      s += txt(ox + 2, surf + 15, '印尼', { size: 8.5, fill: C.i4 });
+      s += txt(ox + w - 2, surf + 15, '南美', { size: 8.5, fill: C.i4, anchor: 'end' });
+
+      // 环流：上升支 / 高空 / 下沉支 / 近地面
+      const up = mode === 'now' ? ox + 150 : ox + 92;
+      const down = mode === 'now' ? ox + 250 : ox + 262;
+      const top = 52;
+      s += `<path d="M${up} ${surf - 6} L${up} ${top + 6}" stroke="${C.warm}" stroke-width="2"
+        marker-end="url(#ar3)" ${mode === 'now' ? '' : ''}/>`;
+      s += `<path d="M${up} ${top} C ${up + 40} ${top - 14}, ${down - 40} ${top - 14}, ${down} ${top}"
+        stroke="${C.ink}" stroke-width="1.4" fill="none" marker-end="url(#ar4)" opacity=".65"/>`;
+      s += `<path d="M${down} ${top + 6} L${down} ${surf - 6}" stroke="${C.cool}" stroke-width="2"
+        marker-end="url(#ar5)"/>`;
+      s += `<path d="M${down - 6} ${surf - 14} L${up + 8} ${surf - 14}" stroke="${C.b600}"
+        stroke-width="1.4" marker-end="url(#ar6)" opacity=".8"/>`;
+
+      // 云与雨
+      s += `<ellipse cx="${up + 6}" cy="${top + 4}" rx="26" ry="11" fill="${C.i4}" opacity=".28"/>`;
+      s += `<ellipse cx="${down - 4}" cy="${top + 4}" rx="18" ry="7" fill="${C.i4}" opacity=".16"/>`;
+      // 上升/下沉的文字放到海面下方，避免与箭头打架
+      s += txt(up, surf + 34, '↑ 上升支', { size: 9, fill: C.warm, anchor: 'middle' });
+      s += txt(down, surf + 34, '↓ 下沉支', { size: 9, fill: C.cool, anchor: 'middle' });
+
+      s += txt(ox, 24, label, { size: 11, fill: C.b900, weight: 600 });
+      s += txt(ox, 40, mode === 'now' ? '上升支东移，西侧转干' : '暖池在西，东侧上升流强',
+        { size: 9.5, fill: C.i3 });
+      return s;
+    };
+    const defs = `<defs>
+      <marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M10 5 L0 1 L0 9 Z" fill="${C.warm}"/></marker>
+      <marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M10 5 L0 1 L0 9 Z" fill="${C.ink}"/></marker>
+      <marker id="ar5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M10 5 L0 1 L0 9 Z" fill="${C.cool}"/></marker>
+      <marker id="ar6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M10 5 L0 1 L0 9 Z" fill="${C.b600}"/></marker>
+    </defs>`;
+    const s = panel(16, '常年', 'clim') + `<line x1="336" y1="24" x2="336" y2="${H - 24}" stroke="${C.line}"/>`
+      + panel(352, '本季 · 厄尔尼诺', 'now');
+    document.getElementById('fig-walker').innerHTML = svg(W, H, defs + s);
+  })();
+
+  /* ---------- 四 · 三组指数 ---------- */
+  (function () {
+    const W = 680, H = 196;
+    const cols = [
+      { x: 14, title: '多暖', icon: 'thermo', items: ['Niño3.4 周度', 'ONI 三月平均', 'RONI 去趋势'],
+        note: '强度与等级，官方判据都在这组' },
+      { x: 238, title: '还能烧多久', icon: 'heat', items: ['OHC 300m', '次表层剖面', 'WWV（已停更）'],
+        note: '上层海洋存的热量，决定后劲' },
+      { x: 462, title: '大气接上没有', icon: 'wind', items: ['850hPa 信风', 'Walker 指数', 'SOI 气压差'],
+        note: '海温有没有真的带动环流' }
+    ];
+    let s = '';
+    cols.forEach((c, i) => {
+      const cx = c.x + 30;
+      if (i) s += `<line x1="${c.x - 26}" y1="34" x2="${c.x - 26}" y2="${H - 40}" stroke="${C.line}"/>`;
+      // 图标
+      if (c.icon === 'thermo') {
+        s += `<rect x="${cx - 6}" y="36" width="12" height="52" rx="6" fill="none" stroke="${C.b600}" stroke-width="1.4"/>`;
+        s += `<rect x="${cx - 3}" y="62" width="6" height="24" rx="3" fill="${C.warm}"/>`;
+        s += `<circle cx="${cx}" cy="92" r="7" fill="${C.warm}"/>`;
+      } else if (c.icon === 'heat') {
+        [[36, 52, .85], [50, 40, .55], [64, 28, .32], [78, 18, .18]].forEach(([y, w2, op]) => {
+          s += `<rect x="${cx - 26}" y="${y}" width="${w2}" height="9" rx="4.5" fill="${C.warm}" opacity="${op}"/>`;
+        });
+        s += `<line x1="${cx - 26}" y1="32" x2="${cx - 26}" y2="92" stroke="${C.i4}" stroke-width="1"/>`;
+      } else {
+        [40, 56, 72, 88].forEach((y, k) => {
+          s += `<line x1="${cx + 22 - k * 3}" y1="${y}" x2="${cx - 24 + k * 4}" y2="${y}" stroke="${C.b600}"
+            stroke-width="1.4" opacity="${.85 - k * .15}" marker-end="url(#ar7)"/>`;
+        });
+      }
+      s += txt(c.x, 126, c.title, { size: 13, fill: C.b900, weight: 700 });
+      c.items.forEach((it, k) => {
+        s += txt(c.x, 146 + k * 15, it, { size: 10.5, fill: C.i2 });
+      });
+      s += txt(c.x, H - 6, c.note, { size: 9.5, fill: C.i4 });
+    });
+    const defs = `<defs><marker id="ar7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M10 5 L0 1 L0 9 Z" fill="${C.b600}"/></marker></defs>`;
+    document.getElementById('fig-groups').innerHTML = svg(W, H, defs + s);
+  })();
+
+  /* ---------- 五 · 遥相关链 ---------- */
+  (function () {
+    const W = 680, H = 172;
+    const steps = [
+      ['中东太平洋增暖', `Niño3.4 ${fx(S.nino.latest)}℃`],
+      ['Walker 环流东移减弱', `合成指数 ${fx(S.walker.latest)}σ`],
+      ['西太副高偏强偏西', '被冷 PDO 削弱'],
+      ['南支槽活跃、水汽北送', '信号偏弱'],
+      ['南方冬春降水偏多', '概率高，幅度钝']
+    ];
+    const n = steps.length, gap = 12, w = (W - gap * (n - 1)) / n;
+    let s = '';
+    steps.forEach(([t, v], i) => {
+      const x = i * (w + gap);
+      const hot = i === 0 || i === n - 1;
+      s += `<rect x="${x}" y="24" width="${w}" height="66" fill="${hot ? C.b50 : 'none'}" stroke="${hot ? C.b200 : C.line}" stroke-width="1" rx="4"/>`;
+      s += txt(x + 10, 40, String(i + 1).padStart(2, '0'), { size: 9, fill: hot ? C.b600 : C.i4, weight: 600 });
+      // 标题折两行
+      const chars = [...t];
+      const cut = chars.length > 9 ? 9 : chars.length;
+      s += txt(x + 10, 58, chars.slice(0, cut).join(''), { size: 10.5, fill: C.b900, weight: 600 });
+      if (chars.length > cut) s += txt(x + 10, 71, chars.slice(cut).join(''), { size: 10.5, fill: C.b900, weight: 600 });
+      s += txt(x + 10, 83, v, { size: 9.5, fill: i === n - 1 ? C.i3 : C.i2 });
+      if (i < n - 1) {
+        s += `<line x1="${x + w + 2}" y1="57" x2="${x + w + gap - 2}" y2="57" stroke="${C.b400}"
+          stroke-width="1.2" marker-end="url(#ar8)"/>`;
+      }
+    });
+    // 衰减说明
+    s += `<line x1="0" y1="126" x2="${W}" y2="126" stroke="${C.line2}"/>`;
+    s += txt(0, 146, '可预报性', { size: 9.5, fill: C.i4 });
+    s += `<path d="M62 142 L${W} 142" stroke="${C.i4}" stroke-width="1" marker-end="url(#ar9)"/>`;
+    s += txt(70, 136, '每一步都在衰减：海温 → 环流 → 副高 → 降水，到第三步只剩方向可信，量级不可信',
+      { size: 9.5, fill: C.i3 });
+    const defs = `<defs>
+      <marker id="ar8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M10 5 L0 1 L0 9 Z" fill="${C.b400}"/></marker>
+      <marker id="ar9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M10 5 L0 1 L0 9 Z" fill="${C.i4}"/></marker>
+    </defs>`;
+    document.getElementById('fig-chain').innerHTML = svg(W, H, defs + s);
+  })();
+
+  /* ---------- 六 · 关键期日历 ---------- */
+  (function () {
+    const W = 680, H = 304;
+    const px0 = 84, px1 = 648, mw = (px1 - px0) / 12;
+    const rows = [
+      ['玉米', [[3, 4, .25], [6, 8, .95], [9, 9, .5]]],
+      ['大豆', [[4, 5, .3], [6, 7, .95], [8, 8, .45]]],
+      ['小麦', [[9, 10, .3], [11, 1, .5], [2, 3, .95], [4, 4, .8]]],
+      ['棉花', [[3, 4, .25], [5, 7, .5], [8, 9, .95]]],
+      ['白糖', [[3, 8, .5], [9, 10, .95], [11, 1, .3]]],
+      ['棕榈油', [[5, 8, .85], [0, 4, .28], [9, 11, .28]]]
+    ];
+    const rowH = 30, top = 52;
+    let s = '';
+    // 月份表头
+    for (let m = 0; m < 12; m++) {
+      s += txt(px0 + mw * m + mw / 2, top - 12, m + 1 + '月', { size: 9, fill: C.i4, anchor: 'middle' });
+      if (m) s += `<line x1="${px0 + mw * m}" y1="${top - 6}" x2="${px0 + mw * m}" y2="${top + rowH * rows.length}"
+        stroke="${C.line2}" stroke-width="1"/>`;
+    }
+    rows.forEach(([name, bars], ri) => {
+      const y = top + ri * rowH;
+      s += txt(px0 - 10, y + 17, name, { size: 11, fill: C.i2, anchor: 'end' });
+      s += `<line x1="${px0}" y1="${y + rowH}" x2="${px1}" y2="${y + rowH}" stroke="${C.line2}" stroke-width="1"/>`;
+      bars.forEach(([a, b, op]) => {
+        // 跨年的窗口（如小麦 11–1 月）拆成两段画
+        const segs = b >= a ? [[a, b]] : [[a, 11], [0, b]];
+        segs.forEach(([aa, bb]) => {
+          const x1 = px0 + mw * aa, x2 = px0 + mw * (bb + 1);
+          s += `<rect x="${x1 + 1.5}" y="${y + 9}" width="${x2 - x1 - 3}" height="12" rx="2"
+            fill="${C.b600}" opacity="${op * .9}"/>`;
+        });
+      });
+    });
+    // 当前月标线（11 月）
+    const nowX = px0 + mw * 10.5;
+    s += `<line x1="${nowX}" y1="${top - 4}" x2="${nowX}" y2="${top + rowH * rows.length}" stroke="${C.warm}"
+      stroke-width="1.2" stroke-dasharray="3 3"/>`;
+    s += txt(nowX + 5, top + 8, '现在', { size: 9, fill: C.warm });
+    // 图例
+    const ly = top + rowH * rows.length + 26;
+    [[.28, '次要：管理窗口'], [.55, '关键：可影响品质'], [.9, '最关键：直接定产']].forEach(([op, lab], i) => {
+      const lx = px0 + i * 158;
+      s += `<rect x="${lx}" y="${ly - 8}" width="18" height="9" rx="2" fill="${C.b600}" opacity="${op * .9}"/>`;
+      s += txt(lx + 24, ly, lab, { size: 9.5, fill: C.i3 });
+    });
+    document.getElementById('fig-cal').innerHTML = svg(W, H, s);
+  })();
+
+  /* ---------- 七 · 风险分分布 ---------- */
+  (function () {
+    const W = 680, H = 214;
+    const base = 168, left = 74, bw = 46, step = 90;
+    const hist = [0, 0, 0, 0, 0, 0];
+    AG.regions.forEach(r => { if (r.score <= 5) hist[r.score]++; });
+    const maxN = Math.max(...hist);
+    const colOf = k => k === 0 ? C.b200 : (k <= 2 ? '#8fbde8' : (k === 3 ? '#e3a45f' : C.warm));
+    let s = '';
+    // 阈值线
+    [[3, '中高起'], [4, '高起']].forEach(([k, lab]) => {
+      const x = left + step * k - (step - bw) / 2;
+      s += `<line x1="${x}" y1="34" x2="${x}" y2="${base}" stroke="${C.ink}" stroke-width="1"
+        stroke-dasharray="3 3" opacity=".45"/>`;
+      s += txt(x + 4, 30, lab, { size: 9, fill: C.i3 });
+    });
+    // 柱
+    hist.forEach((cnt, k) => {
+      const x = left + k * step, h = cnt / maxN * 108;
+      s += `<rect x="${x}" y="${base - h}" width="${bw}" height="${h}" fill="${colOf(k)}" opacity="${cnt ? .9 : .15}" rx="2"/>`;
+      s += txt(x + bw / 2, base - h - 7, cnt ? cnt : '0', { size: 11, fill: cnt ? C.ink : C.i4, anchor: 'middle', weight: 600 });
+      s += txt(x + bw / 2, base + 16, k + ' 分', { size: 9.5, fill: C.i3, anchor: 'middle' });
+    });
+    s += `<line x1="${left - 14}" y1="${base}" x2="${W - 10}" y2="${base}" stroke="${C.i4}" stroke-width="1"/>`;
+    s += txt(left - 22, base + 4, '0', { size: 9, fill: C.i4, anchor: 'end' });
+    s += txt(left - 22, 66, '产区数', { size: 9.5, fill: C.i3, anchor: 'end' });
+    s += txt(W - 10, base + 34, `共 ${AG.regions.length} 个样点`, { size: 9.5, fill: C.i4, anchor: 'end' });
+    document.getElementById('fig-score').innerHTML = svg(W, H, s);
+
+    document.getElementById('rk-table').innerHTML = [
+      ['≥ 4', '高', '高'], ['3', '中高', '中高'], ['1 – 2', '中', '中'], ['0', '低', '低']
+    ].map(([r, t, key]) =>
+      `<tr><td>${r}</td><td>${t}</td><td class="num">${AG.count[key]}</td></tr>`).join('');
+  })();
+
+  /* ---------- 指数表 ---------- */
+  document.getElementById('idx-table').innerHTML = [
+    ['Niño3.4', '赤道中东太平洋海温距平，ENSO 的直接观测量', '周'],
+    ['ONI', 'Niño3.4 的 3 月滑动平均，官方分级依据', '月'],
+    ['RONI', '扣除全球增暖趋势的 ONI，衡量相对强度', '月'],
+    ['PDO', '北太平洋年代际振荡，调制 ENSO 的区域响应', '月'],
+    ['NAO', '北大西洋涛动，主导欧亚中高纬环流型', '周'],
+    ['IOD', '印度洋偶极子，影响印度季风与东南亚降水', '月'],
+    ['OHC', '赤道太平洋上层热含量，事件的「燃料」', '月'],
+    ['WWV', '20℃ 等温线以上暖水体积（现已无公开数值）', '—'],
+    ['信风 850', '赤道两侧低层东风强度，暖水东移的直接推手', '月'],
+    ['Walker', '两区信风合成的环流强度，负值为塌陷', '月'],
+    ['SOI', '塔希提与达尔文气压差，ENSO 的大气端', '月']
+  ].map(([a, b, c]) => `<tr><td><b>${a}</b></td><td>${b}</td><td>${c}</td></tr>`).join('');
+};
+</script>
+</body>
+</html>

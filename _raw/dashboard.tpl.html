@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>气候研判面板 · 海洋指数 / 农业气象 / 天气展望</title>
+<style>
+  :root{
+    --bg:#f4f7f8; --panel:#fff; --ink:#111d1c; --ink-2:#42585b; --ink-3:#7d9298;
+    --line:#e3eaeb; --line-soft:#eef3f4;
+    --teal:#0f766e; --teal-l:#e8f2f0;
+    --red:#b42318; --red-l:#fdeceb;
+    --orange:#c2410c; --orange-l:#fbeee4;
+    --amber:#a16207; --amber-l:#fbf5e4;
+    --green:#15803d; --green-l:#eaf5ee;
+    --navy:#1d4e89; --navy-l:#eaf0f8;
+    --shadow:0 1px 2px rgba(17,29,28,.04),0 10px 26px -16px rgba(17,29,28,.16);
+    --r:13px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.62;
+    font-family:"Inter","PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;}
+  .num{font-variant-numeric:tabular-nums;}
+
+  /* ---------- 顶栏 ---------- */
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(244,247,248,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);}
+  .topbar-in{max-width:1200px;margin:0 auto;padding:11px 26px;display:flex;align-items:center;gap:18px;}
+  .brand{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+  .brand-mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(145deg,#12766e,#0d4a45);display:grid;place-items:center;}
+  .brand-txt b{display:block;font-size:14px;line-height:1.25;letter-spacing:-.1px;}
+  .brand-txt span{display:block;font-size:10.5px;color:var(--ink-3);letter-spacing:.4px;}
+  nav{display:flex;gap:2px;margin-left:6px;overflow:auto;scrollbar-width:none;}
+  nav::-webkit-scrollbar{display:none;}
+  nav a{font-size:12.5px;color:var(--ink-2);padding:6px 11px;border-radius:7px;white-space:nowrap;transition:.15s;}
+  nav a:hover{background:#eaeff0;color:var(--ink);}
+  nav a.on{background:#fff;color:var(--teal);font-weight:600;box-shadow:0 1px 3px rgba(17,29,28,.07);}
+  .stamp{margin-left:auto;font-size:10.5px;color:var(--ink-3);text-align:right;line-height:1.45;flex-shrink:0;}
+  .stamp b{color:var(--ink-2);font-weight:600;}
+
+  .wrap{max-width:1200px;margin:0 auto;padding:30px 26px 70px;}
+
+  /* ---------- Hero ---------- */
+  .eyebrow{font-size:10.5px;letter-spacing:1.7px;text-transform:uppercase;color:var(--teal);font-weight:700;margin-bottom:9px;}
+  h1{margin:0 0 12px;font-size:29px;line-height:1.26;letter-spacing:-.7px;font-weight:700;max-width:960px;}
+  .verdict{display:flex;gap:11px;margin:0 0 15px;font-size:14.5px;line-height:1.72;color:var(--ink);max-width:970px;}
+  .verdict .bar{width:3px;border-radius:2px;background:linear-gradient(180deg,#0f766e,#58a89f);flex-shrink:0;margin-top:4px;}
+  .verdict b{font-weight:650;}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;}
+  .chip{font-size:11px;padding:4px 10px;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--ink-3);}
+  .chip b{color:var(--ink);font-weight:650;}
+
+  /* ---------- 区块标题 ---------- */
+  .shead{display:flex;align-items:center;gap:11px;margin:42px 0 0;flex-wrap:wrap;}
+  .shead .n{font-size:11px;font-weight:700;color:#fff;background:var(--teal);border-radius:6px;padding:2px 7px;letter-spacing:.5px;flex-shrink:0;line-height:1.5;}
+  .shead h2{margin:0;font-size:18px;letter-spacing:-.2px;font-weight:700;}
+  .shead .line{flex:1;min-width:24px;height:1px;background:var(--line);}
+  .snote{font-size:11px;color:var(--ink-3);}
+  .sdesc{color:var(--ink-3);font-size:12.5px;margin:8px 0 15px;max-width:880px;}
+
+  /* ---------- 研判卡 ---------- */
+  .judge{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .jc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 17px;box-shadow:var(--shadow);}
+  .jc-top{display:flex;align-items:flex-start;gap:9px;margin-bottom:8px;}
+  .jc-top h3{margin:0;font-size:13.5px;font-weight:650;line-height:1.45;}
+  .conf{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--ink-3);white-space:nowrap;flex-shrink:0;padding-top:2px;}
+  .bars{display:flex;gap:2px;}
+  .bars i{width:5px;height:9px;border-radius:1.5px;background:#e2e9ea;}
+  .bars i.on{background:var(--teal);}
+  .bars.mid i.on{background:#c9871f;}
+  .bars.low i.on{background:#a9b8bb;}
+  .jc.wide{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.05fr;gap:0 22px;align-items:start;}
+  .jc.wide .jc-top{grid-column:1/-1;}
+  .jc.wide p{margin-bottom:0;}
+  .jc p{margin:0 0 9px;font-size:12.5px;color:var(--ink-2);line-height:1.66;}
+  .ev{font-size:11.5px;color:var(--ink-2);background:#f7fafa;border:1px solid var(--line-soft);border-radius:8px;padding:8px 11px;line-height:1.6;}
+  .ev b{color:var(--ink);font-weight:650;}
+
+  /* ---------- 状态横幅 ---------- */
+  .banner{display:grid;grid-template-columns:1.1fr 1fr 1.4fr;gap:0;background:linear-gradient(120deg,#0d4a45,#12645d 55%,#177a70);border-radius:14px;overflow:hidden;color:#eaf6f3;box-shadow:0 14px 30px -20px rgba(13,74,69,.7);}
+  .bn{padding:17px 20px;border-right:1px solid rgba(255,255,255,.13);}
+  .bn:last-child{border-right:0;}
+  .bn .k{font-size:10.5px;letter-spacing:.9px;color:#a9d5cd;text-transform:uppercase;margin-bottom:5px;}
+  .bn .v{font-size:30px;font-weight:700;letter-spacing:-1px;line-height:1.1;}
+  .bn .v small{font-size:13px;font-weight:500;color:#a9d5cd;margin-left:3px;letter-spacing:0;}
+  .bn .t{font-size:11.5px;color:#bfe0d9;margin-top:6px;line-height:1.55;}
+  .bn .badge{display:inline-block;font-size:11px;font-weight:650;padding:2px 8px;border-radius:5px;background:rgba(255,255,255,.16);margin-top:7px;}
+
+  /* ---------- 图表卡 ---------- */
+  .charts{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;}
+  .cc{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 15px 13px;box-shadow:var(--shadow);}
+  .cc-top{display:flex;align-items:flex-start;gap:8px;}
+  .cc-name{font-size:13px;font-weight:650;letter-spacing:-.1px;}
+  .cc-sub{display:block;font-size:10.5px;color:var(--ink-3);font-weight:400;margin-top:1px;line-height:1.45;}
+  .val{font-size:26px;font-weight:700;letter-spacing:-1px;line-height:1.15;margin:8px 0 0;}
+  .val small{font-size:12px;font-weight:500;color:var(--ink-3);margin-left:2px;letter-spacing:0;}
+  .val .dg{font-size:10px;color:var(--ink-3);font-weight:500;margin-left:6px;letter-spacing:0;}
+  .toggle{display:inline-flex;margin-left:auto;background:#f1f5f6;border-radius:7px;padding:2px;flex-shrink:0;}
+  .toggle button{border:0;background:transparent;font:inherit;font-size:10.5px;color:var(--ink-3);padding:3px 8px;border-radius:5px;cursor:pointer;transition:.15s;white-space:nowrap;}
+  .toggle button.on{background:#fff;color:var(--teal);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.07);}
+  .cc canvas{display:block;width:100%;height:168px;margin:10px 0 4px;}
+  .legend{display:flex;flex-wrap:wrap;gap:9px;font-size:10px;color:var(--ink-3);min-height:15px;}
+  .legend span{display:inline-flex;align-items:center;gap:4px;}
+  .legend i{width:11px;height:2px;border-radius:1px;display:inline-block;}
+  .legend i.dash{background:repeating-linear-gradient(90deg,#8aa0a6 0 4px,transparent 4px 7px);}
+  .legend i.band{height:8px;width:11px;background:#e7eeef;border-radius:2px;}
+  .read{margin-top:10px;padding-top:9px;border-top:1px solid var(--line-soft);font-size:11.5px;color:var(--ink-2);line-height:1.6;}
+  .read b{font-weight:650;color:var(--ink);}
+
+  /* ---------- 表 ---------- */
+  .tablewrap{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);}
+  .tbl-scroll{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  th{text-align:left;padding:9px 13px;background:#f7fafa;color:var(--ink-3);font-size:10px;font-weight:650;letter-spacing:.6px;text-transform:uppercase;border-bottom:1px solid var(--line);white-space:nowrap;}
+  td{padding:9px 13px;border-bottom:1px solid var(--line-soft);color:var(--ink-2);vertical-align:middle;}
+  tbody tr:hover td{background:#fbfcfc;}
+  tbody tr:last-child td{border-bottom:none;}
+  td b{color:var(--ink);font-weight:650;}
+  td .sm{display:block;font-size:10px;color:var(--ink-3);line-height:1.4;margin-top:1px;}
+
+  .risk{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:650;padding:2px 8px;border-radius:99px;white-space:nowrap;}
+  .risk i{width:5px;height:5px;border-radius:50%;background:currentColor;}
+  .r-高{color:var(--red);background:var(--red-l);}
+  .r-中高{color:var(--orange);background:var(--orange-l);}
+  .r-中{color:var(--amber);background:var(--amber-l);}
+  .r-低{color:var(--green);background:var(--green-l);}
+
+  .dv-pos{color:var(--navy);font-weight:650;}
+  .dv-neg{color:var(--red);font-weight:650;}
+  .dv-0{color:var(--ink-3);}
+
+  /* ---------- 汇总条 ---------- */
+  .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:14px;}
+  .kpi .k{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:13px 15px;box-shadow:var(--shadow);}
+  .kpi .k .lb{font-size:11px;color:var(--ink-3);}
+  .kpi .k .vl{font-size:23px;font-weight:700;letter-spacing:-.7px;line-height:1.25;margin-top:2px;}
+  .kpi .k .vl small{font-size:11.5px;color:var(--ink-3);font-weight:500;margin-left:3px;letter-spacing:0;}
+
+  /* ---------- 品种卡 ---------- */
+  .crops{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:14px 0 18px;}
+  .cp{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px 13px;box-shadow:var(--shadow);}
+  .cp .cn{font-size:12.5px;font-weight:650;display:flex;align-items:center;gap:6px;}
+  .cp .cn .dot{width:7px;height:7px;border-radius:2px;flex-shrink:0;}
+  .cp .meta{font-size:10.5px;color:var(--ink-3);margin-top:3px;}
+  .cp .worst{font-size:11px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line-soft);color:var(--ink-2);line-height:1.5;}
+  .cp .worst b{font-weight:650;}
+
+  /* ---------- 分区展望 ---------- */
+  .groups{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  .gp{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px 16px;box-shadow:var(--shadow);}
+  .gp .gh{display:flex;align-items:baseline;gap:8px;}
+  .gp .gh h3{margin:0;font-size:13.5px;font-weight:650;}
+  .gp .gh span{font-size:10.5px;color:var(--ink-3);}
+  .gp .gm{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0 9px;}
+  .gp .gm div{font-size:11px;color:var(--ink-3);white-space:nowrap;flex-shrink:0;}
+  .gp .gm b{display:block;font-size:16px;font-weight:700;letter-spacing:-.4px;margin-top:1px;}
+  .gp p{margin:0;font-size:11.5px;color:var(--ink-2);line-height:1.6;}
+  .gp .tag{flex:1;text-align:right;font-size:11px;font-weight:650;}
+
+  /* ---------- 知识卡 ---------- */
+  .kn{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+  .kn.kn3{grid-template-columns:repeat(3,1fr);}
+  .kc.span2{grid-column:1/-1;}
+  .kc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow);}
+  .kc h3{margin:0 0 9px;font-size:13.5px;font-weight:650;display:flex;align-items:center;gap:7px;}
+  .kc h3 .ix{font-size:10px;color:var(--teal);background:var(--teal-l);border-radius:4px;padding:1px 6px;font-weight:700;letter-spacing:.4px;flex-shrink:0;}
+  .kc p{margin:0 0 9px;font-size:12.5px;color:var(--ink-2);line-height:1.68;}
+  .kc p:last-child{margin-bottom:0;}
+  .mini{width:100%;border-collapse:collapse;font-size:11.5px;margin:8px 0 2px;}
+  .mini th{background:#f7fafa;padding:6px 9px;font-size:9.5px;border-bottom:1px solid var(--line);}
+  .mini td{padding:6px 9px;border-bottom:1px solid var(--line-soft);font-size:11.5px;color:var(--ink-2);}
+  .mini tr:last-child td{border-bottom:none;}
+  .chain{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0 4px;}
+  .chain .nd{font-size:11px;background:#f2f7f7;border:1px solid var(--line);border-radius:7px;padding:5px 9px;color:var(--ink-2);line-height:1.4;}
+  .chain .nd.hot{background:var(--red-l);border-color:#f5d3cf;color:var(--red);font-weight:600;}
+  .chain .ar{color:#b9c7c9;font-size:12px;}
+
+  .foot{margin-top:38px;padding:16px 18px;border-radius:12px;background:#eef4f4;border:1px solid #dde8e8;font-size:11.5px;color:var(--ink-2);line-height:1.85;}
+  .foot b{color:var(--ink);}
+  .hidden{display:none!important;}
+  .searchrow{display:flex;gap:9px;align-items:center;margin:0 0 11px;}
+  .searchrow input{flex:0 1 280px;padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:#fff;font:inherit;font-size:12.5px;outline:none;transition:.15s;color:var(--ink);}
+  .searchrow input:focus{border-color:#9ec9c4;box-shadow:0 0 0 3px var(--teal-l);}
+  .searchrow .hint{font-size:11px;color:var(--ink-3);}
+  .note{font-size:11px;color:var(--ink-3);margin:9px 0 0;}
+
+  @media (max-width:1000px){
+    .judge,.charts,.groups,.kn,.kn3,.kpi{grid-template-columns:1fr 1fr;}
+    .jc.wide{grid-template-columns:1fr;}
+    .crops{grid-template-columns:repeat(3,1fr);}
+    .stamp{display:none;}
+  }
+  @media (max-width:680px){
+    .judge,.charts,.groups,.kn,.kn3,.kpi{grid-template-columns:1fr;}
+    .jc.wide{grid-template-columns:1fr;}
+    .wrap{padding:20px 15px 50px;}
+    h1{font-size:22px;}
+    .topbar-in{padding:10px 15px;flex-wrap:wrap;}
+    nav{order:3;width:100%;margin:0;}
+    .banner{grid-template-columns:1fr;}
+    .bn{border-right:0;border-bottom:1px solid rgba(255,255,255,.13);}
+    .snote{display:none;}
+    .gp .gm b{font-size:15px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#c9efe9" stroke-width="1.6" stroke-linecap="round">
+          <circle cx="12" cy="12" r="8"/>
+          <path d="M4 12h16M12 4c2.6 2.6 2.6 13.4 0 16M12 4c-2.6 2.6-2.6 13.4 0 16"/>
+        </svg>
+      </div>
+      <div class="brand-txt"><b>气候研判面板</b><span>海洋指数 · 农业气象 · 天气展望</span></div>
+    </div>
+    <nav id="nav">
+      <a href="#home" class="on">研判首页</a>
+      <a href="#ocean">海洋指数</a>
+      <a href="#agri">农业气象</a>
+      <a href="#outlook">天气展望</a>
+      <a href="#know">知识科普</a>
+    </nav>
+    <div class="stamp">生成 <b>2026-11-19</b><br/>实况截至 <b id="obsEnd">11-18</b></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ================= 首页 ================= -->
+  <div id="home" class="hero">
+    <div class="eyebrow">Climate Judgement Panel · 2026 冬季</div>
+    <h1>厄尔尼诺已入超强量级，但增长停了；风险正从太平洋转到北美产区</h1>
+    <div class="verdict"><span class="bar"></span><span id="verdictText"></span></div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="shead"><span class="n">结论</span><h2>五条研判</h2><span class="line"></span>
+    <span class="snote">依据见下方各节，置信度低者为机理推断</span></div>
+  <div class="judge" id="judge" style="margin-top:14px;"></div>
+
+  <!-- ================= 01 海洋指数 ================= -->
+  <div class="shead" id="ocean"><span class="n">01</span><h2>海洋指数</h2><span class="line"></span></div>
+  <p class="sdesc">六个指数按同一套口径重新取数解析：月度序列、1991–2020 同期气候态、±1σ 波动带。每个指标都能切到「季节图」，看当年各月相对常年偏在什么位置。</p>
+
+  <div class="banner" id="banner"></div>
+
+  <div class="charts" id="charts" style="margin-top:14px;"></div>
+
+  <div class="shead" style="margin-top:26px;"><span class="n">表</span><h2>指数耦合判读</h2><span class="line"></span></div>
+  <p class="sdesc">单个指数只说明一件事，组合起来才形成判断。下表把每个指数的当前状态与「典型 El Niño 冬季应有的形态」逐项对照。</p>
+  <div class="tablewrap"><div class="tbl-scroll">
+    <table id="coupTable">
+      <thead><tr><th style="width:110px">指数</th><th style="width:92px">最新</th><th style="width:150px">当前位相</th><th>典型 El Niño 冬季形态</th><th style="width:110px">是否吻合</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div></div>
+
+  <!-- ================= 02 农业气象 ================= -->
+  <div class="shead" id="agri"><span class="n">02</span><h2>农业气象</h2><span class="line"></span></div>
+  <p class="sdesc">17 个主产区，逐个取近 30 天实况，与该点 1991–2020 年同窗口气候态对比，再用水分盈亏（降水−蒸散）交叉验证。风险等级由规则算出，不是人工标注。</p>
+
+  <div class="kpi" id="agriKpi"></div>
+  <div class="crops" id="crops"></div>
+
+  <div class="searchrow">
+    <input id="q" type="search" placeholder="检索产区或品种，如 玉米 / 巴西 / 新疆" autocomplete="off"/>
+    <span class="hint" id="qhint"></span>
+  </div>
+  <div class="tablewrap"><div class="tbl-scroll">
+    <table id="regTable">
+      <thead><tr>
+        <th style="width:66px">品种</th><th style="width:170px">产区</th><th style="width:104px">农事阶段</th>
+        <th style="width:92px">近30天降水</th><th style="width:74px">降水距平</th>
+        <th style="width:76px">均温</th><th style="width:72px">温度距平</th>
+        <th style="width:72px">风险</th><th>判据</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div></div>
+  <p class="note">判据仅为气象条件，不含品种抗性、灌溉条件与土壤类型；偏湿在部分作物（如分蘖期小麦）未必有害，此处按统一口径计分。灌溉区（新疆、印度马邦部分区域）实际减产风险低于气象等级。</p>
+
+  <!-- ================= 03 天气展望 ================= -->
+  <div class="shead" id="outlook"><span class="n">03</span><h2>天气展望</h2><span class="line"></span></div>
+  <p class="sdesc">未来 14 天（至 2026-12-01）逐点预报，与同一地点 1991–2020 年同窗口气候态对比。只给「偏多偏少、偏冷偏暖」的相对判断，不给逐日天气过程。</p>
+
+  <div class="groups" id="groups"></div>
+
+  <div class="shead" style="margin-top:26px;"><span class="n">表</span><h2>分区明细</h2><span class="line"></span></div>
+  <div class="tablewrap"><div class="tbl-scroll">
+    <table id="outTable">
+      <thead><tr>
+        <th style="width:66px">品种</th><th style="width:180px">产区</th>
+        <th style="width:112px">14 天降水 / 气候</th><th style="width:78px">降水距平</th>
+        <th style="width:96px">14 天均温</th><th style="width:72px">温度距平</th><th>判读</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div></div>
+  <p class="note">距平百分比在干区会被放大：德州 14 天预报 73mm、常年仅 8mm，即显示 +780%，判断时须同时看绝对值。</p>
+
+  <div class="shead" style="margin-top:26px;"><span class="n">窗</span><h2>关键窗口</h2><span class="line"></span></div>
+  <div class="kn kn3" id="windows" style="margin-top:14px;"></div>
+
+  <!-- ================= 04 知识科普 ================= -->
+  <div class="shead" id="know"><span class="n">04</span><h2>知识科普</h2><span class="line"></span></div>
+  <p class="sdesc">面板里每个数字背后的定义与阈值。看懂这几张表，上面的判断就能自己复核。</p>
+
+  <div class="kn" id="knowCards"></div>
+
+  <div class="foot">
+    <b>数据口径</b>：海洋指数为逐月序列；Niño3.4 为周度海温距平在月内取平均；ONI / RONI 为 3 个月滑动平均，按季中心月归档，因此最新值一般比 Niño3.4 滞后 1–2 个月。<br/>
+    <b>产区口径</b>：实况窗口为 2026-10-20 至 11-18，气候态取 1991–2020 年同一日历窗口；未来 14 天为 2026-11-19 至 12-01 的预报。气温为日均温，降水为累计量，水分盈亏 = 降水 − 参考蒸散。<br/>
+    <b>数据来源</b>：NOAA/NCEI（PDO）、NOAA/CPC（Niño3.4 周度、ONI、RONI、NAO、OHC）、NOAA/PSL（IOD DMI）、Open-Meteo ERA5 再分析与预报接口、NASA POWER（部分产区气候态）。<br/>
+    <b>判断边界</b>：季节尺度以上只谈趋势与概率；风险等级由固定规则计算，不含人为调整；置信度标「低」的条目属机理推断，不构成预报。
+  </div>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+const OC = DATA.ocean, S = DATA.stats, M = DATA.meta, AG = DATA.agri;
+
+/* ---------------- 通用工具 ---------------- */
+const fx = (v, n = 2) => (v > 0 ? '+' : '') + Number(v).toFixed(n);
+const pctTxt = v => v === null ? '—' : (v > 0 ? '+' : '') + v + '%';
+
+document.getElementById('obsEnd').textContent = M.obs_end.slice(5);
+
+/* ---------------- Hero ---------------- */
+document.getElementById('verdictText').innerHTML =
+  `ONI 已达 <b>${S.oni.latest.toFixed(2)}℃</b>，按官方阈值属<b>${S.level}</b>；但 Niño3.4 周度距平在
+   +${S.nino.last8_min}~+${S.nino.last8_max}℃ 已横盘一个月，<b>增强阶段结束、进入平台期</b>。
+   与此同时太平洋年代际振荡连续 <b>${S.pdo.neg_months}</b> 个月为负，海温背景与「经典厄尔尼诺」并不一致。
+   落到产区上：17 个主产区里 <b>${AG.count['高'] || 0} 个高风险、${AG.count['中高'] || 0} 个中高</b>，
+   且高度集中在北美——那里正同时经历降水偏少与均温偏高。`;
+
+const CHIPS = [
+  ['ONI', fx(S.oni.latest), M.oni_end],
+  ['Niño3.4', '+' + S.nino.latest.toFixed(2), M.nino_end],
+  ['PDO', fx(S.pdo.latest), M.pdo_end],
+  ['OHC', '+' + S.ohc.latest.toFixed(2), M.ohc_end],
+  ['高风险产区', `${AG.count['高'] || 0} / ${M.n_region}`, '近30天']
+];
+document.getElementById('chips').innerHTML = CHIPS.map(c =>
+  `<span class="chip">${c[0]} <b class="num">${c[1]}</b> · ${c[2]}</span>`).join('');
+
+/* ---------------- 五条研判 ---------------- */
+const R = n => AG.regions.find(r => r.name.includes(n));
+const northHigh = AG.regions.filter(r => r.group === '北美' && (r.risk === '高' || r.risk === '中高'));
+const northDry = northHigh.filter(r => r.pa !== null && r.pa < 0);
+const JUDGE = [
+  {
+    t: '强暖事件进入峰值平台期', conf: 3, label: '中高',
+    p: `Niño3.4 周度距平连续 <b>${S.nino.weeks_above2}</b> 周维持在 +2.0℃ 以上，但最近 8 周落在
+        +${S.nino.last8_min}~+${S.nino.last8_max}℃ 的窄带内；月均 10 月 ${S.nino.prev.toFixed(2)}、11 月 ${S.nino.latest.toFixed(2)}，
+        首次出现回落。`,
+    e: `<b>判断</b>：强度仍在超强区间，但增长动能已耗尽，继续加强需要新的西风爆发事件。<b>跟踪点</b>：日界线附近纬向风与温跃层深度。`
+  },
+  {
+    t: 'ONI 超强、RONI 仅强：口径差异不是矛盾', conf: 3, label: '高',
+    p: `同一事件，ONI 给 <b>${S.oni.latest.toFixed(2)}</b>（超强），去掉全球变暖趋势后的 RONI 只给 <b>${S.roni.latest.toFixed(2)}</b>（强）。
+        两者差 ${(S.oni.latest - S.roni.latest).toFixed(2)}℃，正是气候背景增温被扣除的部分。`,
+    e: `<b>用法</b>：对外沟通用 ONI（官方业务口径），内部评估事件「相对自身气候态」的强度用 RONI。<b>提醒</b>：不要用一个数描述两个概念。`
+  },
+  {
+    t: 'PDO 深冷位相，改写经典响应', conf: 3, label: '高',
+    p: `PDO 连续 <b>${S.pdo.neg_months}</b> 个月为负，最新 ${S.pdo.latest}，近 12 月均值 ${S.pdo.mean12}，近两年最低到 ${S.pdo.min24}。`,
+    e: `<b>判断</b>：暖事件叠加冷 PDO 是历史响应最不稳定的组合，厄尔尼诺的经典信号易被削弱或改型。<b>影响</b>：不宜直接套用典型厄尔尼诺年的区域结论。`
+  },
+  {
+    t: '北美是当前唯一成片的高风险区', conf: 3, label: '高',
+    p: `北美 ${northHigh.length} 个产区中，${northDry.length} 个近 30 天降水仅为常年的
+        <b>${Math.min(...northDry.map(r => 100 + r.pa))}%~${Math.max(...northDry.map(r => 100 + r.pa))}%</b>，
+        同时气温偏高 2–4℃；德州拉伯克则是反向的偏湿。`,
+    e: `<b>判断</b>：属「干＋热」复合型，对已过关键期的作物影响有限，但对冬小麦出苗与南部平原放牧不利。<b>注意</b>：北美风险主要是天气尺度，与厄尔尼诺关系弱。`
+  },
+  {
+    t: '国内：东北偏干、华北偏湿，冬季信号偏弱', conf: 1, label: '低（推断）',
+    p: `长春近 30 天降水 ${R('长春').p}mm，仅为常年的 ${Math.round(100 + R('长春').pa)}%；石家庄 ${R('石家庄').p}mm，偏多 ${R('石家庄').pa}%。
+        但两者都属阶段性天气，尚不构成季节信号。`,
+    e: `<b>推断</b>：按统计关系，强厄尔尼诺年东亚冬季风偏弱、南方降水偏多；负 PDO 会调制该关系。<b>复核节点</b>：11 月末乌拉尔山阻塞与极涡位置。`
+  }
+];
+const JWIDE = JUDGE.length % 2 === 1;
+document.getElementById('judge').innerHTML = JUDGE.map((j, ji) => {
+  const bars = [1, 2, 3].map(i => `<i class="${i <= j.conf ? 'on' : ''}"></i>`).join('');
+  const cls = j.conf === 3 ? '' : (j.conf === 2 ? 'mid' : 'low');
+  return `<div class="jc${JWIDE && ji === JUDGE.length - 1 ? ' wide' : ''}">
+    <div class="jc-top"><h3>${j.t}</h3>
+      <span class="conf">置信度 ${j.label}<span class="bars ${cls}">${bars}</span></span></div>
+    <p>${j.p}</p><div class="ev">${j.e}</div></div>`;
+}).join('');
+
+/* ---------------- 状态横幅 ---------------- */
+document.getElementById('banner').innerHTML = `
+  <div class="bn">
+    <div class="k">ONI · 官方判据</div>
+    <div class="v num">${fx(S.oni.latest)}<small>℃</small></div>
+    <div class="badge">${S.level}</div>
+    <div class="t">3 个月滑动平均，截至 ${M.oni_end}</div>
+  </div>
+  <div class="bn">
+    <div class="k">RONI · 去趋势</div>
+    <div class="v num">${fx(S.roni.latest)}<small>℃</small></div>
+    <div class="badge">${S.level_roni}</div>
+    <div class="t">扣除全球增暖趋势后的强度，未达超强阈值</div>
+  </div>
+  <div class="bn">
+    <div class="k">背景位相</div>
+    <div class="v num">${fx(S.pdo.latest)}<small>PDO</small></div>
+    <div class="badge">冷位相第 ${S.pdo.neg_months} 个月</div>
+    <div class="t">海温背景与暖事件反向，是本季最大的不确定来源</div>
+  </div>`;
+
+/* ---------------- 图表 ---------------- */
+const CHART_LIST = [
+  { key: 'nino', read: () => `连续 <b>${S.nino.weeks_above2}</b> 周 ≥ +2.0℃，近 8 周在 +${S.nino.last8_min}~+${S.nino.last8_max}℃ 盘整，<b>峰值已现、尚未回落</b>。` },
+  { key: 'oni', read: () => `季度滑动后为 <b>${fx(S.oni.latest)}</b>，前值 ${fx(S.oni.prev)}；滑动平均抹平峰顶，因此比周度值低约 ${(S.nino.latest - S.oni.latest).toFixed(1)}℃。` },
+  { key: 'pdo', read: () => `连续 <b>${S.pdo.neg_months}</b> 个月为负，近 12 月均值 <b>${S.pdo.mean12}</b>，冷位相稳固，短期看不到转正迹象。` },
+  { key: 'nao', read: () => `8 月 ${S.nao.aug} 到 10 月 ${S.nao.latest}，两个月摆动 <b>${S.nao.swing} 个标准差</b>；3 月均值 ${S.nao.mean3}，仍是噪声而非信号。` },
+  { key: 'iod', read: () => `最新 <b>${fx(S.iod.latest)}</b>，处中性区间。<b>注意</b>：该序列更新到 ${S.iod.end}，比其它指标滞后约半年，当前参考价值有限。` },
+  { key: 'ohc', read: () => `上层 300m 热含量 <b>${fx(S.ohc.latest)}℃</b>，近 12 月均值 ${S.ohc.mean12}，次表层蓄热充足，为事件维持提供支撑。` }
+];
+
+const chartsEl = document.getElementById('charts');
+CHART_LIST.forEach((c, i) => {
+  const d = OC[c.key];
+  const el = document.createElement('div');
+  el.className = 'cc';
+  el.innerHTML = `
+    <div class="cc-top">
+      <div><div class="cc-name">${d.name}</div><span class="cc-sub">${d.sub}</span></div>
+      <div class="toggle" data-i="${i}">
+        <button class="on" data-mode="line">线型图</button>
+        <button data-mode="season">季节图</button>
+      </div>
+    </div>
+    <div class="val num">${fx(d.latest[1])}<small>${d.unit}</small><span class="dg">截至 ${d.latest[0]}</span></div>
+    <canvas id="cv${i}"></canvas>
+    <div class="legend" id="lg${i}"></div>
+    <div class="read">${c.read()}</div>`;
+  chartsEl.appendChild(el);
+});
+
+const MODES = CHART_LIST.map(() => 'line');
+
+function fit(cv) {
+  const dpr = window.devicePixelRatio || 1;
+  const r = cv.getBoundingClientRect();
+  cv.width = Math.max(1, r.width * dpr);
+  cv.height = Math.max(1, r.height * dpr);
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, W: r.width, H: r.height };
+}
+
+function axis(ctx, W, H, P, lo, hi, zero) {
+  const Y = v => P.t + (hi - v) / (hi - lo) * (H - P.t - P.b);
+  ctx.font = '10px Inter,system-ui,sans-serif';
+  ctx.textAlign = 'right';
+  for (let i = 0; i <= 4; i++) {
+    const v = lo + (hi - lo) * i / 4, y = Y(v);
+    ctx.strokeStyle = '#eef3f4'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(P.l, y); ctx.lineTo(W - P.r, y); ctx.stroke();
+    ctx.fillStyle = '#9aacb1'; ctx.fillText(v.toFixed(1), P.l - 6, y + 3);
+  }
+  if (zero && lo < 0 && hi > 0) {
+    ctx.strokeStyle = '#cbd8da'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(P.l, Y(0)); ctx.lineTo(W - P.r, Y(0)); ctx.stroke();
+  }
+  return Y;
+}
+
+function drawLine(i) {
+  const d = OC[CHART_LIST[i].key], cv = document.getElementById('cv' + i);
+  const { ctx, W, H } = fit(cv);
+  ctx.clearRect(0, 0, W, H);
+  const pts = d.line, P = { l: 30, r: 8, t: 12, b: 20 };
+  const vals = pts.map(p => p[1]);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  const pad = (hi - lo) * 0.18 || 0.5;
+  lo -= pad; hi += pad;
+  if (lo > 0) lo = 0;
+  if (hi < 0) hi = 0;
+  const Y = axis(ctx, W, H, P, lo, hi, true);
+  const X = k => P.l + k / (pts.length - 1) * (W - P.l - P.r);
+
+  const base = Y(Math.max(lo, Math.min(hi, 0)));
+  const g = ctx.createLinearGradient(0, P.t, 0, H - P.b);
+  g.addColorStop(0, d.color + '22'); g.addColorStop(1, d.color + '00');
+  ctx.beginPath(); ctx.moveTo(X(0), base);
+  pts.forEach((p, k) => ctx.lineTo(X(k), Y(p[1])));
+  ctx.lineTo(X(pts.length - 1), base);
+  ctx.closePath(); ctx.fillStyle = g; ctx.fill();
+
+  ctx.beginPath();
+  pts.forEach((p, k) => { const x = X(k), y = Y(p[1]); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+  ctx.strokeStyle = d.color; ctx.lineWidth = 1.9; ctx.lineJoin = 'round'; ctx.stroke();
+
+  const lx = X(pts.length - 1), ly = Y(pts[pts.length - 1][1]);
+  ctx.beginPath(); ctx.arc(lx, ly, 5.5, 0, 7); ctx.fillStyle = d.color + '2a'; ctx.fill();
+  ctx.beginPath(); ctx.arc(lx, ly, 2.6, 0, 7); ctx.fillStyle = d.color; ctx.fill();
+
+  ctx.fillStyle = '#9aacb1'; ctx.textAlign = 'center';
+  let lastYr = '';
+  pts.forEach((p, k) => {
+    const yr = p[0].slice(0, 4);
+    if (yr !== lastYr && (p[0].slice(5) === '01' || k === 0)) {
+      if (k > 0 && k < pts.length - 1) ctx.fillText(yr, X(k), H - P.b + 13);
+      lastYr = yr;
+    }
+  });
+}
+
+function drawSeason(i) {
+  const d = OC[CHART_LIST[i].key], cv = document.getElementById('cv' + i);
+  const { ctx, W, H } = fit(cv);
+  ctx.clearRect(0, 0, W, H);
+  const P = { l: 30, r: 8, t: 12, b: 20 };
+  const cand = [];
+  d.clim.forEach((v, k) => { if (v !== null) cand.push(v, v - d.std[k], v + d.std[k]); });
+  d.y_last.forEach(v => { if (v !== null) cand.push(v); });
+  d.y_prev.forEach(v => { if (v !== null) cand.push(v); });
+  let lo = Math.min(...cand), hi = Math.max(...cand);
+  const pad = (hi - lo) * 0.12 || 0.5;
+  lo -= pad; hi += pad;
+  const Y = axis(ctx, W, H, P, lo, hi, true);
+  const X = m => P.l + m / 11 * (W - P.l - P.r);
+
+  ctx.beginPath();
+  let started = false;
+  d.clim.forEach((v, k) => {
+    if (v === null) return;
+    const x = X(k), y = Y(v + d.std[k]);
+    started ? ctx.lineTo(x, y) : ctx.moveTo(x, y); started = true;
+  });
+  for (let k = 11; k >= 0; k--) {
+    if (d.clim[k] === null) continue;
+    ctx.lineTo(X(k), Y(d.clim[k] - d.std[k]));
+  }
+  ctx.closePath(); ctx.fillStyle = '#eef4f5'; ctx.fill();
+
+  ctx.beginPath(); ctx.setLineDash([4, 3]);
+  let s2 = false;
+  d.clim.forEach((v, k) => {
+    if (v === null) return;
+    const x = X(k), y = Y(v);
+    s2 ? ctx.lineTo(x, y) : ctx.moveTo(x, y); s2 = true;
+  });
+  ctx.strokeStyle = '#9fb2b7'; ctx.lineWidth = 1.4; ctx.stroke(); ctx.setLineDash([]);
+
+  const drawSer = (arr, color, w, dots) => {
+    ctx.beginPath(); let st = false;
+    arr.forEach((v, k) => {
+      if (v === null) { st = false; return; }
+      const x = X(k), y = Y(v);
+      st ? ctx.lineTo(x, y) : ctx.moveTo(x, y); st = true;
+    });
+    ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineJoin = 'round'; ctx.stroke();
+    if (dots) arr.forEach((v, k) => {
+      if (v === null) return;
+      ctx.beginPath(); ctx.arc(X(k), Y(v), 2.6, 0, 7); ctx.fillStyle = color; ctx.fill();
+    });
+  };
+  drawSer(d.y_prev, '#9fb6bd', 1.4, false);
+  drawSer(d.y_last, d.color, 2.2, true);
+
+  ctx.fillStyle = '#9aacb1'; ctx.textAlign = 'center';
+  for (let m = 0; m < 12; m += 2) ctx.fillText((m + 1) + '月', X(m), H - P.b + 13);
+}
+
+function legend(i) {
+  const d = OC[CHART_LIST[i].key];
+  document.getElementById('lg' + i).innerHTML = MODES[i] === 'line'
+    ? `<span><i style="background:${d.color}"></i>近 6 年月值</span><span><i class="dash"></i>零线</span>`
+    : `<span><i style="background:${d.color};height:3px"></i>2026</span>
+       <span><i style="background:#9fb6bd"></i>2025</span>
+       <span><i class="dash"></i>1991–2020 气候态</span>
+       <span><i class="band"></i>±1σ</span>`;
+}
+
+function render(i) {
+  MODES[i] === 'line' ? drawLine(i) : drawSeason(i);
+  legend(i);
+}
+CHART_LIST.forEach((_, i) => render(i));
+
+document.querySelectorAll('.toggle').forEach(t => {
+  t.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const i = +t.dataset.i;
+    MODES[i] = b.dataset.mode;
+    [...t.children].forEach(x => x.classList.toggle('on', x === b));
+    render(i);
+  });
+});
+
+let rz;
+window.addEventListener('resize', () => {
+  clearTimeout(rz);
+  rz = setTimeout(() => CHART_LIST.forEach((_, i) => render(i)), 150);
+});
+
+/* ---------------- 耦合判读表 ---------------- */
+const COUP = [
+  ['ONI', fx(S.oni.latest) + '℃', S.level, '冬季维持强或超强，12–1 月见顶', '吻合'],
+  ['RONI', fx(S.roni.latest) + '℃', S.level_roni, '去趋势后通常比 ONI 低 0.3–0.6℃', '吻合'],
+  ['PDO', fx(S.pdo.latest), `冷位相（第 ${S.pdo.neg_months} 月）`, '多数 El Niño 年 PDO 偏暖或中性', '不吻合'],
+  ['OHC 300m', fx(S.ohc.latest) + '℃', '显著偏高', '暖事件需次表层持续蓄热', '吻合'],
+  ['NAO', fx(S.nao.latest), Math.abs(S.nao.mean3) < 0.4 ? '近中性、月际波动大' : '偏强正位相', '与 ENSO 无稳定关系', '中性'],
+  ['IOD', fx(S.iod.latest), `中性（数据截至 ${S.iod.end}）`, '正 IOD 会削弱 ENSO 对印度季风的影响', '不可判']
+];
+document.querySelector('#coupTable tbody').innerHTML = COUP.map(r => {
+  const tag = r[4] === '吻合' ? 'r-低' : (r[4] === '不吻合' ? 'r-高' : 'r-中');
+  return `<tr><td><b>${r[0]}</b></td><td class="num">${r[1]}</td><td>${r[2]}</td>
+    <td style="color:var(--ink-3)">${r[3]}</td>
+    <td><span class="risk ${tag}"><i></i>${r[4]}</span></td></tr>`;
+}).join('');
+
+/* ---------------- 农业气象 ---------------- */
+const RC = { '高': 'var(--red)', '中高': 'var(--orange)', '中': 'var(--amber)', '低': 'var(--green)' };
+const cnt = AG.count;
+
+document.getElementById('agriKpi').innerHTML = `
+  <div class="k"><div class="lb">高风险产区</div><div class="vl num" style="color:var(--red)">${cnt['高'] || 0}<small>/ ${M.n_region}</small></div></div>
+  <div class="k"><div class="lb">中高及以上</div><div class="vl num" style="color:var(--orange)">${(cnt['高'] || 0) + (cnt['中高'] || 0)}<small>个产区</small></div></div>
+  <div class="k"><div class="lb">北美占高风险</div><div class="vl num">${AG.regions.filter(r => r.risk === '高' && r.group === '北美').length}<small>/ ${cnt['高'] || 0}</small></div></div>
+  <div class="k"><div class="lb">降水偏少三成以上</div><div class="vl num">${AG.regions.filter(r => r.pa !== null && r.pa <= -30).length}<small>个产区</small></div></div>`;
+
+document.getElementById('crops').innerHTML = Object.entries(AG.by_crop)
+  .sort((a, b) => b[1].avg - a[1].avg)
+  .map(([name, c]) => {
+    const flags = [...new Set(c.flags)].slice(0, 2).join('、') || '无明显异常';
+    return `<div class="cp">
+      <div class="cn"><span class="dot" style="background:${RC[c.worst]}"></span>${name}</div>
+      <div class="meta">${c.n} 个产区 · 风险分 ${c.avg}/8</div>
+      <div class="worst">最差 <b style="color:${RC[c.worst]}">${c.worst}</b><br/><span style="color:var(--ink-3);font-size:10.5px">${flags}</span></div>
+    </div>`;
+  }).join('');
+
+document.querySelector('#regTable tbody').innerHTML = AG.regions.map(r => `
+  <tr data-k="${(r.crop + r.name + r.ctry).toLowerCase()}">
+    <td><b>${r.crop}</b></td>
+    <td>${r.name}<span class="sm">${r.ctry}</span></td>
+    <td style="color:var(--ink-3);white-space:nowrap;font-size:11.5px">${r.stage}</td>
+    <td class="num">${r.p} mm<span class="sm">常年 ${r.p_clim}</span></td>
+    <td class="num ${r.pa !== null ? (r.pa < 0 ? 'dv-neg' : 'dv-pos') : ''}">${pctTxt(r.pa)}</td>
+    <td class="num">${r.t}℃<span class="sm">常年 ${r.t_clim}</span></td>
+    <td class="num ${r.ta !== null ? (r.ta < 0 ? 'dv-neg' : 'dv-pos') : ''}">${r.ta === null ? '—' : (r.ta > 0 ? '+' : '') + r.ta + '℃'}</td>
+    <td><span class="risk r-${r.risk}"><i></i>${r.risk}</span></td>
+    <td style="font-size:11.5px;color:var(--ink-3)">${r.flags.join('、') || '无明显异常'}</td>
+  </tr>`).join('');
+
+document.getElementById('q').addEventListener('input', e => {
+  const k = e.target.value.trim().toLowerCase();
+  let n = 0;
+  document.querySelectorAll('#regTable tbody tr').forEach(tr => {
+    const hit = !k || tr.dataset.k.includes(k);
+    tr.classList.toggle('hidden', !hit);
+    if (hit) n++;
+  });
+  document.getElementById('qhint').textContent = k ? `匹配 ${n} 个产区` : '';
+});
+
+/* ---------------- 天气展望 ---------------- */
+const GROUP_ORDER = ['北美', '南美', '黑海', '南亚', '东南亚', '中国'];
+const groups = {};
+AG.regions.forEach(r => (groups[r.group] = groups[r.group] || []).push(r));
+
+function gjudge(fpa, fta) {
+  const wet = fpa >= 30, dry = fpa <= -30, hot = fta >= 2, cold = fta <= -2;
+  if (dry && hot) return ['偏干偏热', 'var(--red)'];
+  if (wet && hot) return ['偏湿偏热', 'var(--orange)'];
+  if (dry) return ['偏干', 'var(--amber)'];
+  if (wet) return ['偏湿', 'var(--navy)'];
+  if (cold) return ['偏冷', 'var(--navy)'];
+  return ['接近常年', 'var(--ink-3)'];
+}
+
+document.getElementById('groups').innerHTML = GROUP_ORDER.filter(g => groups[g]).map(g => {
+  const rs = groups[g];
+  const sp = rs.reduce((s, r) => s + (r.fp || 0), 0);
+  const sc = rs.reduce((s, r) => s + (r.fp_clim || 0), 0);
+  const fpa = sc ? Math.round((sp - sc) / sc * 100) : 0;
+  const fta = +(rs.reduce((s, r) => s + (r.fta || 0), 0) / rs.length).toFixed(1);
+  const [tag, color] = gjudge(fpa, fta);
+  const names = [...new Set(rs.map(r => r.crop))].join('、');
+  return `<div class="gp">
+    <div class="gh"><h3>${g}</h3><span>${rs.length} 个产区 · ${names}</span>
+      <span class="tag" style="color:${color}">${tag}</span></div>
+    <div class="gm">
+      <div>降水距平<b class="num" style="color:${fpa < 0 ? 'var(--red)' : 'var(--navy)'}">${fpa > 0 ? '+' : ''}${fpa}%</b></div>
+      <div>温度距平<b class="num" style="color:${fta > 0 ? 'var(--red)' : 'var(--navy)'}">${fta > 0 ? '+' : ''}${fta}℃</b></div>
+    </div>
+    <p>${rs.map(r => r.name.split('·')[1] + ' ' + (r.fpa !== null ? (r.fpa > 0 ? '+' : '') + r.fpa + '%' : '—')).join('，')}</p>
+  </div>`;
+}).join('');
+
+document.querySelector('#outTable tbody').innerHTML = AG.regions.map(r => {
+  const [tag, color] = gjudge(r.fpa, r.fta);
+  return `<tr>
+    <td><b>${r.crop}</b></td><td>${r.name}</td>
+    <td class="num">${r.fp} mm<span class="sm">常年 ${r.fp_clim}</span></td>
+    <td class="num ${r.fpa !== null ? (r.fpa < 0 ? 'dv-neg' : 'dv-pos') : ''}">${pctTxt(r.fpa)}</td>
+    <td class="num">${r.ft}℃<span class="sm">常年 ${r.ft_clim}</span></td>
+    <td class="num ${r.fta !== null ? (r.fta < 0 ? 'dv-neg' : 'dv-pos') : ''}">${r.fta === null ? '—' : (r.fta > 0 ? '+' : '') + r.fta + '℃'}</td>
+    <td style="font-size:11.5px;color:${color}">${tag}</td>
+  </tr>`;
+}).join('');
+
+document.getElementById('windows').innerHTML = [
+  ['11 月下旬', '厄尔尼诺峰顶确认窗口', `ONI 若在 NDJ 季度继续停留在 ${S.oni.latest.toFixed(1)} 附近，可判定峰值已过。关注日界线西风爆发是否再现——这是唯一还能让事件二次加强的机制。`],
+  ['12 月上旬', '北美干旱能否缓解', `未来 14 天北美产区降水仍偏少三成以上。若 12 月上旬仍无有效降水，南部平原冬小麦出苗与放牧将继续承压。`],
+  ['12 月中旬', '南美播种期定产窗口', `巴西中西部与阿根廷潘帕斯进入播种关键期，当前土壤水分接近常年；若降水转正有利于大豆早期生长，持续偏干则需重播。`]
+].map(w => `<div class="kc">
+    <h3><span class="ix">${w[0]}</span>${w[1]}</h3>
+    <p>${w[2]}</p>
+  </div>`).join('');
+
+/* ---------------- 知识科普 ---------------- */
+document.getElementById('knowCards').innerHTML = `
+  <div class="kc">
+    <h3><span class="ix">A</span>ENSO 怎么分级</h3>
+    <p>判据是 Niño3.4 区（5°S–5°N，170°W–120°W）海温距平的 3 个月滑动平均，即 ONI，连续 5 个月超阈值才算一次事件。</p>
+    <table class="mini">
+      <thead><tr><th>ONI 区间</th><th>强度等级</th><th style="width:70px">本季</th></tr></thead>
+      <tbody>
+        <tr><td>±0.5 以内</td><td>中性</td><td></td></tr>
+        <tr><td>0.5 – 1.0</td><td>弱</td><td></td></tr>
+        <tr><td>1.0 – 1.5</td><td>中等</td><td></td></tr>
+        <tr><td>1.5 – 2.0</td><td>强</td><td></td></tr>
+        <tr style="background:var(--red-l)"><td><b>≥ 2.0</b></td><td><b>超强</b></td><td class="num"><b>${S.oni.latest.toFixed(2)}</b></td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:11.5px;color:var(--ink-3);margin-top:7px">本季 ONI 为 ${S.oni.latest.toFixed(2)}，已达超强阈值；同期 RONI 为 ${S.roni.latest.toFixed(2)}，仍属强。</p>
+  </div>
+
+  <div class="kc">
+    <h3><span class="ix">B</span>六个指数分别在讲什么</h3>
+    <table class="mini">
+      <thead><tr><th style="width:70px">指数</th><th>含义</th><th style="width:82px">时效</th></tr></thead>
+      <tbody>
+        <tr><td><b>Niño3.4</b></td><td>赤道中东太平洋海温距平，ENSO 的直接观测量</td><td>周</td></tr>
+        <tr><td><b>ONI</b></td><td>Niño3.4 的 3 月滑动平均，官方分级依据</td><td>月（滞后1–2月）</td></tr>
+        <tr><td><b>RONI</b></td><td>扣除全球增暖趋势的 ONI，衡量相对强度</td><td>月</td></tr>
+        <tr><td><b>PDO</b></td><td>北太平洋年代际振荡，调制 ENSO 区域响应</td><td>月／年代际</td></tr>
+        <tr><td><b>NAO</b></td><td>北大西洋涛动，主导欧亚中高纬环流型</td><td>周／月</td></tr>
+        <tr><td><b>IOD</b></td><td>印度洋偶极子，影响印度季风与东南亚降水</td><td>月</td></tr>
+        <tr><td><b>OHC</b></td><td>赤道太平洋上层热含量，事件的「燃料」</td><td>月</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="kc span2">
+    <h3><span class="ix">C</span>遥相关链：从赤道海温到我国降水</h3>
+    <p>厄尔尼诺不是直接「管」我国的天气，它要经过三四步传导，每一步都会衰减或改型。</p>
+    <div class="chain">
+      <span class="nd hot">中东太平洋增暖</span><span class="ar">→</span>
+      <span class="nd">Walker 环流东移减弱</span><span class="ar">→</span>
+      <span class="nd">西太副高偏强偏西</span><span class="ar">→</span>
+      <span class="nd">南支槽活跃、水汽北送</span><span class="ar">→</span>
+      <span class="nd hot">南方冬春降水偏多</span>
+    </div>
+    <p style="margin-top:9px">链条越长，可预报性越差。<b>负 PDO</b> 会削弱第二、三步的强度，这正是本季不宜直接套用典型年份的原因。</p>
+  </div>
+
+  <div class="kc">
+    <h3><span class="ix">D</span>作物关键期与敏感因子</h3>
+    <table class="mini">
+      <thead><tr><th style="width:68px">作物</th><th>关键期</th><th>敏感因子</th></tr></thead>
+      <tbody>
+        <tr><td>玉米</td><td>灌浆—成熟</td><td>高温逼熟、灌浆期干旱</td></tr>
+        <tr><td>大豆</td><td>播种—出苗、结荚</td><td>土壤墒情、花荚期干旱</td></tr>
+        <tr><td>小麦</td><td>出苗—越冬、拔节</td><td>冬前积温、冻害、倒春寒</td></tr>
+        <tr><td>棉花</td><td>吐絮—采收</td><td>连阴雨、初霜冻</td></tr>
+        <tr><td>白糖</td><td>伸长期、糖分积累</td><td>季风降水、成熟期干旱</td></tr>
+        <tr><td>棕榈油</td><td>全年（旱季长度）</td><td>降雨总量、旱季持续时间</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="kc">
+    <h3><span class="ix">E</span>三条防误读</h3>
+    <p><b>一、别把周度值当 ONI。</b>周度 Niño3.4 是瞬时观测量，ONI 是 3 个月滑动平均。本季两者差
+      ${(S.nino.latest - S.oni.latest).toFixed(1)}℃，混用会直接误判强度等级。</p>
+    <p><b>二、别把「距平」当「绝对量」。</b>德州 14 天降水偏多 780%，绝对值只有 73mm——干区的小雨也会算出巨大百分比。看距平必须同时看绝对值。</p>
+    <p><b>三、别把区域风险当产量结论。</b>气象风险只说明「条件不利」，是否减产还取决于品种、灌溉、播期与库存。面板不给产量预测。</p>
+  </div>
+
+  <div class="kc">
+    <h3><span class="ix">F</span>本面板的计算规则</h3>
+    <p>每个产区的风险分由四条规则累加：降水距平 ≤ −35% 记 2 分、≤ −20% 记 1 分；降水距平 ≥ +60% 记 2 分、≥ +30% 记 1 分；均温距平 ≥ +2℃ 或 ≤ −2℃ 记 2 分；水分盈亏 ≤ −15mm 记 1 分。</p>
+    <table class="mini">
+      <thead><tr><th style="width:88px">累计分</th><th>风险等级</th></tr></thead>
+      <tbody>
+        <tr><td>≥ 4</td><td>高</td></tr>
+        <tr><td>3</td><td>中高</td></tr>
+        <tr><td>1 – 2</td><td>中</td></tr>
+        <tr><td>0</td><td>低</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:11.5px;color:var(--ink-3);margin-top:8px">规则固定、可复核，不含人工调整；灌溉条件与品种抗性未纳入。</p>
+  </div>
+
+  <div class="kc">
+    <h3><span class="ix">G</span>怎么用这块面板</h3>
+    <p><b>第一步</b>：读首页五条研判，确认当前处于什么状态、哪条是数据支撑、哪条只是推断。</p>
+    <p><b>第二步</b>：到海洋指数核对信号是否一致。若多个指数互相矛盾（本季 PDO 与 ONI 就是反向的），把所有结论降一档使用。</p>
+    <p><b>第三步</b>：再看农业气象与天气展望，把气候状态落到具体产区与未来两周的动作上。</p>
+    <p style="color:var(--ink-3)">顺序不能反：先有气候判断，再看产区，否则容易被单个产区的极端数字带偏。</p>
+  </div>`;
+
+/* ---------------- 导航高亮 ---------------- */
+const secs = ['home', 'ocean', 'agri', 'outlook', 'know'].map(id => document.getElementById(id));
+const links = [...document.querySelectorAll('#nav a')];
+const io = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (e.isIntersecting) {
+      const id = e.target.id;
+      links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + id));
+    }
+  });
+}, { rootMargin: '-15% 0px -70% 0px' });
+secs.forEach(s => s && io.observe(s));
+</script>
+</body>
+</html>

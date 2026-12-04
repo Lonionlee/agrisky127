@@ -1,0 +1,27 @@
+# 数据管线：只保留脚本与文档，缓存/中间产物不入库
+_raw/__pycache__/
+_raw/cache*/
+_raw/archive/
+_raw/_nmc_new/
+_raw/_nmc_tmp/
+_raw/_*
+
+# 取数缓存与解析中间件
+_raw/*.json
+_raw/*.txt
+_raw/*.pdf
+_raw/*.jpg
+_raw/*.png
+_raw/*.log
+_raw/*.lock
+
+# 本地工作记录不进公开仓库
+.workbuddy/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.tmp
