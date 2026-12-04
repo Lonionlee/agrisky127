@@ -30,6 +30,12 @@
 | HTTPS | 强制开启 |
 | 地址 | https://lonionlee.github.io/agrisky127/ |
 
+**为什么叫 `agrisky127`**：`Lonionlee/agrisky` 这个干净名字被 2026-07 的 v4 旧站占着
+（`AgriSky_蓝白面板_v9.html` + `briefings/` + `images/`，legacy 分支发布，仍在
+https://lonionlee.github.io/agrisky/ 提供服务）。2026-12-04 决定**不重命名、不合并**，
+新面板沿用 `agrisky127`，两站各占一个地址互不影响。以后若想换干净地址，把旧仓改名
+（`agrisky` → `agrisky-v9`）后再把本仓改名即可，Pages 会跟着走。
+
 认证方式：本机 Git Credential Manager 已缓存 GitHub 凭据（classic PAT，scopes: `repo, workflow, gist`），
 推送不再需要手输 token。若换机器，需重新生成 PAT 或配 SSH：
 
