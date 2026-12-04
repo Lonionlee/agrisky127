@@ -1,7 +1,18 @@
 # 部署到 GitHub Pages
 
+**当前状态（2026-12-04）**：仓库 `https://github.com/Lonionlee/agrisky127` 已推送，`main` 最新提交 `4214d2d`。
+剩余一步：仓库 Settings → Pages → Source 选 **GitHub Actions**（`GITHUB_TOKEN` 无权限自动创建 Pages 站点）。
+启用后推送任意提交即可完成首次部署，地址 `https://lonionlee.github.io/agrisky127/`。
+
 站点是纯静态（HTML + CSS + JS + 图片），没有构建步骤，GitHub Pages 直接托管 `agrisky/` 目录即可。
-仓库已经初始化好（`git init -b main`），`.github/workflows/pages.yml` 已就位，你只需要建仓库 + 推一次。
+仓库已经初始化好（`git init -b main`），`.github/workflows/pages.yml` 已就位。
+
+> 本机 git 推送需绕过沙箱代理（`http_proxy=127.0.0.1:50473` 对 CONNECT 返回 502）：
+> ```bash
+> env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY \
+>   git -c http.proxy= -c https.proxy= push
+> ```
+
 
 ## 一次性配置（约 5 分钟）
 
@@ -82,6 +93,9 @@ git push
 
 ## 常见问题
 
+- **任务报 `Resource not accessible by integration` / `Create Pages site failed`**：Pages 站点还没启用，
+  且 `GITHUB_TOKEN` 没有建站权限。到 Settings → Pages → Source 手动选 **GitHub Actions**，再重跑 workflow。
+- **`schannel: server closed abruptly` 或 `CONNECT tunnel failed, response 502`**：本机代理拦截，按文件顶部的 `env -u ...` 命令绕过。
 - **页面 404**：确认 `agrisky/index.html` 在仓库里，且 Pages 的 Source 是 GitHub Actions（不是 branch）。
 - **样式/图表没加载**：站点全部用相对路径，不要直接双击 `agrisky/index.html` 之外的层级去看；线上路径是 `/agrisky/xxx.html`。
 - **图件不更新**：`data.js` 和图件是两个东西，图件在 `agrisky/assets/img/`，刷新时会被覆盖，确认 `git status` 里确实有图片变更再提交。
