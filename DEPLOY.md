@@ -1,59 +1,54 @@
 # 部署到 GitHub Pages
 
-**当前状态（2026-12-04）**：仓库 `https://github.com/Lonionlee/agrisky127` 已推送，`main` 最新提交 `4214d2d`。
-剩余一步：仓库 Settings → Pages → Source 选 **GitHub Actions**（`GITHUB_TOKEN` 无权限自动创建 Pages 站点）。
-启用后推送任意提交即可完成首次部署，地址 `https://lonionlee.github.io/agrisky127/`。
-
-站点是纯静态（HTML + CSS + JS + 图片），没有构建步骤，GitHub Pages 直接托管 `agrisky/` 目录即可。
-仓库已经初始化好（`git init -b main`），`.github/workflows/pages.yml` 已就位。
+**当前状态（2026-12-04 17:12）**：已上线 → **https://lonionlee.github.io/agrisky127/**
+仓库 `https://github.com/Lonionlee/agrisky127`，`main` 最新提交 `c0874b5`，`Deploy AgriSky` 运行成功，
+五页 + `assets/*` 全部 200，`data.js` 为 12-04 构建版。
 
 > 本机 git 推送需绕过沙箱代理（`http_proxy=127.0.0.1:50473` 对 CONNECT 返回 502）：
 > ```bash
 > env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY \
 >   git -c http.proxy= -c https.proxy= push
 > ```
+> 网络偶发 `Failed to connect after 21s`，重试 2–3 次即可，不是配置问题。
+
+> Pages 站点是用 API 建的（`POST /repos/{owner}/{repo}/pages`，`{"build_type":"workflow"}`），
+> 因为 `GITHUB_TOKEN` 无权创建站点。若要重建（例如删库重来），用有 `repo` 权限的 token 调同一条接口即可。
+
+站点是纯静态（HTML + CSS + JS + 图片），没有构建步骤，GitHub Pages 直接托管 `agrisky/` 目录。
+仓库已初始化（`git init -b main`），`.github/workflows/pages.yml` 用 artifact 方式发布。
 
 
-## 一次性配置（约 5 分钟）
+## 配置记录（2026-12-04 已完成，留档备查）
 
-### 1. 在 GitHub 建空仓库
+| 项 | 值 |
+|---|---|
+| 仓库 | `Lonionlee/agrisky127`（Public） |
+| 默认分支 | `main` |
+| Pages 源 | GitHub Actions（`build_type: workflow`） |
+| 发布目录 | `agrisky/`（artifact 方式上传，非分支直出） |
+| 工作流 | `.github/workflows/pages.yml`，仅 `agrisky/**` 或自身变更时触发 |
+| HTTPS | 强制开启 |
+| 地址 | https://lonionlee.github.io/agrisky127/ |
 
-- 打开 https://github.com/new
-- Repository name 填 `agrisky`（想换名字也可以，后面命令同步替换）
-- 选 **Public**（Private 仓库要 GitHub Pro 才能开 Pages）
-- **不要**勾 "Add a README"、不要加 .gitignore、不要选 license —— 保持空仓库
-
-### 2. 配好认证
-
-HTTPS 推送需要 Personal Access Token（GitHub 2021 年起不再接受账号密码）：
-
-- 头像 → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token
-- Repository access 选 `Only select repositories` → 勾刚建的 `agrisky`
-- Permissions → Repository permissions → **Contents: Read and write**
-- 生成后复制 `github_pat_...`，推送时用户名填 GitHub 用户名，密码粘贴这个 token
-
-或者用 SSH（已有 key 的话更省事）：
-
-```bash
-ssh -T git@github.com          # 验证 key 是否可用
-git remote add origin git@github.com:<你的用户名>/agrisky.git
-```
-
-### 3. 推送
+认证方式：本机 Git Credential Manager 已缓存 GitHub 凭据（classic PAT，scopes: `repo, workflow, gist`），
+推送不再需要手输 token。若换机器，需重新生成 PAT 或配 SSH：
 
 ```bash
-cd C:/Users/diana/Documents/云稼研判台
-git remote add origin https://github.com/<你的用户名>/agrisky.git
-git push -u origin main
+ssh -T git@github.com
+git remote set-url origin git@github.com:Lonionlee/agrisky127.git
 ```
 
-### 4. 打开 Pages
+### 首次部署踩的两个坑（已解决）
 
-- 仓库 → Settings → Pages → Build and deployment → Source 选 **GitHub Actions**
-- 第一次 push 后 `Deploy AgriSky` 工作流会自动跑（约 1 分钟）
-- 地址：`https://<你的用户名>.github.io/agrisky/`
-
-> 如果 Source 里只有 "Deploy from a branch"，说明仓库权限或 Actions 被限制了，先到 Actions 标签页允许 workflow 运行。
+1. **`GITHUB_TOKEN` 不能创建 Pages 站点** —— 工作流里 `configure-pages` 的 `enablement: true` 会报
+   `Resource not accessible by integration`。站点必须由有 `repo` 权限的凭据创建：
+   ```bash
+   curl -X POST -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" \
+        -d '{"build_type":"workflow"}' \
+        https://api.github.com/repos/Lonionlee/agrisky127/pages
+   ```
+   或者手工：Settings → Pages → Source 选 **GitHub Actions**。
+2. **本机代理拦 git** —— 见文件顶部 `env -u http_proxy ...` 的绕行命令。
 
 ## 日常更新（数据刷新后发布）
 
