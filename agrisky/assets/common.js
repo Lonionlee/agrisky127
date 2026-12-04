@@ -49,7 +49,7 @@
   const fx = (v, n = 2) => v == null ? '—' : (v > 0 ? '+' : '') + Number(v).toFixed(n);
   const pct = v => v == null ? '—' : (v > 0 ? '+' : '') + Math.round(v) + '%';
   const MON = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
-  const GRID = '#edf3f9', AXIS = '#a9b9c8', ZERO = '#cfdded';
+  const GRID = '#ece7da', AXIS = '#97917f', ZERO = '#d5cfbf';
   const FONT = '9.5px Inter,system-ui,-apple-system,sans-serif';
 
   function fit(cv) {
@@ -155,7 +155,7 @@
       }
       if (k >= 0) {
         const x = X(k), y = Y(pts[k][1]);
-        ctx.strokeStyle = '#8fb2d0'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = '#a39c8a'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
         ctx.beginPath(); ctx.moveTo(x, P.t); ctx.lineTo(x, H - P.b); ctx.stroke();
         ctx.setLineDash([]);
         ctx.beginPath(); ctx.arc(x, y, 3.2, 0, 7); ctx.fillStyle = '#fff'; ctx.fill();
@@ -201,7 +201,7 @@
       if (v == null) { st = false; return; }
       st ? ctx.lineTo(X(i + 1), Y(v)) : ctx.moveTo(X(i + 1), Y(v)); st = true;
     });
-    ctx.strokeStyle = '#9fb0c0'; ctx.lineWidth = 1.3; ctx.setLineDash([4, 3]); ctx.stroke();
+    ctx.strokeStyle = '#a39c8a'; ctx.lineWidth = 1.3; ctx.setLineDash([4, 3]); ctx.stroke();
     ctx.setLineDash([]);
     // 最新年
     ctx.beginPath(); st = false;
@@ -240,14 +240,14 @@
       ctx.beginPath();
       seg.forEach(([i, a], k) => k ? ctx.lineTo(X(i + 1), Y(a)) : ctx.moveTo(X(i + 1), Y(a)));
       [...seg].reverse().forEach(([i, , b]) => ctx.lineTo(X(i + 1), Y(b)));
-      ctx.closePath(); ctx.fillStyle = (o.color || '#2a86d6') + '18'; ctx.fill();
+      ctx.closePath(); ctx.fillStyle = (o.color || '#2c6553') + '18'; ctx.fill();
     }
     ctx.beginPath(); let st = false;
     cl.forEach((v, i) => {
       if (v == null) { st = false; return; }
       st ? ctx.lineTo(X(i + 1), Y(v)) : ctx.moveTo(X(i + 1), Y(v)); st = true;
     });
-    ctx.strokeStyle = '#9fb0c0'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]); ctx.stroke();
+    ctx.strokeStyle = '#a39c8a'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]); ctx.stroke();
     ctx.setLineDash([]);
 
     ctx.beginPath(); st = false;
@@ -255,12 +255,12 @@
       if (v == null) { st = false; return; }
       st ? ctx.lineTo(X(i + 1), Y(v)) : ctx.moveTo(X(i + 1), Y(v)); st = true;
     });
-    ctx.strokeStyle = o.color || '#2a86d6'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.strokeStyle = o.color || '#2c6553'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
     const li = last.reduce((a, v, i) => v != null ? i : a, -1);
     last.forEach((v, i) => {
       if (v == null) return;
       ctx.beginPath(); ctx.arc(X(i + 1), Y(v), i === li ? 3 : 1.9, 0, 7);
-      ctx.fillStyle = o.color || '#2a86d6'; ctx.fill();
+      ctx.fillStyle = o.color || '#2c6553'; ctx.fill();
     });
 
     ctx.fillStyle = AXIS; ctx.textBaseline = 'top'; ctx.textAlign = 'center'; ctx.font = FONT;
@@ -291,15 +291,15 @@
     // 中位数
     ctx.beginPath();
     seasons.forEach((s, i) => i ? ctx.lineTo(X(i), Y(s.p50)) : ctx.moveTo(X(i), Y(s.p50)));
-    ctx.strokeStyle = '#b42318'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.strokeStyle = '#8f2f24'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
     seasons.forEach((s, i) => {
-      ctx.beginPath(); ctx.arc(X(i), Y(s.p50), 2.6, 0, 7); ctx.fillStyle = '#b42318'; ctx.fill();
+      ctx.beginPath(); ctx.arc(X(i), Y(s.p50), 2.6, 0, 7); ctx.fillStyle = '#8f2f24'; ctx.fill();
     });
     // 强度阈值参考线
     [2.0, 1.5, 0.5].forEach(v => {
       if (v > y1 || v < y0) return;
       const y = Y(v);
-      ctx.strokeStyle = '#e8cfcc'; ctx.lineWidth = 1; ctx.setLineDash([2, 4]);
+      ctx.strokeStyle = '#e3cdc7'; ctx.lineWidth = 1; ctx.setLineDash([2, 4]);
       ctx.beginPath(); ctx.moveTo(P.l, y); ctx.lineTo(W - P.r, y); ctx.stroke();
       ctx.setLineDash([]);
     });
@@ -334,7 +334,7 @@
       if (v == null || v <= 0) return;
       const y = YP(v), h = Math.max(1.2, H - P.b - y), r = Math.min(2, bw / 2);
       const x0 = X(i) - bw / 2;
-      ctx.fillStyle = (color || '#2a86d6') + 'cc';
+      ctx.fillStyle = (color || '#2c6553') + 'cc';
       ctx.beginPath();
       ctx.moveTo(x0, H - P.b); ctx.lineTo(x0, y + r);
       ctx.quadraticCurveTo(x0, y, x0 + r, y);
@@ -357,9 +357,9 @@
       if (v == null) { st = false; return; }
       st ? ctx.lineTo(X(i), YT(v)) : ctx.moveTo(X(i), YT(v)); st = true;
     });
-    ctx.strokeStyle = '#d0403c'; ctx.lineWidth = 1.8; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.strokeStyle = '#a63a2e'; ctx.lineWidth = 1.8; ctx.lineJoin = 'round'; ctx.stroke();
     // 右轴温度
-    ctx.textAlign = 'left'; ctx.fillStyle = '#c0736f';
+    ctx.textAlign = 'left'; ctx.fillStyle = '#a8726a';
     [tmax, (tmax + tmin) / 2, tmin].forEach(v => {
       ctx.fillText(v.toFixed(0) + '°', W - P.r + 4, YT(v));
     });
@@ -396,7 +396,7 @@
     ser.forEach(([y, v], i) => {
       const isNow = y === 2026;
       const y0 = Y(v), h = Math.max(1, H - P.b - y0);
-      ctx.fillStyle = isNow ? '#1e6fb8' : '#9cc3e2';
+      ctx.fillStyle = isNow ? '#23584a' : '#cfc7b4';
       const r = Math.min(2, bw / 2);
       const x0 = X(i) - bw / 2;
       ctx.beginPath();
@@ -408,14 +408,14 @@
       ctx.closePath(); ctx.fill();
       // 只标最新一年与最高年，避免数字挤在一起
       if (isNow) {
-        ctx.fillStyle = isNow ? '#124a75' : '#8fa4b8';
+        ctx.fillStyle = isNow ? '#1f4438' : '#a39c8a';
         ctx.font = '9px Inter,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
         ctx.fillText(v, X(i), y0 - 2);
       }
     });
     // 常年线
     const yc = Y(o.clim);
-    ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = '#94611a'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]);
     ctx.beginPath(); ctx.moveTo(P.l, yc); ctx.lineTo(W - P.r, yc); ctx.stroke();
     ctx.setLineDash([]);
 
@@ -460,7 +460,7 @@
       ctx.closePath(); ctx.fillStyle = 'rgba(125,145,165,.12)'; ctx.fill();
     }
     const xc = X(cut - 0.5);
-    ctx.strokeStyle = '#bcdaf3'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = '#cfc7b4'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
     ctx.beginPath(); ctx.moveTo(xc, P.t); ctx.lineTo(xc, H - P.b); ctx.stroke();
     ctx.setLineDash([]);
 
@@ -471,14 +471,14 @@
       ctx.beginPath();
       ctx.moveTo(X(i - 1), Y(an[i - 1]));
       ctx.lineTo(X(i), Y(an[i]));
-      ctx.strokeStyle = mid >= 0 ? '#d0403c' : '#2b6cb0';
+      ctx.strokeStyle = mid >= 0 ? '#a63a2e' : '#2f5d7c';
       ctx.stroke();
     }
     an.forEach((v, i) => {
       if (v == null) return;
       ctx.beginPath(); ctx.arc(X(i), Y(v), i >= cut ? 2.4 : 1.8, 0, 7);
-      ctx.fillStyle = i >= cut ? (v >= 0 ? '#d0403c' : '#2b6cb0') : '#fff';
-      ctx.strokeStyle = v >= 0 ? '#d0403c' : '#2b6cb0'; ctx.lineWidth = 1.2;
+      ctx.fillStyle = i >= cut ? (v >= 0 ? '#a63a2e' : '#2f5d7c') : '#fff';
+      ctx.strokeStyle = v >= 0 ? '#a63a2e' : '#2f5d7c'; ctx.lineWidth = 1.2;
       ctx.fill(); ctx.stroke();
     });
   }
@@ -503,7 +503,7 @@
       if (v == null || v <= 0) return;
       const y = Y(v), h = Math.max(1.2, H - P.b - y);
       const fut = i >= cut;
-      ctx.fillStyle = fut ? (color || '#2a86d6') : '#a9c8e6';
+      ctx.fillStyle = fut ? (color || '#2c6553') : '#cfc7b4';
       const r = Math.min(2, bw / 2);
       ctx.beginPath();
       const x0 = X(i) - bw / 2;
@@ -520,9 +520,9 @@
       if (v == null) { st = false; return; }
       st ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v)); st = true;
     });
-    ctx.strokeStyle = '#8fa4b8'; ctx.lineWidth = 1.3; ctx.setLineDash([3, 3]); ctx.stroke();
+    ctx.strokeStyle = '#a39c8a'; ctx.lineWidth = 1.3; ctx.setLineDash([3, 3]); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.strokeStyle = '#bcdaf3'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
+    ctx.strokeStyle = '#cfc7b4'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(X(cut - 0.5), P.t); ctx.lineTo(X(cut - 0.5), H - P.b); ctx.stroke();
     ctx.setLineDash([]);
   }
@@ -575,7 +575,7 @@
 
       const k = cv._hi;
       if (k != null && k >= 0 && k < n) {
-        ctx.strokeStyle = '#8fb2d0'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = '#a39c8a'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
         ctx.beginPath(); ctx.moveTo(X(k), P.t); ctx.lineTo(X(k), H - P.b); ctx.stroke();
         ctx.setLineDash([]);
         series.forEach(s => {
@@ -642,12 +642,12 @@
     });
     lag.forEach(([k, r], i) => {
       const y0 = Y(Math.max(0, r)), y1 = Y(0);
-      ctx.fillStyle = k === best ? (color || '#124a75') : '#a9c8e6';
+      ctx.fillStyle = k === best ? (color || '#1f4438') : '#cfc7b4';
       ctx.beginPath();
       const x0 = X(i) - bw / 2;
       ctx.rect(x0, Math.min(y0, y1), bw, Math.max(1.2, Math.abs(y1 - y0)));
       ctx.fill();
-      ctx.fillStyle = k === best ? '#124a75' : AXIS;
+      ctx.fillStyle = k === best ? '#1f4438' : AXIS;
       ctx.font = '9px Inter,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
       ctx.fillText(r.toFixed(2).replace('0.', '.'), X(i), Math.min(y0, y1) - 2);
     });
@@ -676,7 +676,7 @@
     // 常年
     ctx.beginPath();
     o.clim.forEach((v, i) => i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v)));
-    ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]); ctx.stroke();
+    ctx.strokeStyle = '#94611a'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 3]); ctx.stroke();
     ctx.setLineDash([]);
 
     // 2026
@@ -685,10 +685,10 @@
       if (idx.length > 1) {
         ctx.beginPath();
         idx.forEach((i, k) => k ? ctx.lineTo(X(i), Y(o.last[i])) : ctx.moveTo(X(i), Y(o.last[i])));
-        ctx.strokeStyle = '#12588f'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
+        ctx.strokeStyle = '#23584a'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke();
         const li = idx[idx.length - 1];
         ctx.beginPath(); ctx.arc(X(li), Y(o.last[li]), 2.8, 0, 7);
-        ctx.fillStyle = '#12588f'; ctx.fill();
+        ctx.fillStyle = '#23584a'; ctx.fill();
       }
     }
 

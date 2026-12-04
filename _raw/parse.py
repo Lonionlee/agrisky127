@@ -170,31 +170,31 @@ def pack(ser, color, name, sub, unit, src, note=""):
     }
 
 OC = {
-    "nino": pack(nino, "#b42318", "Niño3.4", "赤道中东太平洋 · 周度距平的月均值", "℃", "NOAA/CPC 周度 ERSSTv5", "周值取月内平均"),
-    "oni":  pack(oni,  "#9a2b1f", "ONI", "海温距平 3 个月滑动 · 官方判据", "℃", "NOAA/CPC", "季中心月归档，滞后约 1 个月"),
-    "pdo":  pack(pdo,  "#1d4e89", "PDO", "太平洋年代际振荡 · 月度", "", "NOAA/NCEI ERSSTv6", "99.99 为缺测，已剔除"),
-    "nao":  pack(nao,  "#b45309", "NAO", "北大西洋涛动 · 月度", "", "NOAA/CPC", "正位相≠偏暖，仅为环流型"),
-    "iod":  pack(iod,  "#6b4c9a", "IOD DMI", "印度洋偶极子 · 月度", "℃", "NOAA/PSL HadISST1.1", "该序列更新滞后，见标注日期"),
-    "ohc":  pack(ohc,  "#0f766e", "OHC 300m", "赤道太平洋上层热含量距平", "℃", "NOAA/CPC 次表层分析", "180°W–100°W，5°S–5°N"),
+    "nino": pack(nino, "#8f2f24", "Niño3.4", "赤道中东太平洋 · 周度距平的月均值", "℃", "NOAA/CPC 周度 ERSSTv5", "周值取月内平均"),
+    "oni":  pack(oni,  "#8f2f24", "ONI", "海温距平 3 个月滑动 · 官方判据", "℃", "NOAA/CPC", "季中心月归档，滞后约 1 个月"),
+    "pdo":  pack(pdo,  "#2f5d7c", "PDO", "太平洋年代际振荡 · 月度", "", "NOAA/NCEI ERSSTv6", "99.99 为缺测，已剔除"),
+    "nao":  pack(nao,  "#94611a", "NAO", "北大西洋涛动 · 月度", "", "NOAA/CPC", "正位相≠偏暖，仅为环流型"),
+    "iod":  pack(iod,  "#6d5b72", "IOD DMI", "印度洋偶极子 · 月度", "℃", "NOAA/PSL HadISST1.1", "该序列更新滞后，见标注日期"),
+    "ohc":  pack(ohc,  "#23584a", "OHC 300m", "赤道太平洋上层热含量距平", "℃", "NOAA/CPC 次表层分析", "180°W–100°W，5°S–5°N"),
 }
 
 S = {}
 # ---------------- 环流：信风 / Walker / SOI ----------------
 CIRC = {
-    "wpac": pack(wpac, "#1d4e89", "西太信风", "5°S–5°N · 135°E–180°", "m/s", "NOAA/CPC 850hPa",
+    "wpac": pack(wpac, "#2f5d7c", "西太信风", "5°S–5°N · 135°E–180°", "m/s", "NOAA/CPC 850hPa",
                  "正值＝东风偏强"),
-    "epac": pack(epac, "#b45309", "东太信风", "5°S–5°N · 135°W–120°W", "m/s", "NOAA/CPC 850hPa",
+    "epac": pack(epac, "#94611a", "东太信风", "5°S–5°N · 135°W–120°W", "m/s", "NOAA/CPC 850hPa",
                  "正值＝东风偏强"),
-    "walker": pack(walker, "#6b4c9a", "Walker 环流", "两区信风按同月标准化的合成 · σ",
+    "walker": pack(walker, "#6d5b72", "Walker 环流", "两区信风按同月标准化的合成 · σ",
                    "σ", "由 CPC 两区信风计算", "正＝环流偏强，负＝塌陷"),
-    "soi": pack(soi, "#0f766e", "SOI", "南方涛动指数 · 塔希提减达尔文气压", "", "NOAA/PSL",
+    "soi": pack(soi, "#23584a", "SOI", "南方涛动指数 · 塔希提减达尔文气压", "", "NOAA/PSL",
                 "负值对应厄尔尼诺"),
 }
 
 # ---------------- 海洋热含量：三条经度带 ----------------
-BAND = [("130°E–80°W", "全赤道太平洋", "#0f766e"),
-        ("160°E–80°W", "中东太平洋", "#2a86d6"),
-        ("180°–100°W", "Niño 核心区", "#b42318")]
+BAND = [("130°E–80°W", "全赤道太平洋", "#23584a"),
+        ("160°E–80°W", "中东太平洋", "#2c6553"),
+        ("180°–100°W", "Niño 核心区", "#8f2f24")]
 bands = []
 for j, (lab, sub, col) in enumerate(BAND):
     ser = sorted(ohc_bands[j])

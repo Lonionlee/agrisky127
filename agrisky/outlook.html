@@ -103,8 +103,8 @@ window.__pageInit = function () {
         <span class="dg">前 7 天 ${p.rain7} · 后 8 天 ${p.rain8}</span></div>
       <canvas id="f15c${i}" style="height:170px"></canvas>
       <div class="legend">
-        <span><i style="background:#2a86d6"></i>日降水（左轴 mm）</span>
-        <span><i style="background:#d0403c"></i>日均温（右轴 ℃）</span>
+        <span><i style="background:#2c6553"></i>日降水（左轴 mm）</span>
+        <span><i style="background:#a63a2e"></i>日均温（右轴 ℃）</span>
         <span><i style="background:rgba(208,64,60,.2)"></i>最低—最高</span>
       </div>
       <div class="read">
@@ -129,7 +129,7 @@ window.__pageInit = function () {
   /* ---------------- 干旱指标条 ---------------- */
   const DR = D.drought || { pts: [] };
   const dcol = v => v == null ? 'var(--ink-4)'
-    : v < 20 ? '#bf3b34' : v < 40 ? '#e0913f' : v < 60 ? '#c3d0dc' : v < 80 ? '#5aa5e6' : '#1668b3';
+    : v < 20 ? '#bf3b34' : v < 40 ? '#e0913f' : v < 60 ? '#c3d0dc' : v < 80 ? '#6f8b7c' : '#2c6553';
 
   function dqRow(p) {
     return `<div class="dq-r">
@@ -312,12 +312,12 @@ window.__pageInit = function () {
             <span>${OL.days[OL.days.length - 1].slice(5)}</span>
           </div>
           <div class="oc-legend">
-            <span><i style="background:#d0403c"></i>偏暖</span>
-            <span><i style="background:#2b6cb0"></i>偏冷</span>
-            <span><i style="background:#a9c8e6"></i>已发生降水</span>
-            <span><i style="background:#2a86d6"></i>预报降水</span>
-            <span><i class="dash" style="border-color:#8fa4b8"></i>常年</span>
-            <span><i style="background:#7d91a521"></i>±1σ</span>
+            <span><i style="background:#a63a2e"></i>偏暖</span>
+            <span><i style="background:#2f5d7c"></i>偏冷</span>
+            <span><i style="background:#cfc7b4"></i>已发生降水</span>
+            <span><i style="background:#2c6553"></i>预报降水</span>
+            <span><i class="dash" style="border-color:#a39c8a"></i>常年</span>
+            <span><i style="background:#837d7021"></i>±1σ</span>
           </div>
         </div>
         <div class="oc-text">

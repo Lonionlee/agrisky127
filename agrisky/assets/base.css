@@ -1,47 +1,51 @@
 /* =====================================================
-   AgriSky · 云稼 — 蓝白主题
+   AgriSky · 云稼 — 纸面主题（研究简报）
+   底色偏纸白，只留一根发丝线分隔，不用投影和圆角
    ===================================================== */
 :root{
-  --b900:#0a3560;
-  --b800:#0d4675;
-  --b700:#12588f;
-  --b600:#1668b3;
-  --b500:#2a86d6;
-  --b400:#5aa5e6;
-  --b200:#bcdaf3;
-  --b100:#e3effa;
-  --b50:#f2f8fe;
+  /* 主色：墨绿，压到很低的存在感，只做点缀 */
+  --b900:#151510;
+  --b800:#22221b;
+  --b700:#23584a;
+  --b600:#2c6553;
+  --b500:#6f8b7c;
+  --b400:#a9beb2;
+  --b200:#d9d3c4;
+  --b100:#eeeadf;
+  --b50:#f7f4ec;
 
   --paper:#ffffff;
-  --bg:#f5f9fd;
-  --line:#dce8f4;
-  --line-2:#eaf2fa;
+  --bg:#faf8f3;
+  --line:#e2dccd;
+  --line-2:#eeeae0;
 
-  --ink:#0e2336;
-  --ink-2:#3d5566;
-  --ink-3:#7d91a5;
-  --ink-4:#a9b9c8;
+  --ink:#1a1a15;
+  --ink-2:#4b4a42;
+  --ink-3:#837d70;
+  --ink-4:#b0aa9d;
 
-  --warm:#d0403c;      /* 偏暖 / 偏多 */
-  --warm-l:#fdeeed;
-  --cool:#2b6cb0;      /* 偏冷 / 偏少 */
-  --cool-l:#e9f1fb;
-  --amber:#b45309;
-  --amber-l:#fdf3e7;
-  --green:#0d7a5f;
-  --green-l:#e8f6f1;
+  --warm:#a63a2e;      /* 偏暖 / 偏多 */
+  --warm-l:#f7ebe8;
+  --cool:#2f5d7c;      /* 偏冷 / 偏少 */
+  --cool-l:#e9eff3;
+  --amber:#94611a;
+  --amber-l:#f8f0e2;
+  --green:#23584a;
+  --green-l:#eaf2ed;
 
-  --shadow:0 1px 2px rgba(14,35,54,.04), 0 8px 24px -12px rgba(14,35,54,.12);
-  --shadow-h:0 2px 4px rgba(14,35,54,.05), 0 14px 32px -14px rgba(14,35,54,.16);
-  --r:12px;
+  --shadow:none;
+  --shadow-h:none;
+  --r:2px;
+  --serif:"Songti SC","Source Han Serif SC","Noto Serif SC","STSong",SimSun,serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,"Segoe UI",sans-serif;
 }
 
 *{box-sizing:border-box;}
 html{-webkit-text-size-adjust:100%;}
 body{
   margin:0;background:var(--bg);color:var(--ink);
-  font-family:"Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
-  font-size:13.5px;line-height:1.68;letter-spacing:.005em;
+  font-family:var(--sans);
+  font-size:13.5px;line-height:1.7;letter-spacing:0;
   -webkit-font-smoothing:antialiased;overflow-x:hidden;
 }
 a{color:var(--b600);text-decoration:none;}
@@ -550,3 +554,179 @@ tr.hidden{display:none;}
   .cq figure.w{grid-column:auto;}
 }
 .gdd-s{font-size:11px;color:var(--ink-3);margin:1px 0 2px;}
+
+/* =====================================================
+   纸面化覆盖（2026-12-04）
+   原则：不用投影、不用圆角卡、不用彩色药丸；
+   分隔只靠一根发丝线，层级靠字号与字重。
+   ===================================================== */
+
+/* 顶栏 */
+.top{background:var(--paper);backdrop-filter:none;}
+nav{gap:22px;}
+nav a{padding:9px 0;border-radius:0;border-bottom:2px solid transparent;color:var(--ink-2);}
+nav a:hover{background:none;color:var(--ink);}
+nav a.on{background:none;box-shadow:none;color:var(--ink);font-weight:600;border-bottom-color:var(--warm);}
+.stamp b{color:var(--ink-2);}
+
+/* 印记改成朱红小章，不做渐变方块 */
+.brand .mk{
+  width:25px;height:25px;border-radius:2px;box-shadow:none;
+  background:var(--warm);font-family:var(--serif);font-size:14px;font-weight:600;
+}
+.brand-txt b{font-family:var(--serif);font-size:16px;font-weight:600;letter-spacing:.02em;color:var(--ink);}
+.brand-txt span{font-size:9.5px;letter-spacing:.16em;color:var(--ink-4);}
+
+/* 页头 */
+.phead{padding:50px 0 8px;}
+.eyebrow{color:var(--ink-3);font-size:10.5px;font-weight:500;letter-spacing:.18em;text-transform:none;margin-bottom:15px;}
+.eyebrow::before{display:none;}
+h1{font-family:var(--serif);font-size:34px;font-weight:600;line-height:1.3;letter-spacing:0;margin-bottom:15px;color:var(--ink);}
+.lede{font-size:14px;line-height:1.9;color:var(--ink-2);}
+.lede b{color:var(--ink);}
+
+/* 区块标题：宋体，序号退成灰字 */
+.sec{margin-top:46px;}
+.sec-h{gap:13px;margin-bottom:18px;align-items:baseline;}
+.sec-h h2{font-family:var(--serif);font-size:19.5px;font-weight:600;letter-spacing:.01em;color:var(--ink);}
+.sec-h .n{background:none;padding:0;border-radius:0;color:var(--ink-4);font-size:10px;font-weight:500;letter-spacing:.14em;}
+.sec-h .line{background:var(--line);}
+.sec-h .hint{font-size:10.5px;color:var(--ink-4);}
+.sdesc{font-size:12px;color:var(--ink-3);line-height:1.75;}
+
+/* 所有“卡片”退成一块内容：只留上面一根线 */
+.card,.jc,.cc,.kc,.rg,.gdd,.crop,.dq,.of-side{
+  background:none;border:0;border-top:1px solid var(--line);
+  border-radius:0;box-shadow:none;padding:16px 0 0;
+}
+.tbl-card{background:none;border:0;border-radius:0;box-shadow:none;}
+.jc:hover{box-shadow:none;border-color:var(--line);border-top-color:var(--ink-4);}
+.entry{border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;background:none;padding:17px 0 0;}
+.entry:hover{transform:none;box-shadow:none;border-color:var(--line);border-top-color:var(--ink-4);}
+.entry .en{color:var(--ink-4);font-size:9.5px;letter-spacing:.18em;}
+.entry h3{font-family:var(--serif);font-size:16.5px;font-weight:600;margin:6px 0 7px;}
+.entry .go{color:var(--ink-2);font-weight:500;}
+
+/* 表格：只用横线，表头加深 */
+table{font-size:12px;}
+th{background:none;border-bottom:1px solid var(--ink);border-radius:0!important;
+  font-size:10px;font-weight:500;letter-spacing:.1em;color:var(--ink-3);padding:6px 9px;}
+td{padding:8px 9px;border-bottom:1px solid var(--line-2);}
+tbody tr:hover{background:var(--b50);}
+
+/* 标签、置信度、结论：方章，不用彩色底 */
+.tag,.conf,.rg-tag,.oc-head .verdict,.banner .badge{
+  border-radius:1px;background:none!important;border:1px solid currentColor;
+  padding:0 5px;font-weight:500;letter-spacing:.02em;
+}
+.tag.rh,.tag.rm,.tag.rn,.tag.rl{background:none;}
+.conf.hi,.conf.mid,.conf.low{background:none;}
+
+/* 切换钮 */
+.toggle{background:none;border:1px solid var(--line);border-radius:1px;padding:0;}
+.toggle button{border-radius:0;padding:4px 10px;}
+.toggle button.on{background:var(--ink);color:#fff;box-shadow:none;}
+.tabs button,.chips button{border-radius:1px;padding:4px 11px;background:none;}
+.tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff;}
+.chips button.on{background:none;border-color:var(--ink-3);color:var(--ink);font-weight:600;}
+
+/* 数值：降字重、去负字距 */
+.banner .v{font-family:var(--serif);font-size:30px;font-weight:600;letter-spacing:0;color:var(--ink);}
+.banner .k{font-size:9.5px;letter-spacing:.14em;color:var(--ink-4);}
+.cc .val,.kpi .k .vv,.gdd-v,.oc-facts .v{color:var(--ink);font-weight:600;letter-spacing:0;}
+.kpi{gap:26px;}
+.grid{gap:22px;}
+
+/* 研判卡的引用块 */
+.jc .ev{background:none;border-left:2px solid var(--ink-4);border-radius:0;padding:1px 0 1px 11px;color:var(--ink-3);}
+.jc .ev b{color:var(--ink-2);}
+.jc-top h3{font-size:14px;font-weight:600;color:var(--ink);}
+
+/* 展望详解卡：顶部一道粗一点的横线 */
+.oc{border:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);
+  border-radius:0;box-shadow:none;background:none;margin-bottom:34px;}
+.oc-head{background:none;border-bottom:1px solid var(--line);padding:15px 0;}
+.oc-head h3{font-family:var(--serif);font-size:18.5px;font-weight:600;letter-spacing:.01em;}
+.oc-body{gap:0;}
+.oc-chart{padding:16px 20px 12px 0;}
+.oc-text{padding:16px 0 6px;}
+.oc-text h4{font-size:10px;letter-spacing:.16em;color:var(--ink-4);font-weight:500;}
+.oc-text b{color:var(--ink);}
+.oc-figs{background:none;border-top:1px solid var(--line);padding:14px 0 0;}
+.oc-facts{border:0;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2);border-radius:0;}
+.oc-facts div{border-right:1px solid var(--line-2);padding:8px 10px 8px 0;}
+.oc-facts .l{font-size:9.5px;letter-spacing:.08em;color:var(--ink-4);}
+
+/* 干旱条 / 季风条 */
+.dq{background:none;}
+.dq-b{background:var(--b100);border-radius:0;}
+.dq-b i{border-radius:0;}
+.of-side{background:none;}
+.of-sub:before{width:1px;height:10px;border-radius:0;background:var(--ink-4);}
+.mb-b{background:var(--b100);border-radius:0;}
+.mb-b i{border-radius:0;}
+.mb-b::before{background:var(--ink-4);}
+.crop .bar{background:var(--b100);border-radius:0;}
+.crop .bar i{border-radius:0;}
+.crop ul li::before{color:var(--ink-4);}
+.crop h3{font-family:var(--serif);font-size:15px;font-weight:600;}
+
+/* 知识卡序号 */
+.kc h3{font-size:13.5px;font-weight:600;color:var(--ink);}
+.kc h3 .ix{background:none;color:var(--ink-4);width:auto;height:auto;border-radius:0;
+  font-family:var(--serif);font-size:11px;font-weight:500;display:inline;padding:0;}
+.kc b{color:var(--ink);}
+.chain .n2{background:none;border:1px solid var(--line);border-radius:1px;color:var(--ink);font-weight:400;}
+.chain .ar{color:var(--ink-4);}
+
+/* 图件：细框，不用圆角 */
+.imgfig{border:1px solid var(--line);border-radius:0;box-shadow:none;background:#fff;}
+.imgfig figcaption{border-top:1px solid var(--line-2);}
+.fig-img{border-radius:0;}
+.cc .legend i,.oc-legend i{border-radius:0;}
+
+/* 其他 */
+.note{border-left:2px solid var(--line);color:var(--ink-3);}
+.note b{color:var(--ink-2);}
+.search input{border-radius:1px;background:transparent;}
+.search input:focus{border-color:var(--ink-4);box-shadow:none;}
+.foot{border-top:1px solid var(--ink);margin-top:58px;}
+.foot .brandline{font-family:var(--serif);font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--ink);}
+.ctry-h span{font-family:var(--serif);font-size:13.5px;font-weight:600;color:var(--ink);}
+.gdd-grp h3,.gdd-h h3,.rg-h h3{font-family:var(--serif);font-size:13.5px;font-weight:600;color:var(--ink);}
+
+/* 校正：结论章、置信度不再用方框，改成单纯的字色 */
+.banner .badge,.oc-head .verdict{
+  display:inline-block;border:0!important;padding:0;background:none;
+  font-size:10.5px;font-weight:500;letter-spacing:.04em;color:var(--warm);
+}
+.banner .badge{margin-top:7px;}
+.oc-head .verdict{color:var(--ink-2);font-size:12px;}
+
+/* 切换钮改成下划线，和导航一致 */
+.toggle{background:none;border:0;padding:0;gap:16px;}
+.toggle button{padding:2px 0;color:var(--ink-4);border-bottom:2px solid transparent;border-radius:0;}
+.toggle button.on{background:none;color:var(--ink);box-shadow:none;border-bottom-color:var(--ink);}
+
+/* 章节字：宋体小字，压到最轻 */
+.sec-h .n{font-family:var(--serif);font-size:12px;font-weight:400;color:var(--ink-4);letter-spacing:.08em;}
+
+/* 章节序号：做成细圈，避免单字“一”被看成破折号 */
+.sec-h .n{
+  width:17px;height:17px;border:1px solid var(--line);border-radius:50%;
+  display:inline-grid;place-items:center;font-size:10px;color:var(--ink-4);
+  letter-spacing:0;line-height:1;transform:translateY(-1px);
+}
+/* 风险/置信度标签：只留字色，不加框 */
+.tag,.conf,.rg-tag{border:0!important;padding:0;background:none!important;font-weight:600;letter-spacing:.02em;}
+
+/* 章节序号改成墨色小戳，字放在戳里才认得出来 */
+.sec-h .n{
+  width:16px;height:16px;border:0;border-radius:1px;background:var(--ink);
+  color:#fff;font-size:9.5px;font-weight:500;letter-spacing:0;transform:none;
+  display:inline-grid;place-items:center;font-family:var(--serif);line-height:1;
+}
+
+/* 补齐：KPI 四格也并入“只留上边线” */
+.kpi .k{background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:14px 0 0;}
+.kpi .k .lb{font-size:9.5px;letter-spacing:.1em;color:var(--ink-4);}

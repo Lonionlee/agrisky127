@@ -224,13 +224,13 @@ window.__pageInit = function () {
 
   /* ---------- 画图公共参数 ---------- */
   const C = {
-    ink:'#0e2336', i2:'#3d5566', i3:'#7d91a5', i4:'#a9b9c8',
-    line:'#dce8f4', line2:'#eaf2fa', paper:'#ffffff',
-    b50:'#f2f8fe', b100:'#e3effa', b200:'#bcdaf3', b400:'#5aa5e6', b600:'#1668b3', b800:'#0d4675', b900:'#0a3560',
-    warm:'#d0403c', warml:'#fdeeed', cool:'#2b6cb0', coolL:'#e9f1fb',
-    amber:'#b45309', green:'#0d7a5f'
+    ink:'#1a1a15', i2:'#4b4a42', i3:'#837d70', i4:'#b0aa9d',
+    line:'#e2dccd', line2:'#eeeae0', paper:'#ffffff',
+    b50:'#f7f4ec', b100:'#eeeadf', b200:'#d9d3c4', b400:'#a9beb2', b600:'#2c6553', b800:'#22221b', b900:'#151510',
+    warm:'#a63a2e', warml:'#f7ebe8', cool:'#2f5d7c', coolL:'#e9eff3',
+    amber:'#94611a', green:'#23584a'
   };
-  const FONT = "Inter,system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif";
+  const FONT = "'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Segoe UI',sans-serif";
   const svg = (w, h, body, extra = '') =>
     `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" ${extra}
       style="width:100%;height:auto;font-family:${FONT}">${body}</svg>`;
@@ -248,11 +248,11 @@ window.__pageInit = function () {
     const W = 680, H = 176, x0 = 54, x1 = 646, vmin = -2.6, vmax = 3.2;
     const X = v => x0 + (v - vmin) / (vmax - vmin) * (x1 - x0);
     const segs = [
-      [-2.6, -2.0, '超强', '#c2d6ef'], [-2.0, -1.5, '强', '#d3e3f6'],
-      [-1.5, -1.0, '中等', '#e3eefb'], [-1.0, -0.5, '弱', '#eff5fd'],
+      [-2.6, -2.0, '超强', '#b9c8cb'], [-2.0, -1.5, '强', '#cdd8da'],
+      [-1.5, -1.0, '中等', '#dfe6e6'], [-1.0, -0.5, '弱', '#eff2f0'],
       [-0.5, 0.5, '中性', '#f4f7fb'],
-      [0.5, 1.0, '弱', '#fdf2ea'], [1.0, 1.5, '中等', '#fbe3d5'],
-      [1.5, 2.0, '强', '#f7cab6'], [2.0, 3.2, '超强', '#eda78c']
+      [0.5, 1.0, '弱', '#f8efe3'], [1.0, 1.5, '中等', '#f3d9c6'],
+      [1.5, 2.0, '强', '#e8b79c'], [2.0, 3.2, '超强', '#dd9a7d']
     ];
     let s = '';
     segs.forEach(([a, b, lab, col]) => {
@@ -389,9 +389,9 @@ window.__pageInit = function () {
         fill="${C.b50}"/>`;
       // 陆地
       s += `<path d="M${ox} ${surf} L${ox + 34} ${surf} L${ox + 26} ${surf - 26} L${ox + 6} ${surf - 32} L${ox} ${surf - 20} Z"
-        fill="#e7eef6" stroke="${C.line}" stroke-width="1"/>`;
+        fill="#ece7da" stroke="${C.line}" stroke-width="1"/>`;
       s += `<path d="M${ox + w - 30} ${surf} L${ox + w} ${surf} L${ox + w} ${surf - 34} L${ox + w - 22} ${surf - 22} Z"
-        fill="#e7eef6" stroke="${C.line}" stroke-width="1"/>`;
+        fill="#ece7da" stroke="${C.line}" stroke-width="1"/>`;
       s += txt(ox + 2, surf + 15, '印尼', { size: 8.5, fill: C.i4 });
       s += txt(ox + w - 2, surf + 15, '南美', { size: 8.5, fill: C.i4, anchor: 'end' });
 
