@@ -5,11 +5,13 @@
 :root{
   /* 主色：靛蓝，只做点缀，不铺面 */
   --b900:#122232;
+  --b850:#17405c;
   --b800:#17303f;
-  --b700:#1c4e73;
-  --b600:#235e88;
+  --b700:#1f5f95;
+  --b600:#2a72ab;
   --b500:#5b83a3;
   --b400:#9db4c7;
+  --b300:#b6c9dc;
   --b200:#cfdae4;
   --b100:#e6edf3;
   --b50:#f4f8fb;
@@ -730,3 +732,48 @@ tbody tr:hover{background:var(--b50);}
 /* 补齐：KPI 四格也并入“只留上边线” */
 .kpi .k{background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;padding:14px 0 0;}
 .kpi .k .lb{font-size:9.5px;letter-spacing:.1em;color:var(--ink-4);}
+
+/* =====================================================
+   蓝调落地（2026-12-06）
+   白底不铺色块，让蓝落在刊头线、标题、表头与序号上，
+   否则蓝只剩一个标志，读数还是白+黑。
+   ===================================================== */
+
+/* 刊头：顶栏底部一条蓝线，页面像有边框的印刷品 */
+.top{border-bottom:1px solid var(--b300);}
+
+/* 标题：宋体蓝，不用纯黑 */
+h1{color:var(--b850);}
+.sec-h h2{color:var(--b700);}
+.sec-h .line{background:var(--b300);}
+.entry h3{color:var(--b700);}
+.jc-top h3{color:var(--b800);}
+.oc-head h3{color:var(--b700);}
+.ctry-h span{color:var(--b700);}
+.crop h3,.gdd-grp h3,.gdd-h h3,.rg-h h3{color:var(--b700);}
+.kc h3{color:var(--b700);}
+
+/* 眉标与引语里的强调跟蓝走 */
+.eyebrow{color:var(--b600);}
+.lede b{color:var(--b700);}
+.jc .ev b{color:var(--b700);}
+
+/* 表头：蓝字 + 蓝线，和正文分开 */
+th{color:var(--b600);border-bottom-color:var(--b700);}
+
+/* KPI 与区块的分隔线转淡蓝，形成纵向节奏 */
+.kpi .k{border-top-color:var(--b300);}
+.card,.jc,.cc,.kc,.rg,.gdd,.crop,.dq,.of-side,.entry{border-top-color:var(--b300);}
+.jc:hover,.entry:hover{border-top-color:var(--b700);}
+
+/* 数值与页脚 */
+.banner .v{color:var(--b900);}
+.kpi .k .vv{color:var(--b900);}
+.foot{border-top-color:var(--b700);}
+.note{border-left-color:var(--b300);}
+.note b{color:var(--b700);}
+
+/* 顶栏与眉标的小字也带蓝，避免只剩黑灰 */
+.brand-txt span{color:var(--b500);}
+.stamp b{color:var(--b600);}
+.sec-h .hint{color:var(--b400);}
