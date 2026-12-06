@@ -179,7 +179,7 @@ window.__pageInit = function () {
   const SEAS = D.seas || {};
   const METRICS = [
     { k: 't', label: '气温', unit: '℃', color: '#a63a2e', fmt: v => Math.round(v), dec: 1 },
-    { k: 'p', label: '降水', unit: 'mm/月', color: '#2c6553', fmt: v => Math.round(v), dec: 0 },
+    { k: 'p', label: '降水', unit: 'mm/月', color: '#1c4e73', fmt: v => Math.round(v), dec: 0 },
     { k: 'sm10', label: '表层湿度 0–5cm', unit: '%', color: '#c98a2b', fmt: v => Math.round(v), dec: 0 },
     { k: 'sm20', label: '根区湿度 0–100cm', unit: '%', color: '#2f7d5f', fmt: v => Math.round(v), dec: 0 },
   ];
@@ -283,7 +283,7 @@ window.__pageInit = function () {
       } else {
         window.AGS.bandChart(cv, {
           clim: c[k].clim, min: c[k].min, max: c[k].max, last: c[k].last,
-          color: k === 't' ? '#a63a2e' : '#2c6553', fmt: v => Math.round(v), ticks: 3,
+          color: k === 't' ? '#a63a2e' : '#1c4e73', fmt: v => Math.round(v), ticks: 3,
         });
       }
     });

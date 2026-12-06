@@ -328,10 +328,10 @@ window.__pageInit = function () {
     const L = document.getElementById('lg' + i);
     if (MODES[i] === 'line') {
       L.innerHTML = `<span><i style="background:${d.color}"></i>${d.y0}–2026 逐月</span>
-        <span><i class="dash" style="border-color:#c9c2b1"></i>零线</span>
+        <span><i class="dash" style="border-color:#c3ccd6"></i>零线</span>
         <span style="color:var(--ink-3)">悬停联动</span>`;
     } else {
-      L.innerHTML = `<span><i class="dash" style="border-color:#a39c8a"></i>1991–2020 常年</span>
+      L.innerHTML = `<span><i class="dash" style="border-color:#8d9aa6"></i>1991–2020 常年</span>
         <span><i style="background:rgba(125,145,165,.3)"></i>历史最小—最大</span>
         <span><i style="background:${d.color}"></i>2026 年</span>`;
     }
@@ -447,7 +447,7 @@ window.__pageInit = function () {
   function drawExtra() {
     drawHeat();
     const lagCv = document.getElementById('lag');
-    if (lagCv) lagChart(lagCv, HT.lag, HT.best_lag, '#1f4438');
+    if (lagCv) lagChart(lagCv, HT.lag, HT.best_lag, '#1c4e73');
     const windCv = document.getElementById('wind');
     if (windCv) multiChart(windCv, [
       { name: '东太信风', color: CIR.epac.color, pts: CIR.epac.line, unit: ' m/s' },
@@ -485,8 +485,8 @@ window.__pageInit = function () {
     const L = document.getElementById('wk-lg');
     L.innerHTML = wkMode === 'line'
       ? `<span><i style="background:${WK.color}"></i>2006 年以来逐月（σ）</span>
-         <span><i class="dash" style="border-color:#c9c2b1"></i>零线</span>`
-      : `<span><i class="dash" style="border-color:#a39c8a"></i>1991–2020 常年</span>
+         <span><i class="dash" style="border-color:#c3ccd6"></i>零线</span>`
+      : `<span><i class="dash" style="border-color:#8d9aa6"></i>1991–2020 常年</span>
          <span><i style="background:rgba(125,145,165,.3)"></i>历史最小—最大</span>
          <span><i style="background:${WK.color}"></i>2026 年</span>`;
   }
@@ -494,8 +494,8 @@ window.__pageInit = function () {
     const L = document.getElementById('soi-lg');
     L.innerHTML = soiMode === 'line'
       ? `<span><i style="background:${SOI.color}"></i>2006 年以来逐月</span>
-         <span><i class="dash" style="border-color:#c9c2b1"></i>零线</span>`
-      : `<span><i class="dash" style="border-color:#a39c8a"></i>1991–2020 常年</span>
+         <span><i class="dash" style="border-color:#c3ccd6"></i>零线</span>`
+      : `<span><i class="dash" style="border-color:#8d9aa6"></i>1991–2020 常年</span>
          <span><i style="background:rgba(125,145,165,.3)"></i>历史最小—最大</span>
          <span><i style="background:${SOI.color}"></i>2026 年</span>`;
   }

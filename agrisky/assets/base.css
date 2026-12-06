@@ -1,37 +1,37 @@
 /* =====================================================
-   AgriSky · 云稼 — 纸面主题（研究简报）
-   底色偏纸白，只留一根发丝线分隔，不用投影和圆角
+   AgriSky · 云稼 — 白底蓝调（研究简报）
+   纯白底、蓝为主色，只留一根发丝线分隔，不用投影和圆角
    ===================================================== */
 :root{
-  /* 主色：墨绿，压到很低的存在感，只做点缀 */
-  --b900:#151510;
-  --b800:#22221b;
-  --b700:#23584a;
-  --b600:#2c6553;
-  --b500:#6f8b7c;
-  --b400:#a9beb2;
-  --b200:#d9d3c4;
-  --b100:#eeeadf;
-  --b50:#f7f4ec;
+  /* 主色：靛蓝，只做点缀，不铺面 */
+  --b900:#122232;
+  --b800:#17303f;
+  --b700:#1c4e73;
+  --b600:#235e88;
+  --b500:#5b83a3;
+  --b400:#9db4c7;
+  --b200:#cfdae4;
+  --b100:#e6edf3;
+  --b50:#f4f8fb;
 
   --paper:#ffffff;
-  --bg:#faf8f3;
-  --line:#e2dccd;
-  --line-2:#eeeae0;
+  --bg:#ffffff;
+  --line:#dde3ea;
+  --line-2:#edf1f5;
 
-  --ink:#1a1a15;
-  --ink-2:#4b4a42;
-  --ink-3:#837d70;
-  --ink-4:#b0aa9d;
+  --ink:#14202b;
+  --ink-2:#44515e;
+  --ink-3:#7c8896;
+  --ink-4:#aab4be;
 
   --warm:#a63a2e;      /* 偏暖 / 偏多 */
   --warm-l:#f7ebe8;
-  --cool:#2f5d7c;      /* 偏冷 / 偏少 */
+  --cool:#2b5f86;      /* 偏冷 / 偏少 */
   --cool-l:#e9eff3;
   --amber:#94611a;
   --amber-l:#f8f0e2;
-  --green:#23584a;
-  --green-l:#eaf2ed;
+  --green:#1f5b6b;
+  --green-l:#e9f1f3;
 
   --shadow:none;
   --shadow-h:none;
@@ -566,13 +566,13 @@ tr.hidden{display:none;}
 nav{gap:22px;}
 nav a{padding:9px 0;border-radius:0;border-bottom:2px solid transparent;color:var(--ink-2);}
 nav a:hover{background:none;color:var(--ink);}
-nav a.on{background:none;box-shadow:none;color:var(--ink);font-weight:600;border-bottom-color:var(--warm);}
+nav a.on{background:none;box-shadow:none;color:var(--ink);font-weight:600;border-bottom-color:var(--b700);}
 .stamp b{color:var(--ink-2);}
 
-/* 印记改成朱红小章，不做渐变方块 */
+/* 印记：实心蓝小方块，不做渐变 */
 .brand .mk{
   width:25px;height:25px;border-radius:2px;box-shadow:none;
-  background:var(--warm);font-family:var(--serif);font-size:14px;font-weight:600;
+  background:var(--b700);font-family:var(--serif);font-size:14px;font-weight:600;
 }
 .brand-txt b{font-family:var(--serif);font-size:16px;font-weight:600;letter-spacing:.02em;color:var(--ink);}
 .brand-txt span{font-size:9.5px;letter-spacing:.16em;color:var(--ink-4);}
@@ -720,9 +720,9 @@ tbody tr:hover{background:var(--b50);}
 /* 风险/置信度标签：只留字色，不加框 */
 .tag,.conf,.rg-tag{border:0!important;padding:0;background:none!important;font-weight:600;letter-spacing:.02em;}
 
-/* 章节序号改成墨色小戳，字放在戳里才认得出来 */
+/* 章节序号：深蓝小戳，字放在戳里才认得出来 */
 .sec-h .n{
-  width:16px;height:16px;border:0;border-radius:1px;background:var(--ink);
+  width:16px;height:16px;border:0;border-radius:1px;background:var(--b800);
   color:#fff;font-size:9.5px;font-weight:500;letter-spacing:0;transform:none;
   display:inline-grid;place-items:center;font-family:var(--serif);line-height:1;
 }

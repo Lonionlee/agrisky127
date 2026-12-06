@@ -224,11 +224,11 @@ window.__pageInit = function () {
 
   /* ---------- 画图公共参数 ---------- */
   const C = {
-    ink:'#1a1a15', i2:'#4b4a42', i3:'#837d70', i4:'#b0aa9d',
-    line:'#e2dccd', line2:'#eeeae0', paper:'#ffffff',
-    b50:'#f7f4ec', b100:'#eeeadf', b200:'#d9d3c4', b400:'#a9beb2', b600:'#2c6553', b800:'#22221b', b900:'#151510',
-    warm:'#a63a2e', warml:'#f7ebe8', cool:'#2f5d7c', coolL:'#e9eff3',
-    amber:'#94611a', green:'#23584a'
+    ink:'#1a1a15', i2:'#4b4a42', i3:'#7c8896', i4:'#aab4be',
+    line:'#dde3ea', line2:'#edf1f5', paper:'#ffffff',
+    b50:'#f4f8fb', b100:'#e6edf3', b200:'#cfdae4', b400:'#9db4c7', b600:'#1c4e73', b800:'#17303f', b900:'#122232',
+    warm:'#a63a2e', warml:'#f7ebe8', cool:'#2b5f86', coolL:'#e9eff3',
+    amber:'#94611a', green:'#1c4e73'
   };
   const FONT = "'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Segoe UI',sans-serif";
   const svg = (w, h, body, extra = '') =>
@@ -248,8 +248,8 @@ window.__pageInit = function () {
     const W = 680, H = 176, x0 = 54, x1 = 646, vmin = -2.6, vmax = 3.2;
     const X = v => x0 + (v - vmin) / (vmax - vmin) * (x1 - x0);
     const segs = [
-      [-2.6, -2.0, '超强', '#b9c8cb'], [-2.0, -1.5, '强', '#cdd8da'],
-      [-1.5, -1.0, '中等', '#dfe6e6'], [-1.0, -0.5, '弱', '#eff2f0'],
+      [-2.6, -2.0, '超强', '#b9c9d8'], [-2.0, -1.5, '强', '#cdd9e6'],
+      [-1.5, -1.0, '中等', '#dfe7ef'], [-1.0, -0.5, '弱', '#eff3f8'],
       [-0.5, 0.5, '中性', '#f4f7fb'],
       [0.5, 1.0, '弱', '#f8efe3'], [1.0, 1.5, '中等', '#f3d9c6'],
       [1.5, 2.0, '强', '#e8b79c'], [2.0, 3.2, '超强', '#dd9a7d']
@@ -389,9 +389,9 @@ window.__pageInit = function () {
         fill="${C.b50}"/>`;
       // 陆地
       s += `<path d="M${ox} ${surf} L${ox + 34} ${surf} L${ox + 26} ${surf - 26} L${ox + 6} ${surf - 32} L${ox} ${surf - 20} Z"
-        fill="#ece7da" stroke="${C.line}" stroke-width="1"/>`;
+        fill="#e8edf2" stroke="${C.line}" stroke-width="1"/>`;
       s += `<path d="M${ox + w - 30} ${surf} L${ox + w} ${surf} L${ox + w} ${surf - 34} L${ox + w - 22} ${surf - 22} Z"
-        fill="#ece7da" stroke="${C.line}" stroke-width="1"/>`;
+        fill="#e8edf2" stroke="${C.line}" stroke-width="1"/>`;
       s += txt(ox + 2, surf + 15, '印尼', { size: 8.5, fill: C.i4 });
       s += txt(ox + w - 2, surf + 15, '南美', { size: 8.5, fill: C.i4, anchor: 'end' });
 
