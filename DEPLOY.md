@@ -15,6 +15,9 @@
 >
 > 两个坑：`/git/commits/<sha>` 只认 **40 位全 sha**（短 sha 返回 404，`/commits/<sha>` 反而认短 sha）；
 > 提交信息必须**带结尾换行**（`message = subject + "\n"`），否则 GitHub 生成的 commit sha 和本地不一致。
+> 第三个坑（2026-12-08 补）：`base_tree` 必须是**父提交**的 tree，写成待推提交自己的 tree 会报
+> `422 base_tree is not a valid tree oid`。现成脚本：`python _raw/_api_push.py`（自动取 GCM token、
+> 按 `git diff --name-status HEAD^ HEAD` 逐个建 blob、复用本地 author/committer 与提交信息，推完 sha 与本地一致）。
 
 > Pages 站点是用 API 建的（`POST /repos/{owner}/{repo}/pages`，`{"build_type":"workflow"}`），
 > 因为 `GITHUB_TOKEN` 无权创建站点。若要重建（例如删库重来），用有 `repo` 权限的 token 调同一条接口即可。
