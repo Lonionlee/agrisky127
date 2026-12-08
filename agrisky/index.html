@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>研判首页 · AgriSky 云稼</title>
-<link rel="stylesheet" href="assets/base.css?v=1208b"/>
+<link rel="stylesheet" href="assets/base.css?v=1208c"/>
 </head>
 <body>
 <div id="hdr"></div>
@@ -30,15 +30,15 @@
 
   <div class="sec">
     <div class="sec-h"><span class="n">览</span><h2>分板块细看</h2><span class="line"></span>
-      <span class="hint">五个板块独立成页，左侧导航可随时切换</span></div>
+      <span class="hint">六个板块独立成页，顶部导航可随时切换</span></div>
     <div class="grid g2" id="entries"></div>
   </div>
 </main>
 
 <div class="wrap"><div class="foot" id="ftr"></div></div>
 
-<script src="assets/data.js?v=1208b"></script>
-<script src="assets/common.js?v=1208b"></script>
+<script src="assets/data.js?v=1208c"></script>
+<script src="assets/common.js?v=1208c"></script>
 <script>
 window.__pageInit = function () {
   const D = window.DATA, S = D.stats, M = D.meta, AG = D.agri, OL = D.outlook;
@@ -130,10 +130,11 @@ window.__pageInit = function () {
     ['ocean.html', '01', '海洋指数', `六个指数的 20 年走势与季节循环，NOAA 四区周度原图与两套口径的对照，对明年逐季的预期值，加上热含量的经度带与深度剖面、信风与环流的拆解。`],
     ['agri.html', '02', '农业气象', `${AG.regions.length} 个样点近 30 天的水热条件与风险打分，110 个产区的分品种季节循环，中国玉米产区积温，外加一份城市气温关注。`],
     ['outlook.html', '03', '天气展望', `6 个区未来 14 天的逐日图与解读，每个区后面挂对应机构的原图和 15 天预期——美国的 NOAA、中国的中央气象台、乌克兰与巴西的 15 天。`],
-    ['knowledge.html', '04', '知识科普', `六张图解：分级尺、赤道剖面、Walker 两态、指数三问、作物关键期日历、风险分分布。ENSO 怎么分级、每个指数回答什么，都配图讲。`]
+    ['knowledge.html', '04', '知识科普', `六张图解：分级尺、赤道剖面、Walker 两态、指数三问、作物关键期日历、风险分分布。ENSO 怎么分级、每个指数回答什么，都配图讲。`],
+    ['reports.html', '05', '报告口径', `WMO 与国家气候中心的峰值通报、USDA 月度供需、国内淀粉端的价格与开机库存，按原文记数、标清时点，并说明跟本台数字差在哪。`]
   ];
-  document.getElementById('entries').innerHTML = E.map(([h, n, t, p]) => `
-    <a class="entry" href="${h}">
+  document.getElementById('entries').innerHTML = E.map(([h, n, t, p], i) => `
+    <a class="entry" href="${h}"${E.length % 2 && i === E.length - 1 ? ' style="grid-column:1/-1"' : ''}>
       <div class="en">${n}</div>
       <h3>${t}</h3>
       <p>${p}</p>

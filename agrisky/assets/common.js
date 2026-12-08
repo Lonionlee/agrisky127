@@ -8,6 +8,7 @@
     ['agri.html', '农业气象', 'agri'],
     ['outlook.html', '天气展望', 'outlook'],
     ['knowledge.html', '知识科普', 'know'],
+    ['reports.html', '报告口径', 'rep'],
   ];
 
   const cur = (location.pathname.split('/').pop() || 'index.html');
