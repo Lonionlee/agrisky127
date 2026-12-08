@@ -51,16 +51,34 @@ for line in open("nao.txt"):
 
 # ---------------- Niño3.4 周度 -> 月均 ----------------
 wk = []
+WK4 = []
 for line in open("wksst.txt"):
     m = re.match(r"^\s*(\d{2})([A-Z]{3})(\d{4})\s+(.*)$", line)
     if not m: continue
     nums = [float(x) for x in re.findall(r"-?\d+\.\d", m.group(4))]
     if len(nums) < 8: continue
     wk.append((int(m.group(3)), MON[m.group(2)], nums[5]))
+    WK4.append((int(m.group(3)), MON[m.group(2)], int(m.group(1)),
+                nums[1], nums[3], nums[5], nums[7]))   # 1+2, 3, 3.4, 4 的绝对距平
 buck = {}
 for y, mo, v in wk: buck.setdefault((y, mo), []).append(v)
 nino = [[y, mo, round(st.mean(v), 2)] for (y, mo), v in sorted(buck.items())]
 weekly_recent = [round(v, 1) for _, _, v in wk[-12:]]
+
+# ---------------- 四区周度绝对距平（近 52 周，含日期） ----------------
+n4 = WK4[-52:]
+N4W = {
+    "days": ["%d-%02d-%02d" % (y, m, d) for y, m, d, *_ in n4],
+    "r12": [a for *_, a, b, c, e in n4],
+    "r3":  [b for *_, a, b, c, e in n4],
+    "r34": [c for *_, a, b, c, e in n4],
+    "r4":  [e for *_, a, b, c, e in n4],
+    "week": "%d-%02d-%02d" % n4[-1][:3],
+}
+for k in ("r12", "r3", "r34", "r4"):
+    v = N4W[k]
+    N4W[k + "_chg4"] = round(v[-1] - v[-5], 1)
+    N4W[k + "_chg12"] = round(v[-1] - v[-13], 1)
 
 # ---------------- ONI / RONI（3 月滑动，按季中心月归到月） ----------------
 SEAS = {"DJF": 1, "JFM": 2, "FMA": 3, "MAM": 4, "AMJ": 5, "MJJ": 6,
@@ -175,6 +193,7 @@ OC = {
     "pdo":  pack(pdo,  "#2b5f86", "PDO", "太平洋年代际振荡 · 月度", "", "NOAA/NCEI ERSSTv6", "99.99 为缺测，已剔除"),
     "nao":  pack(nao,  "#94611a", "NAO", "北大西洋涛动 · 月度", "", "NOAA/CPC", "正位相≠偏暖，仅为环流型"),
     "iod":  pack(iod,  "#6d5b72", "IOD DMI", "印度洋偶极子 · 月度", "℃", "NOAA/PSL HadISST1.1", "该序列更新滞后，见标注日期"),
+    "n4w":  N4W,
     "ohc":  pack(ohc,  "#1c4e73", "OHC 300m", "赤道太平洋上层热含量距平", "℃", "NOAA/CPC 次表层分析", "180°W–100°W，5°S–5°N"),
 }
 
@@ -330,7 +349,7 @@ out = {
     "agri": {"regions": regs, "count": cnt, "by_crop": by_crop},
 }
 json.dump(out, open("panel.json", "w"), ensure_ascii=False)
-print("indices:", {k: (v["latest"] if v else None) for k, v in OC.items()})
+print("indices:", {k: (v.get("latest") if isinstance(v, dict) else None) for k, v in OC.items()})
 print("level:", S["level"], "| roni level:", S["level_roni"])
 print("agri count:", cnt, "| n =", len(regs))
 for c, v in by_crop.items():

@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>海洋指数 · AgriSky 云稼</title>
-<link rel="stylesheet" href="assets/base.css?v=1208a"/>
+<link rel="stylesheet" href="assets/base.css?v=1208b"/>
 </head>
 <body>
 <div id="hdr"></div>
@@ -30,20 +30,21 @@
 
   <div class="sec">
     <div class="sec-h"><span class="n">区</span><h2>四区周度距平</h2><span class="line"></span>
-      <span class="hint">官方幻灯片原图，和本页口径的差别一并说明</span></div>
+      <span class="hint">CPC 周度文件直接画，与本页口径的差别一并说明</span></div>
     <div class="grid g2 g2k">
       <div class="cc">
         <div class="cc-top"><div>
           <div class="cc-name">Niño 四区海温距平演变</div>
-          <span class="cc-sub">NOAA/CPC 周度更新 · 11/30 版 · 右列为相对距平</span>
+          <span class="cc-sub">CPC 周度绝对距平 · 近 52 周 · 四行共用一套纵轴 · 截至 2026-12-02</span>
         </div></div>
-        <img class="fig-img" src="assets/img/cpc_nino4_regions.png"
-          alt="Niño 4、3.4、3、1+2 四区海温距平近一年演变与最新周值"/>
+        <canvas id="n4cv" style="height:248px"></canvas>
         <div class="read">
-          四区同在 3 月转正，走法却完全不同：Niño4 在 6–7 月冲到 +0.6 就回落，此后在 +0.1~+0.3 之间横了半年，
-          现在 <b>+0.3℃</b>；Niño3.4 爬到 <b>+2.4℃</b> 后已经<b>连续三周没动</b>；Niño3 稳在 <b>+3.9℃</b>；
-          只有东端 Niño1+2 还在抬，从 4.9 升到 <b>+5.2℃</b>。
-          这种「东强西弱、西端先平」是<b>东太平洋型</b>暖事件走到成熟期的典型形态，正距平压在日界线以东，
+          一年前四区全是负的（2025-12-10：−0.3 / −0.8 / −0.7 / −0.3，拉尼娜尾声），现在梯度拉得很开：
+          东端 <b>Niño1+2 +6.4℃</b>、Niño3 +4.9℃、Niño3.4 +3.5℃，西端 Niño4 只剩 <b>+1.4℃</b>，
+          最东与最西差 5℃，是这一季最陡的一次。
+          近四周走法也分开了：1+2 从 5.4 连抬到 6.4、3 从 4.3 抬到 4.9，两个都是这 52 周的新高；
+          3.4 从 3.3 挪到 3.5；只有 Niño4 在 1.1–1.6 之间横了六周，本周还从 1.6 退到 1.4。
+          这种「东强西弱、西端先停」是<b>东太平洋型</b>暖事件走到成熟期的形态，正距平压在日界线以东，
           对我国冬季风、菲律宾—印尼降水的传导比中太平洋型更直接；但这一季被冷 PDO 削了一层，
           与下方耦合判读里 PDO 判「不一致」是同一件事。
         </div>
@@ -52,7 +53,7 @@
       <div class="cc">
         <div class="cc-top"><div>
           <div class="cc-name">同一周，两套口径</div>
-          <span class="cc-sub">同一周（截至 2026-11-25）的两套算法</span>
+          <span class="cc-sub">同一周（截至 2026-12-02）的两套算法</span>
         </div></div>
         <table class="mini" style="margin-top:6px;line-height:1.55">
           <thead><tr>
@@ -60,10 +61,10 @@
             <th style="width:92px">CPC 文件 · 绝对</th><th style="width:60px">差</th>
           </tr></thead>
           <tbody>
-            <tr><td>Niño 4</td><td class="num">+0.3</td><td class="num">+1.6</td><td class="num">1.3</td></tr>
-            <tr><td>Niño 3.4</td><td class="num"><b>+2.4</b></td><td class="num"><b>+3.4</b></td><td class="num">1.0</td></tr>
-            <tr><td>Niño 3</td><td class="num">+3.9</td><td class="num">+4.7</td><td class="num">0.8</td></tr>
-            <tr><td>Niño 1+2</td><td class="num">+5.2</td><td class="num">+5.9</td><td class="num">0.7</td></tr>
+            <tr><td>Niño 4</td><td class="num">0.0</td><td class="num">+1.4</td><td class="num">1.4</td></tr>
+            <tr><td>Niño 3.4</td><td class="num"><b>+2.4</b></td><td class="num"><b>+3.5</b></td><td class="num">1.1</td></tr>
+            <tr><td>Niño 3</td><td class="num">+4.0</td><td class="num">+4.9</td><td class="num">0.9</td></tr>
+            <tr><td>Niño 1+2</td><td class="num">+5.8</td><td class="num">+6.4</td><td class="num">0.6</td></tr>
           </tbody>
         </table>
         <p class="note">
@@ -71,10 +72,10 @@
           讲东太比常年高多少、会不会压住对流，用绝对距平。两套混着讲，最容易被同行问住。
         </p>
         <div class="read" style="margin-top:14px">
-          两列差 0.7–1.3℃，量级正好是热带平均海温比常年高出的那一截（本季约 +0.9℃）——
+          两列差 0.6–1.4℃，量级正好是热带平均海温比常年高出的那一截（本季约 +1.0℃）——
           相对距平就是减掉这块全热带共同的增暖，只看「这一个区比热带整体多暖多少」。
           各区差不完全一样，是因为相对距平的常年基准自带一点区域差异，不是算错。
-          这也解释了为什么官方幻灯片同一周写 2.4、本页那条周度曲线写 3.5（11 月月均 3.30）：<b>不是数据打架，是分母不同</b>。
+          这也解释了为什么官方幻灯片同一周写 2.4、本页那条周度曲线写 3.5（12-02 周值）：<b>不是数据打架，是分母不同</b>。
           判定用哪套：NOAA 正式判据 RONI 走相对口径（本页 <b>+2.15℃</b>，与官方图最接近）；
           绝对距平适合看物理量，蒸发、对流触发这些阈值都按绝对升温定。
         </div>
@@ -267,8 +268,8 @@
 
 <div class="wrap"><div class="foot" id="ftr"></div></div>
 
-<script src="assets/data.js?v=1208a"></script>
-<script src="assets/common.js?v=1208a"></script>
+<script src="assets/data.js?v=1208b"></script>
+<script src="assets/common.js?v=1208b"></script>
 <script>
 window.__pageInit = function () {
   const D = window.DATA, OC = D.ocean, S = D.stats, M = D.meta, FC = D.fcst;
@@ -444,8 +445,74 @@ window.__pageInit = function () {
         <td class="num" style="color:var(--ink-2)">${fx(b.mean12)}</td></tr>`).join('');
   }
 
+  const N4 = OC.n4w;
+  const N4S = [
+    ['Niño 1+2', '#8f2f24', N4.r12],
+    ['Niño 3',   '#a8613c', N4.r3],
+    ['Niño 3.4', '#94611a', N4.r34],
+    ['Niño 4',   '#5b7f9e', N4.r4],
+  ];
+  /* 四行小图（small multiples）：同一套纵轴，四区的高低才可比；
+     每行自带区名与末值，不依赖图例匹配颜色。 */
+  function drawN4() {
+    const cv = document.getElementById('n4cv');
+    if (!cv || !N4) return;
+    const { ctx, W, H } = window.AGS.fit(cv);
+    const n = N4.days.length;
+    const all = N4S.flatMap(r => r[2]).filter(v => v != null);
+    const lo = Math.floor(Math.min(...all, 0)) - 0.4;
+    const hi = Math.ceil(Math.max(...all)) + 0.4;
+    const L = 62, R = 46, T = 4, B = 18;
+    const rh = (H - T - B) / N4S.length;
+    const X = i => L + (n < 2 ? 0 : i / (n - 1)) * (W - L - R);
+
+    ctx.clearRect(0, 0, W, H);
+    N4S.forEach(([name, color, vals], k) => {
+      const y0 = T + k * rh;
+      const Y = v => y0 + rh - 9 - (v - lo) / (hi - lo) * (rh - 18);
+      // 行间发丝线
+      if (k) {
+        ctx.strokeStyle = '#e8edf2'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(W, y0); ctx.stroke();
+      }
+      // 零线
+      if (lo < 0) {
+        ctx.strokeStyle = '#c8d2dc'; ctx.lineWidth = 1; ctx.setLineDash([2, 3]);
+        ctx.beginPath(); ctx.moveTo(L, Y(0)); ctx.lineTo(W - R, Y(0)); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      // 面积 + 折线
+      ctx.beginPath();
+      ctx.moveTo(X(0), Y(Math.max(lo, Math.min(hi, 0))));
+      vals.forEach((v, i) => ctx.lineTo(X(i), Y(v)));
+      ctx.lineTo(X(n - 1), Y(Math.max(lo, Math.min(hi, 0))));
+      ctx.closePath();
+      ctx.fillStyle = color + '18'; ctx.fill();
+      ctx.beginPath();
+      vals.forEach((v, i) => i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v)));
+      ctx.strokeStyle = color; ctx.lineWidth = 1.4; ctx.lineJoin = 'round'; ctx.stroke();
+      // 末点
+      ctx.beginPath(); ctx.arc(X(n - 1), Y(vals[n - 1]), 2.4, 0, 7); ctx.fillStyle = color; ctx.fill();
+      // 区名（左）与末值（右）
+      ctx.fillStyle = '#4b5a68'; ctx.font = '10.5px Inter,system-ui,"PingFang SC",sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(name, 0, y0 + rh / 2 - 2);
+      ctx.fillStyle = color; ctx.font = '600 12px Inter,system-ui,sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(fx(vals[n - 1], 1), W - 2, y0 + rh / 2 - 2);
+    });
+    // 时间轴：起、中、止（只在最后一行下）
+    ctx.fillStyle = '#8d9aa6'; ctx.font = '9.5px Inter,system-ui,sans-serif';
+    ctx.textBaseline = 'top';
+    const lab = d => d.slice(2);
+    ctx.textAlign = 'left'; ctx.fillText(lab(N4.days[0]), L, H - 14);
+    ctx.textAlign = 'center'; ctx.fillText(lab(N4.days[Math.floor(n / 2)]), (L + W - R) / 2, H - 14);
+    ctx.textAlign = 'right'; ctx.fillText(lab(N4.days[n - 1]), W - R, H - 14);
+  }
+
   function drawExtra() {
     drawHeat();
+    drawN4();
     const lagCv = document.getElementById('lag');
     if (lagCv) lagChart(lagCv, HT.lag, HT.best_lag, '#1c4e73');
     const windCv = document.getElementById('wind');
@@ -465,7 +532,7 @@ window.__pageInit = function () {
   document.getElementById('sec-read').innerHTML = `
     东侧 140°–90°W、80–140m 的深红是东移下沉的暖水，核心已超过 <b>+12℃</b>（上一候还是 +10℃），而且压得比上一候更浅；
     西侧 150°E–170°E、120–200m 的蓝色，是暖池被抽空后留下的冷水，核心到 <b>−8℃</b>。
-    一深一浅同时出现，说明暖水已经完成东移，眼下处在「热量到位、还在往表层放」的阶段——这也是 Niño1+2 还能往 +5.2℃ 抬的物理来源。
+    一深一浅同时出现，说明暖水已经完成东移，眼下处在「热量到位、还在往表层放」的阶段——这也是 Niño1+2 还能往 +6.4℃ 抬的物理来源。
     <span style="color:var(--ink-3)">图件为 NOAA/CPC 逐候滚动动画（近 16 个候），最新一候中心为 2026-11-29。</span>`;
 
   const lagDrop = (HT.lag.find(x => x[0] > HT.best_lag && x[1] < 0.5) || [HT.best_lag + 3])[0];

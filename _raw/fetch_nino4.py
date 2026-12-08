@@ -2,14 +2,14 @@
 """抓 CPC 周度 ENSO 幻灯片，把「Niño 四区相对海温距平」那一页渲染成 PNG。
 
 用法：python fetch_nino4.py
-产物：agrisky/assets/img/cpc_nino4_regions.png（封面页，2 倍分辨率）
-      stdout 打印该页文本（含四区数值与图题），供页面文案核对。
+产物：_raw/nino4_page.png（四区页，仅作核对用，不进站点）
+      stdout 打印该页文本（含四区相对距平与图题），页面表格的「官方图·相对」列取自这里。
 """
 import os, io, re, sys, urllib.request, datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PDF = os.path.join(HERE, 'enso_slides.pdf')
-OUT = os.path.join(HERE, '..', 'agrisky', 'assets', 'img', 'cpc_nino4_regions.png')
+OUT = os.path.join(HERE, 'nino4_page.png')
 URL = ('https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/lanina/'
        'enso_evolution-status-fcsts-web.pdf')
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
@@ -32,12 +32,20 @@ def download(max_age_h=20):
 
 
 def find_page(doc):
-    """优先找带 Relative SST Anomalies 图题的页，退而求其次找 p4。"""
+    """找「Niño Region SST Departures / Recent Evolution」那一页（四区柱状图）。
+
+    注意：目录页也含 'Relative' 与 'Niño'，按关键词模糊匹配会命中封面/目录，
+    必须锚定正文里的图题 'Niño Region SST Departures'。
+    """
     for i, pg in enumerate(doc):
-        t = pg.get_text() or ''
-        if 'Relative SST' in t or 'Relative' in t and 'Ni' in t:
+        t = ' '.join((pg.get_text() or '').split())
+        if 'Niño Region SST Departures' in t or 'Nino Region SST Departures' in t:
             return i
-    return 3
+    for i, pg in enumerate(doc):
+        t = ' '.join((pg.get_text() or '').split())
+        if 'Recent Evolution' in t and 'SST' in t:
+            return i
+    raise SystemExit('未找到四区页，PDF 结构可能变了')
 
 
 def main():
