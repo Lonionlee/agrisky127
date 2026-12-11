@@ -4,7 +4,8 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>海洋指数 · AgriSky 云稼</title>
-<link rel="stylesheet" href="assets/base.css?v=1208c"/>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"/>
+<link rel="stylesheet" href="assets/base.css?v=1211b"/>
 </head>
 <body>
 <div id="hdr"></div>
@@ -35,7 +36,7 @@
       <div class="cc">
         <div class="cc-top"><div>
           <div class="cc-name">Niño 四区海温距平演变</div>
-          <span class="cc-sub">CPC 周度绝对距平 · 近 52 周 · 四行共用一套纵轴 · 截至 2026-12-02</span>
+          <span class="cc-sub" id="n4-sub">CPC 周度绝对距平 · 近 52 周 · 四行共用一套纵轴 · 截至 2026-12-02</span>
         </div></div>
         <canvas id="n4cv" style="height:248px"></canvas>
         <div class="read">
@@ -43,7 +44,7 @@
           东端 <b>Niño1+2 +6.4℃</b>、Niño3 +4.9℃、Niño3.4 +3.5℃，西端 Niño4 只剩 <b>+1.4℃</b>，
           最东与最西差 5℃，是这一季最陡的一次。
           近四周走法也分开了：1+2 从 5.4 连抬到 6.4、3 从 4.3 抬到 4.9，两个都是这 52 周的新高；
-          3.4 从 3.3 挪到 3.5；只有 Niño4 在 1.1–1.6 之间横了六周，本周还从 1.6 退到 1.4。
+          3.4 从 3.3 挪到 3.5；只有 Niño4 在 1.3–1.6 之间横了六周，本周还从 1.6 退到 1.4。
           这种「东强西弱、西端先停」是<b>东太平洋型</b>暖事件走到成熟期的形态，正距平压在日界线以东，
           对我国冬季风、菲律宾—印尼降水的传导比中太平洋型更直接；但这一季被冷 PDO 削了一层，
           与下方耦合判读里 PDO 判「不一致」是同一件事。
@@ -53,7 +54,7 @@
       <div class="cc">
         <div class="cc-top"><div>
           <div class="cc-name">同一周，两套口径</div>
-          <span class="cc-sub">同一周（截至 2026-12-02）的两套算法</span>
+          <span class="cc-sub" id="n4tab-sub">同一周（截至 2026-12-02）的两套算法</span>
         </div></div>
         <table class="mini" style="margin-top:6px;line-height:1.55">
           <thead><tr>
@@ -134,7 +135,7 @@
         <canvas id="heat" style="height:190px"></canvas>
         <div class="legend" id="heat-lg"></div>
         <table class="mini" style="margin:2px 0 12px">
-          <thead><tr><th>经度带</th><th style="width:96px" id="heat-m">2026-10</th><th style="width:96px">近 12 月均值</th></tr></thead>
+          <thead><tr><th>经度带</th><th style="width:96px" id="heat-m">2026-11</th><th style="width:96px">近 12 月均值</th></tr></thead>
           <tbody id="heat-tb"></tbody>
         </table>
         <div class="read" id="heat-read"></div>
@@ -270,8 +271,8 @@
 
 <div class="wrap"><div class="foot" id="ftr"></div></div>
 
-<script src="assets/data.js?v=1208c"></script>
-<script src="assets/common.js?v=1208c"></script>
+<script src="assets/data.js?v=1211b"></script>
+<script src="assets/common.js?v=1211b"></script>
 <script>
 window.__pageInit = function () {
   const D = window.DATA, OC = D.ocean, S = D.stats, M = D.meta, FC = D.fcst;
@@ -294,7 +295,7 @@ window.__pageInit = function () {
       <div class="k">OHC 300m · 燃料</div>
       <div class="v num">${fx(S.ohc.latest)}<small>℃</small></div>
       <div class="badge">近 12 月均值 ${fx(S.ohc.mean12)}</div>
-      <div class="t">次表层蓄热仍充足，是事件能维持到明年初的物理基础</div>
+      <div class="t">次表层蓄热仍是正的，但 11 月核心区首次明显回落，供给端已在收窄</div>
     </div>`;
 
   const LIST = [
@@ -303,7 +304,11 @@ window.__pageInit = function () {
     { key: 'pdo', read: () => `连续 <b class="cool">${S.pdo.neg_months}</b> 个月为负，近 12 月均值 ${S.pdo.mean12}，冷位相稳固，短期看不到转正迹象。` },
     { key: 'nao', read: () => `8 月 ${S.nao.aug} 到 10 月 ${S.nao.latest}，两个月摆动 <b>${S.nao.swing} 个标准差</b>；3 月均值 ${S.nao.mean3}，仍是噪声而非信号。` },
     { key: 'iod', read: () => `最新 <b>${fx(S.iod.latest)}</b>，处中性区间。<b class="cool">注意</b>：该序列更新到 ${S.iod.end}，比其它指标滞后约半年，当前参考价值有限。` },
-    { key: 'ohc', read: () => `上层 300m 热含量 <b>${fx(S.ohc.latest)}℃</b>，近 12 月均值 ${S.ohc.mean12}，次表层蓄热充足，为事件维持提供支撑。` }
+    { key: 'ohc', read: () => {
+        const tail = OC.ohc.line.slice(-6).filter(x => x[1] !== null);
+        const pk = tail.reduce((a, b) => b[1] > a[1] ? b : a);
+        return `上层 300m 热含量 <b>${fx(S.ohc.latest)}℃</b>，近 12 月均值 ${S.ohc.mean12}，仍在常年之上，
+      但已在 ${pk[0]} 见顶 ${fx(pk[1])}℃ 后连降两月，蓄热正被表层放热消耗。`; } }
   ];
 
   const MODES = LIST.map(() => 'line');
@@ -459,6 +464,10 @@ window.__pageInit = function () {
   function drawN4() {
     const cv = document.getElementById('n4cv');
     if (!cv || !N4) return;
+    const sub = document.getElementById('n4-sub');
+    if (sub) sub.textContent = `CPC 周度绝对距平 · 近 52 周 · 四行共用一套纵轴 · 截至 ${N4.days[N4.days.length - 1]}`;
+    const tsub = document.getElementById('n4tab-sub');
+    if (tsub) tsub.textContent = `同一周（截至 ${N4.days[N4.days.length - 1]}）的两套算法`;
     const { ctx, W, H } = window.AGS.fit(cv);
     const n = N4.days.length;
     const all = N4S.flatMap(r => r[2]).filter(v => v != null);
@@ -525,17 +534,21 @@ window.__pageInit = function () {
     drawWk(); drawSoi();
   }
 
+  const heatPrev = HT.bands[2].line[HT.bands[2].line.length - 2][1];   // 上一月核心区
   document.getElementById('heat-read').innerHTML = `
     三条带从西往东一层比一层高：全赤道 <b>${fx(HT.bands[0].latest[1])}</b>、
     160°E 往东 <b>${fx(HT.bands[1].latest[1])}</b>、180°–100°W 核心区 <b>${fx(HT.bands[2].latest[1])}</b>。
     从西到东抬升 <b>${(HT.bands[2].latest[1] - HT.bands[0].latest[1]).toFixed(1)}℃</b>，说明热量不在西边暖池，
-    而在中东太的次表层堆着——暖水已经东移并下沉，这是事件还能维持的燃料。`;
+    而在中东太的次表层堆着——暖水已经东移并下沉，这是事件还能维持的燃料。
+    但 ${HT.bands[0].latest[0]} 三条带同时回落（核心区 ${fx(heatPrev)} → ${fx(HT.bands[2].latest[1])}，
+    单月降 ${(heatPrev - HT.bands[2].latest[1]).toFixed(1)}℃），9 月见顶后已连降两月，这次降幅是本轮最大的，
+    说明次表层的补给开始跟不上表层放热。`;
 
   document.getElementById('sec-read').innerHTML = `
-    东侧 140°–90°W、80–140m 的深红是东移下沉的暖水，核心已超过 <b>+12℃</b>（上一候还是 +10℃），而且压得比上一候更浅；
+    东侧 140°–90°W、80–140m 的深红是东移下沉的暖水，核心色阶已顶到 <b>+12℃</b>；
     西侧 150°E–170°E、120–200m 的蓝色，是暖池被抽空后留下的冷水，核心到 <b>−8℃</b>。
     一深一浅同时出现，说明暖水已经完成东移，眼下处在「热量到位、还在往表层放」的阶段——这也是 Niño1+2 还能往 +6.4℃ 抬的物理来源。
-    <span style="color:var(--ink-3)">图件为 NOAA/CPC 逐候滚动动画（近 16 个候），最新一候中心为 2026-11-29。</span>`;
+    <span style="color:var(--ink-3)">图件为 NOAA/CPC 逐候滚动动画（近 16 个候），最新一候中心为 2026-12-04（周三更新，本周未再出新版）。</span>`;
 
   const lagDrop = (HT.lag.find(x => x[0] > HT.best_lag && x[1] < 0.5) || [HT.best_lag + 3])[0];
   document.getElementById('lag-read').innerHTML = `
@@ -655,7 +668,7 @@ window.__pageInit = function () {
   const rows = [
     ['Niño3.4', fx(S.nino.latest) + '℃', '持续 ≥ +1.5℃', '一致', `事件核心区，最强信号，已在高位停留 ${ninoHot} 个月`],
     ['ONI', fx(S.oni.latest) + '℃', '≥ +2.0℃ 即超强', '一致', '官方分级依据，已达超强阈值'],
-    ['RONI', fx(S.roni.latest) + '℃', '≥ +1.5℃ 为强', '一致但偏弱', '扣除增暖趋势后的真实强度，未达超强'],
+    ['RONI', fx(S.roni.latest) + '℃', '≥ +2.0℃ 为超强', '一致', '扣除增暖趋势后的真实强度，本月也已越过超强阈值'],
     ['PDO', fx(S.pdo.latest), '应为正位相（暖）', '不一致', '冷背景削弱东亚响应、放大北美暖干'],
     ['NAO', fx(S.nao.latest), '无稳定约束', '中性', `月际摆动 ${S.nao.swing}σ，本月正位相不足以定性`],
     ['IOD DMI', fx(S.iod.latest), '易出现正偶极子', '一致但偏弱', `数据截至 ${S.iod.end}，滞后半年，只能作背景参考`],

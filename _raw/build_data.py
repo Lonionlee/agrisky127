@@ -121,7 +121,7 @@ out['outlook'] = {'groups': groups, 'days': D['points'][0]['days'], 'past': D['p
 
 DR = json.load(open(os.path.join(HERE, 'drought.json'), encoding='utf-8'))
 out['drought'] = {'pts': DR['pts'], 'last': DR['last'], 'src': DR['src'], 'base': DR['base'],
-                  'usdm_date': '2026-12-01', 'usdm_img': 'assets/img/usdm_20261201.png'}
+                  'usdm_date': '2026-12-08', 'usdm_img': 'assets/img/usdm_20261208.png'}
 
 CY = json.load(open(os.path.join(HERE, 'city.json'), encoding='utf-8'))
 out['cities'] = {'list': CY['cities'], 'built': CY['built'], 'base': CY['base'],

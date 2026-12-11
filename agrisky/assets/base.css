@@ -572,9 +572,12 @@ nav a.on{background:none;box-shadow:none;color:var(--ink);font-weight:600;border
 .stamp b{color:var(--ink-2);}
 
 /* 印记：实心蓝小方块，不做渐变 */
+/* 印记：宋体「云」作字前花，不用方框底色，也不加分隔线 */
+.brand{gap:9px;}
 .brand .mk{
-  width:25px;height:25px;border-radius:2px;box-shadow:none;
-  background:var(--b700);font-family:var(--serif);font-size:14px;font-weight:600;
+  width:auto;height:auto;border-radius:0;box-shadow:none;background:none;
+  display:block;font-family:var(--serif);font-size:24px;font-weight:600;line-height:1;
+  color:var(--b700);padding:0;transform:translateY(1px);
 }
 .brand-txt b{font-family:var(--serif);font-size:16px;font-weight:600;letter-spacing:.02em;color:var(--ink);}
 .brand-txt span{font-size:9.5px;letter-spacing:.16em;color:var(--ink-4);}

@@ -4,14 +4,15 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>研判首页 · AgriSky 云稼</title>
-<link rel="stylesheet" href="assets/base.css?v=1208c"/>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml"/>
+<link rel="stylesheet" href="assets/base.css?v=1211b"/>
 </head>
 <body>
 <div id="hdr"></div>
 
 <main class="wrap">
   <div class="phead">
-    <div class="eyebrow">研判首页 · 2026-12-08</div>
+    <div class="eyebrow">研判首页 · 2026-12-11</div>
     <h1>厄尔尼诺峰值已现，太平洋背景仍在深冷位相</h1>
     <p class="lede">
       海温距平连着 <b>22</b> 周在 +2.0℃ 以上，最近 8 周停在 +3.2 到 +3.5℃ 之间，
@@ -37,14 +38,16 @@
 
 <div class="wrap"><div class="foot" id="ftr"></div></div>
 
-<script src="assets/data.js?v=1208c"></script>
-<script src="assets/common.js?v=1208c"></script>
+<script src="assets/data.js?v=1211b"></script>
+<script src="assets/common.js?v=1211b"></script>
 <script>
 window.__pageInit = function () {
   const D = window.DATA, S = D.stats, M = D.meta, AG = D.agri, OL = D.outlook;
   const { fx } = window.AGS;
 
-  const risky = AG.count['高'] + AG.count['中高'];
+  const CNT = AG.count;
+  const risky = (CNT['高'] || 0) + (CNT['中高'] || 0);
+  const BADGE = CNT['中高'] ? `高 ${CNT['高'] || 0} · 中高 ${CNT['中高']}` : `高 ${CNT['高'] || 0} · 中 ${CNT['中'] || 0}`;
   const NA_RISKY = AG.regions.filter(r => r.group === '北美' && (r.risk === '高' || r.risk === '中高')).length;
   const RISKY_TXT = NA_RISKY / (risky || 1) >= 0.4
     ? `近 30 天气象条件判定，集中在北美（${NA_RISKY}/${risky}）`
@@ -66,7 +69,7 @@ window.__pageInit = function () {
     <div class="bn">
       <div class="k">产区风险 · ${AG.regions.length} 个样点</div>
       <div class="v num">${risky}<small>/ ${AG.regions.length}</small></div>
-      <div class="badge">高 ${AG.count['高']} · 中高 ${AG.count['中高']}</div>
+      <div class="badge">${BADGE}</div>
       <div class="t">${RISKY_TXT}</div>
     </div>`;
 
@@ -96,18 +99,18 @@ window.__pageInit = function () {
       t: 'PDO 冷得太久，典型响应套不上',
       c: ['高', 'hi'],
       p: `PDO 连续 <b>${S.pdo.neg_months}</b> 个月为负，最新 ${S.pdo.latest}。冷 PDO 会削弱厄尔尼诺对南方降水的正响应，
-          同时把北美西部的暖干放大。这一版北美偏暖依旧、雨掉到常年的五成（上一版 1.3 倍），反而更接近「冷 PDO＝暖干」的典型响应。`,
-      ev: `ERSSTv6，到 ${M.pdo_end}。北美四个样点未来 14 天均温偏高 <b>+${na.ta}℃</b>，同期雨量 <b>${na.rain14}mm</b>（常年 ${na.rain14c}mm），雨少了一半，比上一版更贴「冷 PDO＝暖干」。`
+          同时把北美西部的暖干放大。这一版北美偏暖更甚、雨掉到常年一半不到（上一版还有七成），离「暖干」的典型响应更近了一步。`,
+      ev: `ERSSTv6，到 ${M.pdo_end}。北美四个样点未来 14 天均温偏高 <b>+${na.ta}℃</b>，同期雨量 <b>${na.rain14}mm</b>（常年 ${na.rain14c}mm），不到常年一半，且三成落在 12/14 一天。`
     },
     {
-      t: '北美暖而更干，中国冷在后段加码',
+      t: '北美暖而水少，中国冷空气三进三出',
       c: ['中高', 'mid'],
-      p: `北美未来两周均温偏高 ${na.ta}℃，仍是六个区里最偏暖的：12/12 单日距平 +6.7℃、12/19 +5.8℃，
-          但 12/14 掉到 +0.4℃，是唯一贴着常年的一天，暖的强度没有往下收。雨只有常年的五成——14 天 ${na.rain14}mm
-          （常年 ${na.rain14c}mm），最大一场 12/14 的 3.1mm，12/10 与 12/16 各 1.5mm，后 7 天只剩 ${na.r2}mm。
-          中国正相反：12/08 起就压在偏低 3–4.6℃，12/19–21 再下到 -12.5、-13.3℃（偏低 5℃ 上下），冷是往后加码的；
-          雨只有 ${cn.rain14}mm（常年 ${cn.rain14c}mm），全落在 12/15–18。`,
-      ev: `Open-Meteo 逐日预报加 1991–2020 同期气候态，分区按样点等权平均，窗口 12/08–12/21，北美末尾缺 12/21 一天。逐日分解在天气展望页。`
+      p: `北美未来两周均温偏高 ${na.ta}℃，仍是六个区里最偏暖的：暖峰在 12/21 的 +9.8℃、12/20 的 +8.3℃，
+          整段只有 12/14 一天低于常年（-1.0℃），冷空气连三天都没站住。雨只有常年的一半不到——14 天 ${na.rain14}mm
+          （常年 ${na.rain14c}mm），12/13 的 1.2、12/14 的 3.0、12/18 的 2.8、12/22 的 2.1 就是全部，中间 12/15–17 断水三天。
+          中国正相反：冷空气三进三出，但这次回暖是真回暖——12/16–17 到 +1.1、+2.1，12/19 又掉回 -3.1，12/21–23 连着升到
+          +1.9、+3.0、+4.1，12/24 一头栽到 -10.3℃；雨 ${cn.rain14}mm（常年 ${cn.rain14c}mm），反到常年两倍多。`,
+      ev: `Open-Meteo 逐日预报加 1991–2020 同期气候态，分区按样点等权平均，窗口 12/11–12/24，北美与南美末尾缺 12/24 一天。逐日分解在天气展望页。`
     },
     {
       t: '国内冬季倾向暖冬，但信号很弱',
