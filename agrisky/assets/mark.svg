@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 36" width="40" height="36" role="img" aria-label="AgriSky 云稼">
+  <g fill="#3aa0dc">
+    <rect x="2.6" y="12" width="34.8" height="8" rx="4"/>
+    <circle cx="9.6" cy="13.4" r="6.6"/>
+    <circle cx="16.8" cy="12" r="7.6"/>
+    <circle cx="26" cy="9.2" r="8.1"/>
+    <circle cx="33.4" cy="13.6" r="6"/>
+  </g>
+  <g fill="none" stroke-width="2.3" stroke-linecap="round">
+    <path d="M6.2 25.4 Q21 21.4 35.2 25.4" stroke="#2a8ecb"/>
+    <path d="M4.6 29.4 Q21 24.8 36.6 29.4" stroke="#4caf6a"/>
+    <path d="M3 33.4 Q21 28.2 37.8 33.4" stroke="#4caf6a"/>
+  </g>
+</svg>

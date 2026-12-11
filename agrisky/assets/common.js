@@ -21,10 +21,11 @@
     document.getElementById('hdr').outerHTML = `
 <header class="top">
   <div class="wrap">
-    <div class="brand">
-      <div class="mk">云</div>
-      <div class="brand-txt"><b>AgriSky · 云稼</b><span>农业气候研判台</span></div>
-    </div>
+    <a class="brand" href="index.html">
+      <img class="mk" src="assets/mark.svg" alt="" width="40" height="36"/>
+      <i class="sep"></i>
+      <span class="brand-txt"><b>AgriSky · 云稼</b><span>农业气候研判台</span></span>
+    </a>
     <nav>${links}</nav>
     <div class="stamp">数据截至 <b>${M.obs_end || M.built || ''}</b></div>
   </div>

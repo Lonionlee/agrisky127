@@ -573,14 +573,14 @@ nav a.on{background:none;box-shadow:none;color:var(--ink);font-weight:600;border
 
 /* 印记：实心蓝小方块，不做渐变 */
 /* 印记：宋体「云」作字前花，不用方框底色，也不加分隔线 */
-.brand{gap:9px;}
+.brand{gap:10px;color:inherit;}
 .brand .mk{
-  width:auto;height:auto;border-radius:0;box-shadow:none;background:none;
-  display:block;font-family:var(--serif);font-size:24px;font-weight:600;line-height:1;
-  color:var(--b700);padding:0;transform:translateY(1px);
+  width:auto;height:30px;border-radius:0;box-shadow:none;background:none;
+  display:block;padding:0;color:inherit;
 }
-.brand-txt b{font-family:var(--serif);font-size:16px;font-weight:600;letter-spacing:.02em;color:var(--ink);}
-.brand-txt span{font-size:9.5px;letter-spacing:.16em;color:var(--ink-4);}
+.brand .sep{display:block;width:1px;height:27px;background:#e3ecf3;margin:0 1px;flex:none;}
+.brand-txt b{font-family:var(--serif);font-size:16.5px;font-weight:600;letter-spacing:.02em;color:#1d78b5;}
+.brand-txt span{font-size:10px;letter-spacing:.17em;color:#5b93b5;margin-top:4px;}
 
 /* 页头 */
 .phead{padding:50px 0 8px;}
@@ -780,3 +780,21 @@ th{color:var(--b600);border-bottom-color:var(--b700);}
 .brand-txt span{color:var(--b500);}
 .stamp b{color:var(--b600);}
 .sec-h .hint{color:var(--b400);}
+
+/* 品牌副行取 LOGO 的浅蓝，别被上面的统一蓝灰盖掉 */
+.brand-txt span{color:#5b93b5;}
+
+/* ---------------- 移动端校正 ----------------
+   基础规则写在文件中段，会盖掉前面的 @media，这里补一份放到最后 */
+@media (max-width:900px){
+  .brand .mk{height:27px;}
+  .brand-txt b{font-size:15.5px;}
+  .brand-txt span{font-size:9.5px;letter-spacing:.14em;margin-top:3px;}
+}
+@media (max-width:640px){
+  h1{font-size:23px;line-height:1.35;}
+  .lede{font-size:13.5px;}
+  .brand .mk{height:26px;}
+  .brand-txt b{font-size:15px;}
+  .brand .sep{height:24px;}
+}
