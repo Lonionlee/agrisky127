@@ -19,8 +19,9 @@ def latest_tuesday():
     d = datetime.date.today()
     while d.weekday() != 1:          # 1 = Tuesday
         d -= datetime.timedelta(days=1)
-    # 本周二的数据要等周四发布；周四之前用上一周的周二
-    if datetime.date.today().weekday() < 3:   # Mon/Tue/Wed
+    # 周二/周三还没有「本周二」这一期（要等周四发布），退到上周二；
+    # 周一仍用上周二那期（上周四已发布），不能一起退——2026-12-14 踩过，退到了两周前。
+    if datetime.date.today().weekday() in (1, 2):   # Tue/Wed
         d -= datetime.timedelta(days=7)
     return d
 
