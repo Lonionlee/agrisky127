@@ -19,6 +19,7 @@ JOBS = {
     'roni.txt':    ('https://www.cpc.ncep.noaa.gov/data/indices/RONI.ascii.txt', 10000, 'ANOM'),
     'pdo.txt':     ('https://www.ncei.noaa.gov/pub/data/cmb/ersst/v5/index/ersst.v5.pdo.dat', 12000, 'PDO'),
     'soi3m.txt':   ('https://www.cpc.ncep.noaa.gov/data/indices/soi.3m.txt', 4000, 'JAN'),
+    'soi_m.txt':   ('https://www.cpc.ncep.noaa.gov/data/indices/soi', 4000, 'TAHITI'),
     'ohc.txt':     ('https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/ocean/index/heat_content_index.txt', 18000, '300m'),
     'wksst.txt':   ('https://www.cpc.ncep.noaa.gov/data/indices/wksst9120.for', 100000, 'Nino34'),
     'dmi.txt':     ('https://psl.noaa.gov/gcos_wgsp/Timeseries/Data/dmi.had.long.data', 15000, '1870'),

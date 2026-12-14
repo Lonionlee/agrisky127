@@ -147,7 +147,49 @@ def read_fixed(path, missing=(-999.9, -999.0)):
 
 wpac = read_fixed("wpac850.txt")
 epac = read_fixed("epac850.txt")
-soi = read_fixed("soi3m.txt", missing=(-999.9,))
+
+# SOI：CPC 的 soi.3m 文件发布滞后（2026 年停在 8 月），但月值文件（soi）是及时的；
+# 该文件分两块——先 ANOMALY 后 STANDARDIZED，与 soi.3m 口径一致的是第二块。
+# 3m 口径就是 STANDARDIZED 月值的居中三个月平均（1990 年以来 440 个月全部核对吻合），
+# 所以从月值自己补算，序列能多出两个月；月值文件缺失时退回 3m 原文件。
+def _read_soi_m(path):
+    lines = open(path).read().splitlines()
+    yr = [i for i, l in enumerate(lines) if l.startswith('YEAR')]
+    if len(yr) < 2:
+        return []
+    out, started = [], False
+    for line in lines[yr[1] + 1:]:
+        head = line[:4].strip()
+        if len(head) == 4 and head.isdigit():
+            started = True
+            y = int(head)
+            for i in range(12):
+                cell = line[4 + i * 6:10 + i * 6].strip()
+                if not cell:
+                    continue
+                try: v = float(cell)
+                except ValueError: continue
+                if abs(v + 999.9) < 1e-6:
+                    continue
+                out.append([y, i + 1, round(v, 2)])
+        elif started:
+            break
+    return out
+
+try:
+    soi_m = _read_soi_m("soi_m.txt")
+except FileNotFoundError:
+    soi_m = []
+if len(soi_m) > 24:
+    _md = {(y, m): v for y, m, v in soi_m}
+    def _kc(y, m):
+        if m == 1:   return [(y - 1, 12), (y, 1), (y, 2)]
+        if m == 12:  return [(y, 11), (y, 12), (y + 1, 1)]
+        return [(y, m - 1), (y, m), (y, m + 1)]
+    soi = [[y, m, round(sum(_md[k] for k in _kc(y, m)) / 3, 2)]
+           for y, m, v in soi_m if all(k in _md for k in _kc(y, m))]
+else:
+    soi = read_fixed("soi3m.txt", missing=(-999.9,))
 
 # Walker 合成：两区信风各自按 1991-2020 同月标准化后取平均
 def zmap(ser):

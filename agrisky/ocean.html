@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>海洋指数 · AgriSky 云稼</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"/>
-<link rel="stylesheet" href="assets/base.css?v=1214b"/>
+<link rel="stylesheet" href="assets/base.css?v=1214c"/>
 </head>
 <body>
 <div id="hdr"></div>
@@ -271,8 +271,8 @@
 
 <div class="wrap"><div class="foot" id="ftr"></div></div>
 
-<script src="assets/data.js?v=1214b"></script>
-<script src="assets/common.js?v=1214b"></script>
+<script src="assets/data.js?v=1214c"></script>
+<script src="assets/common.js?v=1214c"></script>
 <script>
 window.__pageInit = function () {
   const D = window.DATA, OC = D.ocean, S = D.stats, M = D.meta, FC = D.fcst;
@@ -642,9 +642,10 @@ window.__pageInit = function () {
   for (let i = SOI.line.length - 1; i >= 0 && SOI.line[i][1] < -0.5; i--) soiNeg++;
   const soiTurn = SOI.line[SOI.line.length - soiNeg];
   document.getElementById('soi-read').innerHTML = `
-    ${mLab(S.soi.end)} <b>${fx(S.soi.latest, 1)}</b>，${mLab(soiTurn[0])}才刚转负（${fx(soiTurn[1], 1)}），之后连负 ${soiNeg} 个月。
+    ${mLab(S.soi.end)} <b>${fx(S.soi.latest, 1)}</b>，从 ${mLab(soiTurn[0])} 起连着 ${soiNeg} 个月低于 −0.5。
     SOI 是气压差，跟海温不是一回事：它读的是大气那边有没有响应。这轮响应来得比海温晚，
-    但方向很干净，说明耦合是成立的，不是单边加热。数据比海温序列晚三个月，9 月以后还没出。`;
+    但方向很干净，说明耦合是成立的，不是单边加热。本页用的是 3 个月滑动值，月值其实已发到
+    11 月（−1.1），11 月的滑动值要等 12 月月值到齐才算得出。`;
 
   const MB = D.monsoon || [];
   const mxAbs = Math.max(20, ...MB.map(m => Math.abs(m.dep)));
