@@ -209,3 +209,17 @@ python refresh.py all       # 全量（约 8–12 分钟，Open-Meteo 配额紧�
   干旱序列推到 2026-10。fetch_power2 的 114 个 m_ 缓存同样全停在 09，但 `update_monthly_tail.py`
   用日期戳 tag 绕开了它（月度官方值+日值聚合），所以 seas 不受影响——月度缓存那边暂不动，
   避免和 tail 逻辑打架；update_city_tail 同理安全。
+
+## 2026-12-14 补记：IOD 主源换 BoM 周值
+
+- **PSL 的 `dmi.had.long.data` 死了**：2026-07-25 生成后停更，2026-06 起全是 -9999 占位，
+  面板 IOD 被锁在 5 月（+0.15），整场正 IOD 事件漏报。
+- **新主源**：`https://www.bom.gov.au/clim_data/IDCK000072/iod_1.txt`——BoM 官方周值
+  （每周二随气候驱动简报），2008-07 起，格式 `起始日,结束日,值`。抓取清单新增
+  `iod_bom.txt`（关键字 2008，BoM 需要 Mozilla UA，现有 fetch 已带）。
+- **两套口径有系统差，不能拼接只能整条切**：BoM（业务 SST 分析）vs PSL（HadISST1.1 初步值），
+  2025 年负位相段月值能差 1℃（BoM 谷底 −1.45 vs PSL −0.45）。`parse.py` 优先读 BoM，
+  周值按月平均（**含当月不完整周**，与 Niño3.4 周值口径一致），文件缺失退回 PSL 兜底。
+- 季节图常年窗口只剩 2008–2020，`legend()` 对 iod 特判显示「2008–2020 常年」。
+- BoM 官方叙事（12 月中）：正 IOD 事件进行中、10 月中旬峰顶 +0.88、正在衰减、初夏转中性，
+  与本台月均曲线（10 月 +0.76 见顶）一致。reports.html 抓取日历加了 BoM 周二条目。
