@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>海洋指数 · AgriSky 云稼</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"/>
-<link rel="stylesheet" href="assets/base.css?v=1214d"/>
+<link rel="stylesheet" href="assets/base.css?v=1214e"/>
 </head>
 <body>
 <div id="hdr"></div>
@@ -271,8 +271,8 @@
 
 <div class="wrap"><div class="foot" id="ftr"></div></div>
 
-<script src="assets/data.js?v=1214d"></script>
-<script src="assets/common.js?v=1214d"></script>
+<script src="assets/data.js?v=1214e"></script>
+<script src="assets/common.js?v=1214e"></script>
 <script>
 window.__pageInit = function () {
   const D = window.DATA, OC = D.ocean, S = D.stats, M = D.meta, FC = D.fcst;
@@ -303,7 +303,18 @@ window.__pageInit = function () {
     { key: 'oni', read: () => `季度滑动后为 <b>${fx(S.oni.latest)}</b>，前值 ${fx(S.oni.prev)}；滑动平均抹平峰顶，因此比周度值低约 ${(S.nino.latest - S.oni.latest).toFixed(1)}℃，属正常。` },
     { key: 'pdo', read: () => `连续 <b class="cool">${S.pdo.neg_months}</b> 个月为负，近 12 月均值 ${S.pdo.mean12}，冷位相稳固，短期看不到转正迹象。` },
     { key: 'nao', read: () => `8 月 ${S.nao.aug} 到 10 月 ${S.nao.latest}，两个月摆动 <b>${S.nao.swing} 个标准差</b>；3 月均值 ${S.nao.mean3}，仍是噪声而非信号。` },
-    { key: 'iod', read: () => `最新 <b>${fx(S.iod.latest)}</b>，处中性区间。<b class="cool">注意</b>：该序列更新到 ${S.iod.end}，比其它指标滞后约半年，当前参考价值有限。` },
+    { key: 'iod', read: () => {
+        const L = OC.iod.line.filter(x => x[1] !== null);
+        const last = L[L.length - 1], yr = last[0].slice(0, 4);
+        const yv = L.filter(x => x[0].slice(0, 4) === yr);
+        const pk = yv.reduce((a, b) => b[1] > a[1] ? b : a);
+        const mn = yv.reduce((a, b) => b[1] < a[1] ? b : a);
+        let n = 0, m = 0;
+        for (let i = L.length - 1; i >= 0 && L[i][1] >= 0.4; i--) n++;
+        for (let i = L.length - 1; i >= 0 && L[i][1] <= -0.4; i--) m++;
+        if (n) return `最近 <b>${fx(last[1])}</b>，已连续 <b>${n}</b> 个月在 +0.4 正偶极子阈值上方，年内峰顶在 ${pk[0].slice(5)} 月（${fx(pk[1])}）${last[1] < pk[1] - 0.1 ? '，已从峰顶回落' : ''}。正 IOD 年份印度季风偏强、东南亚和澳洲南部降水被压制，事件通常在季风抵达后一个月内瓦解。`;
+        if (m) return `最近 <b>${fx(last[1])}</b>，已连续 <b>${m}</b> 个月低于 −0.4 负偶极子线，年内谷底在 ${mn[0].slice(5)} 月（${fx(mn[1])}）。负 IOD 给东南亚和澳洲南部送水，暖池对流偏东，印度季风偏弱。`;
+        return `最近 <b>${fx(last[1])}</b>，在 ±0.4 中性区间内，印度洋东西两侧海温差没有形成气候信号，对季风和东南亚降水的调制可以忽略。`; } },
     { key: 'ohc', read: () => {
         const tail = OC.ohc.line.slice(-6).filter(x => x[1] !== null);
         const pk = tail.reduce((a, b) => b[1] > a[1] ? b : a);
@@ -339,7 +350,8 @@ window.__pageInit = function () {
         <span><i class="dash" style="border-color:#c3ccd6"></i>零线</span>
         <span style="color:var(--ink-3)">悬停联动</span>`;
     } else {
-      L.innerHTML = `<span><i class="dash" style="border-color:#8d9aa6"></i>1991–2020 常年</span>
+      const cLo = LIST[i].key === 'iod' ? 2008 : 1991;   // IOD 换 BoM 序列后常年窗口从 2008 起算
+      L.innerHTML = `<span><i class="dash" style="border-color:#8d9aa6"></i>${cLo}–2020 常年</span>
         <span><i style="background:rgba(125,145,165,.3)"></i>历史最小—最大</span>
         <span><i style="background:${d.color}"></i>2026 年</span>`;
     }
@@ -666,13 +678,17 @@ window.__pageInit = function () {
 
   let ninoHot = 0;
   for (let i = OC.nino.line.length - 2; i >= 0 && OC.nino.line[i][1] >= 1.5; i--) ninoHot++;
+  const iodYr = OC.iod.line.filter(x => x[0].startsWith('2026'));
+  const iodPk = iodYr.reduce((a, b) => b[1] > a[1] ? b : a);
+  const iodStreak = (() => { let k = 0; const L = OC.iod.line;
+    for (let i = L.length - 1; i >= 0 && L[i][1] >= 0.4; i--) k++; return k; })();
   const rows = [
     ['Niño3.4', fx(S.nino.latest) + '℃', '持续 ≥ +1.5℃', '一致', `事件核心区，最强信号，已在高位停留 ${ninoHot} 个月`],
     ['ONI', fx(S.oni.latest) + '℃', '≥ +2.0℃ 即超强', '一致', '官方分级依据，已达超强阈值'],
     ['RONI', fx(S.roni.latest) + '℃', '≥ +2.0℃ 为超强', '一致', '扣除增暖趋势后的真实强度，本月也已越过超强阈值'],
     ['PDO', fx(S.pdo.latest), '应为正位相（暖）', '不一致', '冷背景削弱东亚响应、放大北美暖干'],
     ['NAO', fx(S.nao.latest), '无稳定约束', '中性', `月际摆动 ${S.nao.swing}σ，本月正位相不足以定性`],
-    ['IOD DMI', fx(S.iod.latest), '易出现正偶极子', '一致但偏弱', `数据截至 ${S.iod.end}，滞后半年，只能作背景参考`],
+    ['IOD DMI', fx(S.iod.latest), '易出现正偶极子', '一致', `正 IOD 事件进行中：${iodPk[0].slice(5)} 月见顶 ${fx(iodPk[1])} 后回落，已连续 ${iodStreak} 个月越过 +0.4；截至 ${S.iod.end}（BoM 周值月均）`],
     ['OHC 300m', fx(S.ohc.latest) + '℃', '偏高，蓄热充足', '一致', '次表层仍有热量供应，事件不至于快速崩塌'],
     ['信风 850hPa', `东 ${fx(S.epac.latest, 1)}<br/>西 ${fx(S.wpac.latest, 1)}`, '两区同时转西风异常', '一致', '东太弱得更多，是暖水东移的直接推手'],
     ['Walker 环流', fx(S.walker.latest) + 'σ', '应为塌陷（≤ −1σ）', '一致', '大气端已经跟上，不是单边加热'],

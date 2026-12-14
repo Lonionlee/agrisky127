@@ -23,6 +23,8 @@ JOBS = {
     'ohc.txt':     ('https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/ocean/index/heat_content_index.txt', 18000, '300m'),
     'wksst.txt':   ('https://www.cpc.ncep.noaa.gov/data/indices/wksst9120.for', 100000, 'Nino34'),
     'dmi.txt':     ('https://psl.noaa.gov/gcos_wgsp/Timeseries/Data/dmi.had.long.data', 15000, '1870'),
+    # IOD 主源改 BoM 周值（PSL HadISST 那份 2026-07 起停更，6 月后全是 -9999 占位）
+    'iod_bom.txt': ('https://www.bom.gov.au/clim_data/IDCK000072/iod_1.txt', 15000, '2008'),
     'nao.txt':     ('https://www.cpc.ncep.noaa.gov/products/precip/CWlink/pna/norm.nao.monthly.b5001.current.ascii.table', 5000, 'Jan'),
     'wpac850.txt': ('https://www.cpc.ncep.noaa.gov/data/indices/wpac850', 2000, '19'),
     'epac850.txt': ('https://www.cpc.ncep.noaa.gov/data/indices/epac850', 2000, '19'),

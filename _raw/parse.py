@@ -100,14 +100,32 @@ oni = read_oni("oni.txt")
 roni = read_oni("roni.txt")
 
 # ---------------- IOD DMI ----------------
+# 主源：BoM 周值序列（2008 起，每周二随气候驱动简报更新），按月平均；
+# 与 Niño3.4 周值口径一致，当月不完整周也照算。
+# PSL HadISST 月值（dmi.txt，1870 起）只作兜底——该源头 2026-07 后停更，2026-06 起全是 -9999。
+# 注意两套口径有系统差（分析场与基准期不同，2025 年负位相段能差 1℃），不能混接，只能整条切换。
 iod = []
-for line in open("dmi.txt"):
-    p = line.split()
-    if len(p) == 13 and p[0].isdigit():
-        y = int(p[0])
-        for i, t in enumerate(p[1:]):
-            v = float(t)
-            if v > -900: iod.append([y, i + 1, round(v, 2)])
+if __import__('os').path.exists("iod_bom.txt") and open("iod_bom.txt").read(200).strip():
+    _bom = {}
+    for line in open("iod_bom.txt"):
+        p = line.split(',')
+        if len(p) == 3:
+            k = p[1].strip()
+            try:
+                v = float(p[2])
+                key = (int(k[:4]), int(k[4:6]))
+            except ValueError:
+                continue
+            _bom.setdefault(key, []).append(v)
+    iod = [[y, m, round(st.mean(v), 2)] for (y, m), v in sorted(_bom.items())]
+if not iod:
+    for line in open("dmi.txt"):
+        p = line.split()
+        if len(p) == 13 and p[0].isdigit():
+            y = int(p[0])
+            for i, t in enumerate(p[1:]):
+                v = float(t)
+                if v > -900: iod.append([y, i + 1, round(v, 2)])
 
 # ---------------- OHC 300m（三个经度带） ----------------
 ohc_bands = {0: [], 1: [], 2: []}
@@ -234,7 +252,7 @@ OC = {
     "oni":  pack(oni,  "#8f2f24", "ONI", "海温距平 3 个月滑动 · 官方判据", "℃", "NOAA/CPC", "季中心月归档，滞后约 1 个月"),
     "pdo":  pack(pdo,  "#2b5f86", "PDO", "太平洋年代际振荡 · 月度", "", "NOAA/NCEI ERSSTv6", "99.99 为缺测，已剔除"),
     "nao":  pack(nao,  "#94611a", "NAO", "北大西洋涛动 · 月度", "", "NOAA/CPC", "正位相≠偏暖，仅为环流型"),
-    "iod":  pack(iod,  "#6d5b72", "IOD DMI", "印度洋偶极子 · 月度", "℃", "NOAA/PSL HadISST1.1", "该序列更新滞后，见标注日期"),
+    "iod":  pack(iod,  "#6d5b72", "IOD DMI", "印度洋偶极子 · BoM 周值月均", "℃", "BoM 澳大利亚气象局（2008 起）", "周值按月平均，含当月不完整周；±0.4 为正/负偶极子阈值"),
     "n4w":  N4W,
     "ohc":  pack(ohc,  "#1c4e73", "OHC 300m", "赤道太平洋上层热含量距平", "℃", "NOAA/CPC 次表层分析", "180°W–100°W，5°S–5°N"),
 }
