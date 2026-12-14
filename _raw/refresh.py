@@ -174,6 +174,7 @@ def main():
         run('parse.py', '解析为 panel.json')
         run('fetch_fcst.py', 'NOAA RONI 分位展望')
         run('fetch_nino4.py', 'CPC 四区原图（幻灯片第 5 页）')
+        run('fetch_gif.py', 'CPC 次表层剖面 GIF（逐候动画）')
 
     if what in ('agri', 'all'):
         log.append('---- 农业气象 ----')

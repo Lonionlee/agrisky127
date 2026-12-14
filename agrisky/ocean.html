@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>海洋指数 · AgriSky 云稼</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"/>
-<link rel="stylesheet" href="assets/base.css?v=1214c"/>
+<link rel="stylesheet" href="assets/base.css?v=1214d"/>
 </head>
 <body>
 <div id="hdr"></div>
@@ -271,8 +271,8 @@
 
 <div class="wrap"><div class="foot" id="ftr"></div></div>
 
-<script src="assets/data.js?v=1214c"></script>
-<script src="assets/common.js?v=1214c"></script>
+<script src="assets/data.js?v=1214d"></script>
+<script src="assets/common.js?v=1214d"></script>
 <script>
 window.__pageInit = function () {
   const D = window.DATA, OC = D.ocean, S = D.stats, M = D.meta, FC = D.fcst;
@@ -548,7 +548,7 @@ window.__pageInit = function () {
     东侧 140°–90°W、80–140m 的深红是东移下沉的暖水，核心色阶已顶到 <b>+12℃</b>；
     西侧 150°E–170°E、120–200m 的蓝色，是暖池被抽空后留下的冷水，核心到 <b>−8℃</b>。
     一深一浅同时出现，说明暖水已经完成东移，眼下处在「热量到位、还在往表层放」的阶段——这也是 Niño1+2 还能往 +6.4℃ 抬的物理来源。
-    <span style="color:var(--ink-3)">图件为 NOAA/CPC 逐候滚动动画（近 16 个候），最新一候中心为 2026-12-04（周三更新，本周未再出新版）。</span>`;
+    <span style="color:var(--ink-3)">图件为 NOAA/CPC 逐候滚动动画（近 16 个候），最新一候中心为 2026-12-04（图件 12-11 周五刷新，候值未再前移）。</span>`;
 
   const lagDrop = (HT.lag.find(x => x[0] > HT.best_lag && x[1] < 0.5) || [HT.best_lag + 3])[0];
   document.getElementById('lag-read').innerHTML = `

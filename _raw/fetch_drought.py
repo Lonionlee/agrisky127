@@ -20,15 +20,38 @@ PTS = [
 DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
 
+def _latest_month(path):
+    try:
+        p = json.load(open(path, encoding="utf-8"))["properties"]["parameter"]
+    except Exception:
+        return ""
+    last = ""
+    for k in p:
+        for mm in p[k]:
+            if mm == "fill_value":
+                continue
+            v = p[k][mm]
+            if v is not None and v > -900 and mm > last:
+                last = mm
+    return last
+
+def _stale(path):
+    """缓存里最新有效月落后两个月以上 → 过期重抓（POWER 月度发布约滞后 1 个月）。
+    2026-12-14 审计发现：缓存一旦落盘永不重抓，干旱序列被锁死在 2026-09。"""
+    import datetime
+    t = datetime.date.today()
+    y, m = (t.year - 1, t.month + 10) if t.month <= 2 else (t.year, t.month - 2)
+    return _latest_month(path) < "%04d%02d" % (y, m)
+
 def download(lat, lon):
     tag = "m_%s_%s" % (round(lat, 2), round(lon, 2))
     dst = os.path.join(CACHE, tag + ".json")
-    if os.path.exists(dst):
+    if os.path.exists(dst) and not _stale(dst):
         return dst
     url = ("https://power.larc.nasa.gov/api/temporal/monthly/point?parameters="
            "PRECTOTCORR,GWETROOT&community=AG&longitude=%s&latitude=%s"
            "&start=1991&end=2026&format=JSON" % (lon, lat))
-    print("  下载", tag)
+    print("  下载/刷新", tag)
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=90) as r:
         data = r.read()
