@@ -85,6 +85,7 @@ nav a.on{background:var(--b600);color:#fff;box-shadow:0 2px 8px rgba(22,104,179,
   border-left:1px solid var(--line);margin-left:4px;
 }
 .stamp b{color:var(--b700);font-weight:600;}
+.stamp .ssep{display:inline-block;width:1px;height:10px;background:var(--line);margin:0 8px;vertical-align:-1px;}
 
 /* ---------------- 页面头 ---------------- */
 .phead{padding:38px 0 6px;}

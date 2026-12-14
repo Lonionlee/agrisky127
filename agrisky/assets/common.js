@@ -27,7 +27,7 @@
       <span class="brand-txt"><b>AgriSky · 云稼</b><span>农业气候研判台</span></span>
     </a>
     <nav>${links}</nav>
-    <div class="stamp">数据截至 <b>${M.obs_end || M.built || ''}</b></div>
+    <div class="stamp">实况截至 <b>${M.obs_end || M.built || ''}</b><i class="ssep"></i>更新 <b>${M.built || ''}</b></div>
   </div>
 </header>`;
   }
