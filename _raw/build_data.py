@@ -98,11 +98,14 @@ for k, lab in MONSOON:
                'dep': round((sum(now) - sum(cl)) / sum(cl) * 100)})
 out['monsoon'] = mm
 # 玉米产区积温：4/1–10/15 标准口径（Tmax 截断 30℃、Tmin 下限 10℃，活动积温 + 有效积温）
-GDD = json.load(open(os.path.join(HERE, 'gdd.json'), encoding='utf-8'))
-out['corn'] = GDD['corn']
-out['corn_days'] = GDD['days']
-out['corn_meta'] = {'season': GDD['season'], 'rule': GDD['rule'],
-                    'src': GDD['src'], 'base': GDD['base']}
+# gdd.json 缺失（如 CI 冷启动且 fetch_gdd 挂掉）时跳过该块，页面 corn 板块沿用前端旧值
+_gddp = os.path.join(HERE, 'gdd.json')
+if os.path.exists(_gddp):
+    GDD = json.load(open(_gddp, encoding='utf-8'))
+    out['corn'] = GDD['corn']
+    out['corn_days'] = GDD['days']
+    out['corn_meta'] = {'season': GDD['season'], 'rule': GDD['rule'],
+                        'src': GDD['src'], 'base': GDD['base']}
 out['fcst'] = FC
 out['f15'] = F15['points']
 out['meta']['fcst_src'] = 'NOAA/CPC 官方 RONI 展望（分位数）'

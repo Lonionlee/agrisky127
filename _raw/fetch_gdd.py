@@ -53,10 +53,8 @@ def season_days(m0=4, d0=1):
 DAYS = season_days()
 
 
-def fetch(lat, lon):
-    url = ("https://archive-api.open-meteo.com/v1/archive?latitude=%s&longitude=%s"
-           "&start_date=%s&end_date=%s&daily=temperature_2m_max,temperature_2m_min"
-           "&timezone=auto" % (lat, lon, START, END))
+def _get(url):
+    """带磁盘缓存的单次抓取（key = URL 的 md5）。"""
     key = os.path.join(CACHE, hashlib.md5(url.encode()).hexdigest() + ".json")
     if os.path.exists(key):
         try:
@@ -76,6 +74,30 @@ def fetch(lat, lon):
             last = e
             time.sleep(18 + i * 20)
     raise last
+
+
+def fetch(lat, lon):
+    """两级抓取：锚点段（1991→上月末，缓存 key 月内稳定）+ 尾巴（本月→昨天，小请求）。
+
+    原先把「昨天」编进整段 URL，key 每天全变，10 个点每天全量重拉 35 年序列，
+    本地勉强能跑，CI 上被 archive API 限流直接爆 30 分钟超时。改两级后
+    每天只重拉当月小尾巴，全史大段一个月才动一次。
+    """
+    q = ("https://archive-api.open-meteo.com/v1/archive?latitude=%s&longitude=%s"
+         "&start_date=%s&end_date=%s&daily=temperature_2m_max,temperature_2m_min"
+         "&timezone=auto")
+    today = dt.date.today()
+    anchor_end = today.replace(day=1) - dt.timedelta(days=1)   # 上月最后一天
+    big = _get(q % (lat, lon, START, anchor_end.isoformat()))
+    tail_start = anchor_end + dt.timedelta(days=1)
+    if tail_start.isoformat() <= END:
+        try:
+            tail = _get(q % (lat, lon, tail_start.isoformat(), END))
+            for k in ("time", "temperature_2m_max", "temperature_2m_min"):
+                big["daily"][k] = (big["daily"].get(k) or []) + (tail["daily"].get(k) or [])
+        except Exception:
+            pass   # 尾巴拉不到不影响全史主体；当月缺测超两成的年份自动不参与统计
+    return big
 
 
 def daily_gdd(d):

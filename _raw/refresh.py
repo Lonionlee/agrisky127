@@ -24,10 +24,18 @@ log, failed = [], []
 
 def run(script, note=''):
     t0 = datetime.datetime.now()
-    p = subprocess.run([PY, script], cwd=HERE, capture_output=True, text=True,
-                       encoding='utf-8', errors='replace', timeout=1800)
-    tail = (p.stdout or '').strip().splitlines()[-3:]
-    ok = p.returncode == 0 and 'Traceback' not in (p.stdout or '') + (p.stderr or '')
+    try:
+        p = subprocess.run([PY, script], cwd=HERE, capture_output=True, text=True,
+                           encoding='utf-8', errors='replace', timeout=3600)
+        tail = (p.stdout or '').strip().splitlines()[-3:]
+        err_txt = (p.stdout or '') + (p.stderr or '')
+        ok = p.returncode == 0 and 'Traceback' not in err_txt
+    except subprocess.TimeoutExpired as te:
+        # 单个脚本挂死不再炸掉整条管线：记失败、沿用其旧产出（缺的环节下次再补）
+        log.append(f'FAIL {script:<18} {note}  TIMEOUT(3600s)')
+        failed.append({'step': script, 'rc': 'timeout',
+                       'err': [str(te)[:200]]})
+        return False
     log.append(f"{'OK  ' if ok else 'FAIL'} {script:<18} {note}  {int((datetime.datetime.now()-t0).total_seconds())}s")
     if not ok:
         failed.append({'step': script, 'rc': p.returncode,

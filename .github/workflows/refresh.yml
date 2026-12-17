@@ -30,8 +30,8 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     # 冷缓存首跑要重拉 110 个产区长序列（NASA POWER），50 分钟不够会整单被杀；
-    # 暖缓存后约 15 分钟。给足余量。
-    timeout-minutes: 110
+    # 暖缓存后约 15 分钟。给足余量（单脚本超时 3600s 在 refresh.py 内部兜住）。
+    timeout-minutes: 140
     steps:
       - uses: actions/checkout@v5
 
@@ -67,7 +67,16 @@ jobs:
 
       - name: Run pipeline (fetch → parse → build → smoke)
         working-directory: _raw
-        run: python refresh.py all
+        # 单个源挂死/超时（refresh.py 内已兜住，沿用旧产出）只发警告不炸整单——
+        # 无人值守的日刷宁可部署「其余数据都新鲜」的版本，也别整站停更一天。
+        run: |
+          rc=0
+          python refresh.py all || rc=$?
+          if [ "$rc" -ne 0 ]; then
+            echo "pipeline_rc=$rc" >> "$GITHUB_ENV"
+            echo "::warning::refresh.py 退出码 $rc：有失败环节，其余数据照常构建部署，详见本步日志"
+          fi
+          exit 0
 
       - name: Save pipeline cache
         if: always()

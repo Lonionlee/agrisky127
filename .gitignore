@@ -6,8 +6,9 @@ _raw/_nmc_new/
 _raw/_nmc_tmp/
 _raw/_*
 
-# 取数缓存与解析中间件
+# 取数缓存与解析中间件（gdd.json 例外：CI 冷启动且抓取失败时的静态兜底快照）
 _raw/*.json
+!_raw/gdd.json
 _raw/*.txt
 _raw/*.pdf
 _raw/*.jpg
