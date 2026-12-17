@@ -7,6 +7,9 @@ name: Daily Refresh
 #   09:30 北京（每天）  —— 抓 BoM 周二 IOD、CPC wksst 周一晚新周、NOAA 6-10 当日新版
 #   17:00 北京（每周四）—— USDM 新一期（周四 16:30 ET 后）
 # 另有 workflow_dispatch 供手动补跑。
+#
+# 并发组用独立的 refresh（不用 pages）：管线一跑近一小时，若与 pages.yml 共组，
+# 本地任何一次推送触发的部署都会把刷新整个取消掉。
 
 on:
   schedule:
@@ -20,13 +23,15 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: refresh
   cancel-in-progress: true
 
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    # 冷缓存首跑要重拉 110 个产区长序列（NASA POWER），50 分钟不够会整单被杀；
+    # 暖缓存后约 15 分钟。给足余量。
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v5
 
@@ -34,10 +39,12 @@ jobs:
         with:
           python-version: '3.13'
 
-      # 数据管线的缓存与原始序列不入库（.gitignore），用 Actions 缓存接力：
-      # 首跑冷缓存会慢，之后按日滚动恢复。旧文件在也能让单源抓取失败时优雅降级。
+      # 数据管线的缓存与原始序列不入库（.gitignore），用 Actions 缓存接力。
+      # 注意：必须用显式 restore/save —— actions/cache@v4 只在任务正常结束的
+      # post 阶段保存缓存，任务一旦超时/失败被杀，抓了几十分钟的数据全部丢弃，
+      # 明天又是冷启动。save 步骤紧跟管线、加 if: always()，跑完就落袋。
       - name: Restore pipeline cache
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: |
             _raw/cache
@@ -61,6 +68,21 @@ jobs:
       - name: Run pipeline (fetch → parse → build → smoke)
         working-directory: _raw
         run: python refresh.py all
+
+      - name: Save pipeline cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            _raw/cache
+            _raw/cache2
+            _raw/cacheC
+            _raw/cacheG
+            _raw/cacheGdd
+            _raw/cacheP
+            _raw/*.txt
+            _raw/*.json
+          key: refresh-${{ github.run_id }}
 
       # 逐日换 ?v= 缓存戳，浏览器才会拉新 data.js（GitHub Pages 自身 max-age 只有 10 分钟，
       # 这里是主动兜底）
