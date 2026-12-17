@@ -1,0 +1,97 @@
+name: Daily Refresh
+
+# 云端日刷：GitHub 服务器上跑同一条数据管线（抓取→解析→构建→冒烟→提交→部署），
+# 电脑关机也能更新。正文解读是人工/本地会话写的，云端只刷数据层。
+#
+# 两个时点：
+#   09:30 北京（每天）  —— 抓 BoM 周二 IOD、CPC wksst 周一晚新周、NOAA 6-10 当日新版
+#   17:00 北京（每周四）—— USDM 新一期（周四 16:30 ET 后）
+# 另有 workflow_dispatch 供手动补跑。
+
+on:
+  schedule:
+    - cron: '30 1 * * *'
+    - cron: '0 9 * * 4'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      # 数据管线的缓存与原始序列不入库（.gitignore），用 Actions 缓存接力：
+      # 首跑冷缓存会慢，之后按日滚动恢复。旧文件在也能让单源抓取失败时优雅降级。
+      - name: Restore pipeline cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            _raw/cache
+            _raw/cache2
+            _raw/cacheC
+            _raw/cacheG
+            _raw/cacheGdd
+            _raw/cacheP
+            _raw/*.txt
+            _raw/*.json
+          key: refresh-${{ github.run_id }}
+          restore-keys: refresh-
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install deps
+        run: pip install pillow pymupdf
+
+      - name: Run pipeline (fetch → parse → build → smoke)
+        working-directory: _raw
+        run: python refresh.py all
+
+      # 逐日换 ?v= 缓存戳，浏览器才会拉新 data.js（GitHub Pages 自身 max-age 只有 10 分钟，
+      # 这里是主动兜底）
+      - name: Bump asset version
+        run: |
+          REV="$(TZ=Asia/Shanghai date +%m%d%H)"
+          sed -i -E "s/\?v=[0-9A-Za-z]+/?v=$REV/g" agrisky/*.html
+          echo "version -> $REV"
+
+      - name: Commit & push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add agrisky
+          if git diff --cached --quiet; then
+            echo "数据无变化，跳过提交"
+          else
+            git commit -m "data: 云端刷新 $(TZ=Asia/Shanghai date '+%F %R')"
+            git push || { sleep 10; git pull --rebase -X ours && git push; } || echo "::warning::推送失败（本地会话可能在并发推送），本次只部署不落库"
+          fi
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: agrisky
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
