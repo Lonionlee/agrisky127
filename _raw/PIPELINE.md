@@ -223,3 +223,14 @@ python refresh.py all       # 全量（约 8–12 分钟，Open-Meteo 配额紧�
 - 季节图常年窗口只剩 2008–2020，`legend()` 对 iod 特判显示「2008–2020 常年」。
 - BoM 官方叙事（12 月中）：正 IOD 事件进行中、10 月中旬峰顶 +0.88、正在衰减、初夏转中性，
   与本台月均曲线（10 月 +0.76 见顶）一致。reports.html 抓取日历加了 BoM 周二条目。
+
+## 2026-12-17 定时刷新上云（GitHub Actions）
+
+- `.github/workflows/refresh.yml`：每天北京 09:30 + 周四 17:00（USDM 后）自动跑 `refresh.py all`
+  → 换 ?v= 戳 → bot 提交 → 直接 deploy-pages。**电脑关机也能刷数据层**；正文解读仍是本地会话写。
+- 冷缓存坑：`_raw/cache*` 与 `*.txt/*.json` 都不入库（.gitignore），CI 上用 `actions/cache`
+  （key `refresh-<run_id>`，restore-keys 前缀接力）携带，`fetch_drought` 只读缓存的脚本不冷启动。
+- **本地推送规矩变了**：远端 main 每天被 bot 推进，推送前必须
+  `git fetch origin && git rebase origin/main`（未提交改动先 --autostash），data.js 冲突取本地。
+  `_api_push.py` 前置 rebase 后照常可用。
+- 本地 09:00 自动化照旧跑（它还写文案），09:30 云端接力刷数据，时序正好错开。

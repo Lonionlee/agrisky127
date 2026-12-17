@@ -94,14 +94,25 @@ git push
 
 仓库体积约 6 MB，绝大部分是 `agrisky/assets/img/` 里的机构图件。
 
-## 为什么定时刷新还留在本地
+## 定时刷新已上云（2026-12-17 起）
 
-`refresh.py` 依赖 `_raw/cache*` 里累积的历史缓存（尤其是 `fetch_drought.py` 只读缓存不发请求），
-冷启动在 CI 上要重拉 110 个产区的长序列，容易被 Open-Meteo / NASA POWER 限流。
-所以现在的分工是：**本机定时取数 → 推送 data.js → Pages 自动重建**，云端只负责展示。
+`.github/workflows/refresh.yml`：**每天北京 09:30 + 每周四 17:00**（USDM 新一期后），
+GitHub Actions 服务器上跑 `python _raw/refresh.py all` → 逐日换 `?v=` 缓存戳 →
+提交推送（`github-actions[bot]`）→ 直接部署 Pages。**电脑关机也能更新数据层。**
 
-真要搬到 GitHub Actions，需要先把 `cacheP/`、`cacheGdd/`、`cacheC/` 三个缓存目录提交进仓库（多约 22 MB），
-再加一个 `schedule:` 工作流。要做的话说一声，我按这个思路改。
+- 缓存接力：`_raw/cache*`、`_raw/*.txt`、`_raw/*.json` 走 `actions/cache`（key 前缀 `refresh-`），
+  首跑冷缓存慢、之后按日滚动恢复——不用把 22 MB 缓存提交进仓库；
+  缓存里带着原始序列，某个源当天挂了也能优雅降级（脚本保留旧文件）。
+- 云端刷不了**正文解读**（口语化文案是本地会话写的），只会刷 data.js、图片与卡片动态判读；
+  本地会话补完文案推送后，`pages.yml` 照常自动重建。
+- 手动补跑：Actions 页面 `Daily Refresh` → Run workflow，或
+  `POST /repos/…/actions/workflows/refresh.yml/dispatches {"ref":"main"}`。
+
+**本地推送的新规矩**：远端 `main` 每天会被云端日刷推进，本地会话推送前先
+`git fetch origin && git rebase origin/main`（工作区有未提交改动就先 `--autostash`），
+data.js 冲突时**以本地为准**（本地刚跑过 refresh，数据更新）；然后再走 `_api_push.py`。
+不 rebase 直接推会被拒（non-fast-forward）。本地早上 09:00 的自动化推送完就轮到 09:30 云端接力，
+正好各写各的、互不打架。
 
 ## 常见问题
 
