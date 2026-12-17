@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>研判首页 · AgriSky 云稼</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"/>
-<link rel="stylesheet" href="assets/base.css?v=1214f"/>
+<link rel="stylesheet" href="assets/base.css?v=1217b"/>
 </head>
 <body>
 <div id="hdr"></div>
 
 <main class="wrap">
   <div class="phead">
-    <div class="eyebrow">研判首页 · 2026-12-14</div>
+    <div class="eyebrow">研判首页 · 2026-12-17</div>
     <h1>厄尔尼诺峰值已现，太平洋背景仍在深冷位相</h1>
     <p class="lede">
-      海温距平连着 <b>22</b> 周在 +2.0℃ 以上，最近 8 周停在 +3.2 到 +3.5℃ 之间，
+      海温距平连着 <b>23</b> 周在 +2.0℃ 以上，最近 8 周停在 +3.2 到 +3.6℃ 之间，
       增强阶段已经过去，但也还没看到转向。麻烦的是 PDO 连着 83 个月为负，暖事件压在冷背景上。
       历史上这种组合的区域响应最乱，下面几条判断都留了余地。
     </p>
@@ -38,8 +38,8 @@
 
 <div class="wrap"><div class="foot" id="ftr"></div></div>
 
-<script src="assets/data.js?v=1214f"></script>
-<script src="assets/common.js?v=1214f"></script>
+<script src="assets/data.js?v=1217b"></script>
+<script src="assets/common.js?v=1217b"></script>
 <script>
 window.__pageInit = function () {
   const D = window.DATA, S = D.stats, M = D.meta, AG = D.agri, OL = D.outlook;
@@ -84,7 +84,7 @@ window.__pageInit = function () {
       p: `从 8 月到现在，周度距平连着 <b>${S.nino.weeks_above2}</b> 周在 +2.0℃ 以上。最近 8 周一直在
           +${S.nino.last8_min} 到 +${S.nino.last8_max}℃ 之间打转，10 月 ${S.nino.prev}℃、11 月 ${S.nino.latest}℃，
           基本原地没动。西风爆发也没再来一次，往上抬的劲用完了。`,
-      ev: `CPC 周度数据，到 11 月 25 日。现在只能说到顶，不能说在退——得连着四周掉到 +2.5℃ 以下，才算真拐头。`
+      ev: `CPC 周度数据，到 12 月 9 日。现在只能说到顶，不能说在退——得连着四周掉到 +2.5℃ 以下，才算真拐头。`
     },
     {
       t: `ONI 和 RONI 差 ${dif}℃，别拿一个当两个用`,
@@ -98,18 +98,18 @@ window.__pageInit = function () {
       t: 'PDO 冷得太久，老经验对不上',
       c: ['高', 'hi'],
       p: `PDO 已经连着 <b>${S.pdo.neg_months}</b> 个月是负的，最新 ${S.pdo.latest}。冷 PDO 会把厄尔尼诺给南方带来的雨往下压，
-          同时让北美西部更暖更干。这一版北美雨回到常年附近（${na.rain14}mm，距平 ${na.dep}%），
-          温度也基本打平，暖只在 12/21 一支脊（日均 6.8℃、+6.3℃），冷分了四段。`,
-      ev: `ERSSTv6，到 ${M.pdo_end}。北美四个样点未来 14 天均温距平 <b>+${na.ta}℃</b>，雨 <b>${na.rain14}mm</b>（常年 ${na.rain14c}mm），最大一场 12/24 的 5.6mm。`
+          同时让北美西部更暖更干。这一版北美雨又缩回偏少三成（${na.rain14}mm，距平 ${na.dep}%），但暖脊仍强——
+          12/19–22 四天把日均推到 9.7℃（+9.2℃），随后 12/24–25 骤降到 -4.3、-3.2℃。`,
+      ev: `ERSSTv6，到 ${M.pdo_end}。北美四个样点未来 14 天均温距平 <b>+${na.ta}℃</b>，雨 <b>${na.rain14}mm</b>（常年 ${na.rain14c}mm），最大一场 12/23 的 10.1mm。`
     },
     {
-      t: '北美雨回到常年附近；中国冷打底、中间只暖三天',
+      t: '北美雨缩回偏少三成；中国冷打底、回暖放到 12/22–25',
       c: ['中高', 'mid'],
-      p: `北美这两周不再是最干的区：雨 ${na.rain14}mm（常年 ${na.rain14c}mm），只少一成二，六天有雨、但 12/23–24 两天占五成四。
-          温度距平 +${na.ta}℃，冷分了四段（12/14–15、12/19、12/24–26），只有 12/21 一支 +6.3℃ 的暖脊。
-          中国反过来冷打底：12/19 的 -11.7℃（偏低 3.8℃）是谷底，12/22–24 才回到 +1.7/+1.4/+2.1℃，12/26–27 又跌到 -11.9、-12.4℃。
-          雨 ${cn.rain14}mm（常年 ${cn.rain14c}mm），只有 12/24 一场 1.7mm 的雪，补不上墒。`,
-      ev: `Open-Meteo 逐日预报，配 1991–2020 同期常年值，分区按样点平均，窗口 12/14–12/27，北美与南美末端缺一天（13 天）、其余四区满 14 天。逐日拆解在天气展望页。`
+      p: `北美这两周又转干：雨 ${na.rain14}mm（常年 ${na.rain14c}mm），少 31%，12/23 一天 10.1mm 占去八成三，伊利诺伊单点一天 29.0mm；
+          温度距平 +${na.ta}℃，12/19–22 四天 +3.8/+6.3/+9.2/+6.7℃，12/24–25 又掉到 -4.3、-3.2℃（偏低 2.5℃）。
+          中国反过来冷打底：12/19 的 -12.6℃（偏低 4.7℃）是前半段谷底，12/22–25 四天回到 +0.7/+3.2/+0.6/+2.0℃ 的距平，12/27 跌到 -15.2℃（偏低 5.5℃）。
+          雨 ${cn.rain14}mm（常年 ${cn.rain14c}mm）刚好持平，全是石河子与长春的雪，成不了雪盖。`,
+      ev: `Open-Meteo 逐日预报，配 1991–2020 同期常年值，分区按样点平均，窗口 12/17–12/30，北美与南美末端缺一天（13 天）、其余四区满 14 天。逐日拆解在天气展望页。`
     },
     {
       t: '今冬大概率偏暖，但这话现在说不硬',

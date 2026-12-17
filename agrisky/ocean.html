@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>海洋指数 · AgriSky 云稼</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"/>
-<link rel="stylesheet" href="assets/base.css?v=1214f"/>
+<link rel="stylesheet" href="assets/base.css?v=1217b"/>
 </head>
 <body>
 <div id="hdr"></div>
@@ -17,7 +17,7 @@
     <p class="lede">
       线型图是 2006 年以来的逐月序列，鼠标划过任意一张，六张图的游标会一起走，方便看同一时刻各个指数在做什么。
       季节图只画三条：1991–2020 的常年值、这 30 年里每个月的最高与最低，以及今年走到哪。
-      往下一组四区图专门对口径——同一个 Niño3.4，官方写 2.4、本页写 3.5，差在哪一块说明白。再往下两块看深层：热含量拆到经度带与深度剖面，环流拆成信风、Walker、SOI 和季风季降水。
+      往下一组四区图专门对口径——同一个 Niño3.4，官方写 2.5、本页写 3.6，差在哪一块说明白。再往下两块看深层：热含量拆到经度带与深度剖面，环流拆成信风、Walker、SOI 和季风季降水。
     </p>
   </div>
 
@@ -36,16 +36,16 @@
       <div class="cc">
         <div class="cc-top"><div>
           <div class="cc-name">Niño 四区海温距平演变</div>
-          <span class="cc-sub" id="n4-sub">CPC 周度绝对距平 · 近 52 周 · 四行共用一套纵轴 · 截至 2026-12-02</span>
+          <span class="cc-sub" id="n4-sub">CPC 周度绝对距平 · 近 52 周 · 四行共用一套纵轴 · 截至 2026-12-09</span>
         </div></div>
         <canvas id="n4cv" style="height:248px"></canvas>
         <div class="read">
-          一年前四区全是负的（2025-12-10：−0.3 / −0.8 / −0.7 / −0.3，拉尼娜尾声），现在梯度拉得很开：
-          东端 <b>Niño1+2 +6.4℃</b>、Niño3 +4.9℃、Niño3.4 +3.5℃，西端 Niño4 只剩 <b>+1.4℃</b>，
-          最东与最西差 5℃，是这一季最陡的一次。
-          近四周走法也分开了：1+2 从 5.4 连抬到 6.4、3 从 4.3 抬到 4.9，两个都是这 52 周的新高；
-          3.4 从 3.3 挪到 3.5；只有 Niño4 在 1.3–1.6 之间横了六周，本周还从 1.6 退到 1.4。
-          这种「东强西弱、西端先停」是<b>东太平洋型</b>暖事件走到成熟期的形态，正距平压在日界线以东，
+          一年前四区全是负的（2025-12-17：−0.3 / −0.7 / −0.9 / −0.5，拉尼娜尾声），现在梯度拉得很开：
+          东端 <b>Niño1+2 +6.4℃</b>、Niño3 +4.8℃、Niño3.4 +3.6℃，西端 Niño4 只剩 <b>+1.4℃</b>，
+          最东与最西差 5℃，仍是这一季最陡的一次。
+          但东端这周停住了：1+2 涨到 6.4 后连两周钉住，3 从 4.9 回落 0.1 到 4.8，
+          只有 3.4 从 3.5 再挪到 3.6、创近 52 周新高；Niño4 在 1.3–1.6 之间横了六周，本周仍 1.4。
+          这种「东强西弱、西端早停」是<b>东太平洋型</b>暖事件走到成熟期的形态，正距平压在日界线以东，
           对我国冬季风、菲律宾—印尼降水的传导比中太平洋型更直接；但这一季被冷 PDO 削了一层，
           与下方耦合判读里 PDO 判「不一致」是同一件事。
         </div>
@@ -54,7 +54,7 @@
       <div class="cc">
         <div class="cc-top"><div>
           <div class="cc-name">同一周，两套口径</div>
-          <span class="cc-sub" id="n4tab-sub">同一周（截至 2026-12-02）的两套算法</span>
+          <span class="cc-sub" id="n4tab-sub">同一周（截至 2026-12-09）的两套算法</span>
         </div></div>
         <table class="mini" style="margin-top:6px;line-height:1.55">
           <thead><tr>
@@ -63,8 +63,8 @@
           </tr></thead>
           <tbody>
             <tr><td>Niño 4</td><td class="num">0.0</td><td class="num">+1.4</td><td class="num">1.4</td></tr>
-            <tr><td>Niño 3.4</td><td class="num"><b>+2.4</b></td><td class="num"><b>+3.5</b></td><td class="num">1.1</td></tr>
-            <tr><td>Niño 3</td><td class="num">+4.0</td><td class="num">+4.9</td><td class="num">0.9</td></tr>
+            <tr><td>Niño 3.4</td><td class="num"><b>+2.5</b></td><td class="num"><b>+3.6</b></td><td class="num">1.1</td></tr>
+            <tr><td>Niño 3</td><td class="num">+3.9</td><td class="num">+4.8</td><td class="num">0.9</td></tr>
             <tr><td>Niño 1+2</td><td class="num">+5.8</td><td class="num">+6.4</td><td class="num">0.6</td></tr>
           </tbody>
         </table>
@@ -76,10 +76,10 @@
           两列差 0.6–1.4℃，量级正好是热带平均海温比常年高出的那一截（本季约 +1.0℃）——
           相对距平就是减掉这块全热带共同的增暖，只看「这一个区比热带整体多暖多少」。
           各区差不完全一样，是因为相对距平的常年基准自带一点区域差异，不是算错。
-          这也解释了为什么官方幻灯片同一周写 2.4、本页那条周度曲线写 3.5（12-02 周值）：<b>不是数据打架，是分母不同</b>。
+          这也解释了为什么官方幻灯片同一周写 2.5、本页那条周度曲线写 3.6（12-09 周值）：<b>不是数据打架，是分母不同</b>。
           判定用哪套：NOAA 正式判据 RONI 走相对口径（本页 <b>+2.15℃</b>，与官方图最接近）；
           绝对距平适合看物理量，蒸发、对流触发这些阈值都按绝对升温定。
-          WMO 12 月 3 日通报里的 3.7℃ 属于右边这一列（绝对、月均），跟这里的 3.5（绝对、周度）是同一条线，
+          WMO 12 月 3 日通报里的 3.7℃ 属于右边这一列（绝对、月均），跟这里的 3.6（绝对、周度）是同一条线，
           四个数字的对照在 <a href="reports.html">报告口径</a> 页。
         </div>
       </div>
@@ -271,8 +271,8 @@
 
 <div class="wrap"><div class="foot" id="ftr"></div></div>
 
-<script src="assets/data.js?v=1214f"></script>
-<script src="assets/common.js?v=1214f"></script>
+<script src="assets/data.js?v=1217b"></script>
+<script src="assets/common.js?v=1217b"></script>
 <script>
 window.__pageInit = function () {
   const D = window.DATA, OC = D.ocean, S = D.stats, M = D.meta, FC = D.fcst;
@@ -295,14 +295,14 @@ window.__pageInit = function () {
       <div class="k">OHC 300m · 燃料</div>
       <div class="v num">${fx(S.ohc.latest)}<small>℃</small></div>
       <div class="badge">近 12 月均值 ${fx(S.ohc.mean12)}</div>
-      <div class="t">次表层蓄热仍是正的，但 11 月核心区首次明显回落，供给端已在收窄</div>
+      <div class="t">次表层蓄热仍为正，11 月核心区较上月回落</div>
     </div>`;
 
   const LIST = [
     { key: 'nino', read: () => `连续 <b>${S.nino.weeks_above2}</b> 周 ≥ +2.0℃，近 8 周在 +${S.nino.last8_min}~+${S.nino.last8_max}℃ 盘整，<b>峰值已现、尚未回落</b>。` },
     { key: 'oni', read: () => `季度滑动后为 <b>${fx(S.oni.latest)}</b>，前值 ${fx(S.oni.prev)}；滑动平均抹平峰顶，因此比周度值低约 ${(S.nino.latest - S.oni.latest).toFixed(1)}℃，属正常。` },
     { key: 'pdo', read: () => `连续 <b class="cool">${S.pdo.neg_months}</b> 个月为负，近 12 月均值 ${S.pdo.mean12}，冷位相稳固，短期看不到转正迹象。` },
-    { key: 'nao', read: () => `8 月 ${S.nao.aug} 到 10 月 ${S.nao.latest}，两个月摆动 <b>${S.nao.swing} 个标准差</b>；3 月均值 ${S.nao.mean3}，仍是噪声而非信号。` },
+    { key: 'nao', read: () => `8 月 ${S.nao.aug} 到 ${+OC.nao.latest[0].slice(5, 7)} 月 ${S.nao.latest}，摆动 <b>${S.nao.swing} 个标准差</b>；3 月均值 ${S.nao.mean3}，仍是噪声而非信号。` },
     { key: 'iod', read: () => {
         const L = OC.iod.line.filter(x => x[1] !== null);
         const last = L[L.length - 1], yr = last[0].slice(0, 4);
@@ -559,8 +559,8 @@ window.__pageInit = function () {
   document.getElementById('sec-read').innerHTML = `
     东侧 140°–90°W、80–140m 的深红是东移下沉的暖水，核心色阶已顶到 <b>+12℃</b>；
     西侧 150°E–170°E、120–200m 的蓝色，是暖池被抽空后留下的冷水，核心到 <b>−8℃</b>。
-    一深一浅同时出现，说明暖水已经完成东移，眼下处在「热量到位、还在往表层放」的阶段——这也是 Niño1+2 还能往 +6.4℃ 抬的物理来源。
-    <span style="color:var(--ink-3)">图件为 NOAA/CPC 逐候滚动动画（近 16 个候），最新一候中心为 2026-12-04（图件 12-11 周五刷新，候值未再前移）。</span>`;
+    一深一浅同时出现，说明暖水已经完成东移，眼下处在「热量到位、还在往表层放」的阶段——这也是 Niño1+2 站上 +6.4℃ 的物理来源。
+    <span style="color:var(--ink-3)">图件为 NOAA/CPC 逐候滚动动画（近 16 个候），最新一候中心为 2026-12-09。</span>`;
 
   const lagDrop = (HT.lag.find(x => x[0] > HT.best_lag && x[1] < 0.5) || [HT.best_lag + 3])[0];
   document.getElementById('lag-read').innerHTML = `
