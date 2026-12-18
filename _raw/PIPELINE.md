@@ -234,3 +234,23 @@ python refresh.py all       # 全量（约 8–12 分钟，Open-Meteo 配额紧�
   `git fetch origin && git rebase origin/main`（未提交改动先 --autostash），data.js 冲突取本地。
   `_api_push.py` 前置 rebase 后照常可用。
 - 本地 09:00 自动化照旧跑（它还写文案），09:30 云端接力刷数据，时序正好错开。
+
+## 2026-12-18 补记：云端日刷首轮三连败三连修，第四轮全绿
+
+- **首败（超时被杀）**：`timeout-minutes: 50` 不够冷缓存跑 110 产区（恰好 50 分 15 秒被杀，
+  GitHub 把超时杀的任务标成 cancelled）。且 `actions/cache@v4` 只在任务正常结束的 post 阶段
+  存缓存——被杀时抓了 50 分钟的数据全丢。改成 `actions/cache/restore` + 紧跟管线的
+  `actions/cache/save`（`if: always()`），跑完就落袋。
+- **二败（gdd 爆 30 分钟单脚本超时）**：`fetch_gdd.py` 把「昨天」编进整段 URL，缓存 key 每天
+  全变，10 个点每天全量重拉 35 年序列（本地实测冷跑 23 分钟）；CI 上 archive API 限流直接
+  30 分钟超时。改成**锚点式两级抓取**：大段 1991→上月末（key 月内稳定，月切换才重拉一次）
+  + 当月小尾巴（逐日小请求），每天总流量从 10×35 年降到 10×半个月。
+- **三处兜底**：`refresh.py` 单脚本超时不再炸整条管线（记失败沿用旧产出）；`build_data.py`
+  容忍缺 `gdd.json`；工作流管线步骤退出码非零只发 `::warning`，数据照常提交部署——
+  无人值守的日刷宁可部署「其余数据新鲜」，不能整站停更。
+- **gdd.json 破例入仓**（`.gitignore` 加 `!_raw/gdd.json`，57KB）：CI 缓存被逐+抓取失败时的
+  静态兜底，前端积温板块不至于空白。
+- **并发组坑**：refresh.yml 与 pages.yml 原共用 `group: pages` + `cancel-in-progress`，
+  刷新窗口期内任何本地推送触发的部署会把一小时的刷新整个取消。refresh 改独立组。
+- 第四轮（12-18 00:41 bot 提交 a852596）：16 步全绿，历时 68 分钟（含 gdd 冷拉），
+  线上实况推进到 12-16、预报 12-17→12-30、版本戳 121800。
