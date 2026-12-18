@@ -94,25 +94,32 @@ git push
 
 仓库体积约 6 MB，绝大部分是 `agrisky/assets/img/` 里的机构图件。
 
-## 定时刷新已上云（2026-12-17 起）
+## 定时刷新已上云（2026-12-17 起，12-18 联调通过）
 
-`.github/workflows/refresh.yml`：**每天北京 09:30 + 每周四 17:00**（USDM 新一期后），
+`.github/workflows/refresh.yml`：**每天北京 09:33（主槽）+ 11:47（备槽）+ 周四 17:13**（USDM 后），
 GitHub Actions 服务器上跑 `python _raw/refresh.py all` → 逐日换 `?v=` 缓存戳 →
 提交推送（`github-actions[bot]`）→ 直接部署 Pages。**电脑关机也能更新数据层。**
 
-- 缓存接力：`_raw/cache*`、`_raw/*.txt`、`_raw/*.json` 走 `actions/cache`（key 前缀 `refresh-`），
-  首跑冷缓存慢、之后按日滚动恢复——不用把 22 MB 缓存提交进仓库；
-  缓存里带着原始序列，某个源当天挂了也能优雅降级（脚本保留旧文件）。
+- **cron 可靠性**：GitHub 高峰负载会延迟甚至整单丢弃 schedule（实测 09:30 槽被丢、
+  周四槽延迟 6.5h），所以主槽避开整点/半点、另加当日备槽；并发组 `refresh` +
+  `cancel-in-progress` 自动去重，两个槽都触发也只跑一次。真被全丢时手动补跑：
+  Actions 页面 `Daily Refresh` → Run workflow，或
+  `POST /repos/…/actions/workflows/refresh.yml/dispatches {"ref":"main"}`。
+- 缓存接力：`_raw/cache*`、`_raw/*.txt`、`_raw/*.json` 走 `actions/cache/restore+save`
+  （save 紧跟管线 + `if: always()`，任务被杀也能保住已抓数据；key 前缀 `refresh-`）。
+- 管线韧性：单个抓取脚本挂死/超时不炸整单（refresh.run 兜住、沿用旧产出），
+  工作流把非零退出降级为 `::warning` 照常提交部署——无人值守宁可部署「其余数据新鲜」。
+  **看「成功」别只看绿灯，要看 bot 提交里有没有 `agrisky/assets/data.js`**（12-18 之前
+  两轮绿灯其实都没刷成数据，根因是 build_data 依赖本地遗留的 monthly.json）。
 - 云端刷不了**正文解读**（口语化文案是本地会话写的），只会刷 data.js、图片与卡片动态判读；
   本地会话补完文案推送后，`pages.yml` 照常自动重建。
-- 手动补跑：Actions 页面 `Daily Refresh` → Run workflow，或
-  `POST /repos/…/actions/workflows/refresh.yml/dispatches {"ref":"main"}`。
 
 **本地推送的新规矩**：远端 `main` 每天会被云端日刷推进，本地会话推送前先
-`git fetch origin && git rebase origin/main`（工作区有未提交改动就先 `--autostash`），
-data.js 冲突时**以本地为准**（本地刚跑过 refresh，数据更新）；然后再走 `_api_push.py`。
-不 rebase 直接推会被拒（non-fast-forward）。本地早上 09:00 的自动化推送完就轮到 09:30 云端接力，
-正好各写各的、互不打架。
+`git fetch origin && git rebase origin/main -X theirs --autostash`（工作区有未提交改动）。
+rebase 语义里 **`-X theirs` = 冲突取本地**（正在重放的是本地提交）；云端工作流里的
+推送回退同样用 `-X theirs`（重放的是 bot 刚构建的新数据）。多个未推提交要**逐个顺序推**
+（`python _raw/_push_all.py`，base_tree 依赖父提交已在远端）。不 rebase 直接推会被拒
+（non-fast-forward）。本地早上 09:00 的自动化跑完就轮到 09:33 云端接力，各写各的。
 
 ## 常见问题
 
