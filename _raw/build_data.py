@@ -70,7 +70,10 @@ for g in G:
         'rain7c': sm(Pc, p7), 'rain7c2': sm(Pc, q7),
     })
 
-MON = json.load(open(os.path.join(HERE, 'monthly.json'), encoding='utf-8'))
+# monthly.json 是本地遗留中间产物（fetch_monthly.py 产，refresh 清单已不跑该脚本），
+# CI 上不存在；这里只取一个 src 展示字符串，缺了就用 monthly2 的 src 兜底。
+_monp = os.path.join(HERE, 'monthly.json')
+MON = json.load(open(_monp, encoding='utf-8')) if os.path.exists(_monp) else None
 MON2 = json.load(open(os.path.join(HERE, 'monthly2.json'), encoding='utf-8'))
 FC = json.load(open(os.path.join(HERE, 'fcst.json'), encoding='utf-8'))
 F15 = json.load(open(os.path.join(HERE, 'f15.json'), encoding='utf-8'))
@@ -109,7 +112,7 @@ if os.path.exists(_gddp):
 out['fcst'] = FC
 out['f15'] = F15['points']
 out['meta']['fcst_src'] = 'NOAA/CPC 官方 RONI 展望（分位数）'
-out['meta']['monthly_src'] = MON['src']
+out['meta']['monthly_src'] = (MON or MON2)['src']
 # 月度覆盖末月不再写死：优先用 monthly2.json 的 end，否则按各产区 last 的末个非空月推断
 _me = MON2.get('end')
 if not _me:
@@ -124,7 +127,7 @@ out['outlook'] = {'groups': groups, 'days': D['points'][0]['days'], 'past': D['p
 
 DR = json.load(open(os.path.join(HERE, 'drought.json'), encoding='utf-8'))
 out['drought'] = {'pts': DR['pts'], 'last': DR['last'], 'src': DR['src'], 'base': DR['base'],
-                  'usdm_date': '2026-12-08', 'usdm_img': 'assets/img/usdm_20261208.png'}
+                  'usdm_date': '2026-12-15', 'usdm_img': 'assets/img/usdm_20261215.png'}
 
 CY = json.load(open(os.path.join(HERE, 'city.json'), encoding='utf-8'))
 out['cities'] = {'list': CY['cities'], 'built': CY['built'], 'base': CY['base'],

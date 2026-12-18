@@ -110,7 +110,7 @@ jobs:
             echo "数据无变化，跳过提交"
           else
             git commit -m "data: 云端刷新 $(TZ=Asia/Shanghai date '+%F %R')"
-            git push || { sleep 10; git pull --rebase -X ours && git push; } || echo "::warning::推送失败（本地会话可能在并发推送），本次只部署不落库"
+            git push || { sleep 10; git pull --rebase -X theirs && git push; } || echo "::warning::推送失败（本地会话可能在并发推送），本次只部署不落库"
           fi
 
       - name: Configure Pages
