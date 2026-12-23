@@ -318,3 +318,7 @@ python refresh.py all       # 全量（约 8–12 分钟，Open-Meteo 配额紧�
   列表页 JS 动态加载自动抓取未通，改会话人工核对）。
 - **侦察中排除的路**：CWC rsms.cwc.gov.in 全站 401（网关拦境外）；data.gov.in、news.google.com
   本机网络不通；Bing News RSS 国内版重定向首页。PIB 内容页（PressReleasePage.aspx?PRID=）本身可抓。
+- **git 通道再断时**（12-23 schannel/CONNECT 502 双故障）：`_bridge_push.py`——diff 范围取共同祖先
+  a17ca11→本地 HEAD，blob 逐个上传，base_tree/parent 挂远端 main 当前 SHA（bot 链保留），
+  成功态 `d788754`。等 git fetch 恢复后 `git fetch && git reset --hard origin/main` 重同步
+  （bridge 提交与本地 SHA 不同，内容已一致）。注意用前先核远端 compare 确认 bot 无新增文件名。
