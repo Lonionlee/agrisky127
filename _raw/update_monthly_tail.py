@@ -69,22 +69,45 @@ def fetch(item):
         t, pr = p["T2M"].get(s), p["PRECTOTCORR"].get(s)
         a, b = p["GWETTOP"].get(s), p["GWETROOT"].get(s)
         out[m] = [round(t, 1) if ok(t) else None,
-                  round(pr * DAYS[m - 1], 1) if ok(pr) else None,
+                  None,  # 2026-12-23：月度接口当年 PRECTOTCORR 口径异常（放大5-10倍），降水一律走逐日聚合
                   round(a * 100, 1) if ok(a) else None,
                   round(b * 100, 1) if ok(b) else None]
     return k, out, None
 
 
+def era5_month_precip(lat, lon, month):
+    """当年月降水仲裁源：ERA5（Open-Meteo archive）。
+    2026-12-23 柔佛事故：POWER 当年降水格点活动性损坏——同点同日两次抓值差 12 倍、
+    日雨量出现 60-790mm 级荒谬值（ERA5 同期 392mm/月）。ERA5 为独立源、终版再分析，
+    柔佛 11 月仲裁 392 vs POWER 3717，数量级正确。"""
+    dim = DAYS[month - 1]
+    url = ("https://archive-api.open-meteo.com/v1/archive?latitude=%s&longitude=%s"
+           "&start_date=%d-%02d-01&end_date=%d-%02d-%02d&daily=precipitation_sum&timezone=auto"
+           % (lat, lon, YEAR, month, YEAR, month, dim))
+    tag = "e%d%02d_%.2f_%.2f" % (YEAR, month, round(lat, 2), round(lon, 2))
+    try:
+        d = get(url, tag)
+    except Exception as e:
+        print("  !! era5", lat, lon, month, e)
+        return None
+    vals = [v for v in (d.get("daily") or {}).get("precipitation_sum") or []
+            if v is not None]
+    if len(vals) < 28:
+        return None
+    return round(sum(vals), 1)
+
+
 def fetch_daily_month(lat, lon, month):
-    """用同源 MERRA-2 逐日格点聚合一个月；有效日少于 28 天则返回 None。"""
+    """温度/湿度：POWER 逐日聚合（2026 年未损坏，柔佛月温 28.0℃ 正常）；
+    降水：ERA5 逐日求和。有效日少于 28 天则对应位置 None，不猜。"""
     dim = DAYS[month - 1]
     url = ("https://power.larc.nasa.gov/api/temporal/daily/point?parameters="
            "T2M,PRECTOTCORR,GWETTOP,GWETROOT&community=AG&longitude=%s&latitude=%s"
            "&start=%d%02d01&end=%d%02d%02d&format=JSON"
            % (lon, lat, YEAR, month, YEAR, month, dim))
-    tag = "d%d%02d_%s_%.2f_%.2f" % (YEAR, month,
-                                    __import__("datetime").date.today().strftime("%Y%m%d"),
-                                    round(lat, 2), round(lon, 2))
+    tag = "d%d%02d_%.2f_%.2f" % (YEAR, month, round(lat, 2), round(lon, 2))
+    # 2026-12-23：key 去掉日期段——已结束月份的数据不变，缓存长期复用；
+    # 否则 110 产区 × 11 月每天全量重抓一遍。
     try:
         p = get(url, tag)["properties"]["parameter"]
     except Exception as e:
@@ -92,12 +115,12 @@ def fetch_daily_month(lat, lon, month):
         return None
     ok = lambda x: x is not None and x > -900
     t = [v for v in p["T2M"].values() if ok(v)]
-    pr = [v for v in p["PRECTOTCORR"].values() if ok(v)]
     a = [v for v in p["GWETTOP"].values() if ok(v)]
     b = [v for v in p["GWETROOT"].values() if ok(v)]
-    if len(t) < 28 or len(pr) < 28:
+    if len(t) < 28:
         return None
-    return [round(sum(t) / len(t), 1), round(sum(pr), 1),
+    psum = era5_month_precip(lat, lon, month)
+    return [round(sum(t) / len(t), 1), psum,
             round(sum(a) / len(a) * 100, 1) if a else None,
             round(sum(b) / len(b) * 100, 1) if b else None]
 
@@ -130,12 +153,14 @@ def main():
             else:
                 res[k] = mo
 
-    # 月度产品落后于逐日：月度没给的月份，用同源逐日聚合补
+    # 月度产品落后于逐日；且当年月度 PRECTOTCORR 口径异常（2026-12-23 柔佛 3717mm 事故）。
+    # 温度/湿度走月度接口，降水（含温度湿度全缺的月份）一律用同源逐日聚合重算。
     today = __import__("datetime").date.today()
     gaps = []
     for k in res:
         for m in range(1, today.month):
-            if not any(v is not None for v in res[k].get(m, [])):
+            row = res[k].get(m, [None] * 4)
+            if row[1] is None or not any(v is not None for v in row):
                 gaps.append((k, m))
     filled = 0
     if gaps:
@@ -157,6 +182,13 @@ def main():
         r = regs[k]
         for idx, key in enumerate(["t", "p", "sm10", "sm20"]):
             arr = r[key]["last"]
+            if idx == 1:
+                # 先清后填：POWER 当年降水不可信（活动性损坏），
+                # 一律先置 None，再由 ERA5 聚合值回填；ERA5 失败的月留空，绝不保留坏值。
+                for mm in range(12):
+                    if arr[mm] is not None:
+                        arr[mm] = None
+                        changed += 1
             for m, vals in mo.items():
                 v = vals[idx]
                 if v is None:
@@ -174,8 +206,8 @@ def main():
         return
     d["built"] = today.isoformat()
     d["end"] = "%d-%02d" % (YEAR, last_month)
-    d["tail_src"] = ("11 月起为 POWER MERRA-2 逐日格点聚合（月度产品未发布）"
-                     if last_month >= 11 else "POWER 月度产品")
+    d["tail_src"] = ("当年降水为 ERA5 逐日求和（POWER 当年格点活动性损坏，2026-12-23 柔佛 3717mm 事故后切换仲裁源）；"
+                     "温度/湿度来自 POWER 月度产品" if last_month >= 1 else "POWER 月度产品")
     json.dump(d, open(os.path.join(HERE, "monthly2.json"), "w"), ensure_ascii=False)
     print("written end =", d["end"])
 

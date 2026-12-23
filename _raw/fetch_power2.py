@@ -175,9 +175,14 @@ def monthly(lat, lon, tag):
         pr = p["PRECTOTCORR"].get(k)
         a = p["GWETTOP"].get(k)
         b = p["GWETROOT"].get(k)
+        # 2026-12-23：月度接口当年（进行中）的 PRECTOTCORR 口径异常（放大约5-10倍，
+        # 柔佛曾现 136mm/日）——当年降水一律置 None，由 update_monthly_tail 逐日聚合补。
+        # 历史年份（已结束）口径正常，27.92mm/日级别，照常使用。
+        _cury = __import__("datetime").date.today().year
+        pval = round(pr * DAYS[m - 1], 1) if (ok(pr) and y < _cury) else None
         out[(y, m)] = [
             round(t, 2) if ok(t) else None,
-            round(pr * DAYS[m - 1], 1) if ok(pr) else None,
+            pval,
             round(a * 100, 1) if ok(a) else None,
             round(b * 100, 1) if ok(b) else None,
         ]

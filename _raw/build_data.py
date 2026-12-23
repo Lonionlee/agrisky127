@@ -112,7 +112,11 @@ if os.path.exists(_gddp):
 out['fcst'] = FC
 out['f15'] = F15['points']
 out['meta']['fcst_src'] = 'NOAA/CPC 官方 RONI 展望（分位数）'
-out['meta']['monthly_src'] = (MON or MON2)['src']
+# 2026-12-23：当年降水切 ERA5（POWER 当年格点损坏），源标注带两段口径说明
+out['meta']['monthly_src'] = (MON or MON2).get('src', 'NASA POWER (MERRA-2)')
+_tail = MON2.get('tail_src')   # 尾段口径说明由 update_monthly_tail 写进 MON2
+if _tail:
+    out['meta']['monthly_src'] += '；当年降水为 ERA5 逐日求和（POWER 当年格点损坏，12-23 切换）'
 # 月度覆盖末月不再写死：优先用 monthly2.json 的 end，否则按各产区 last 的末个非空月推断
 _me = MON2.get('end')
 if not _me:

@@ -219,6 +219,27 @@ for s in RV.get('stations', []):
 else:
     if RV.get('stations'): rec('PASS', f"  河站域内（{len(RV['stations'])} 站）")
 
+# 110 产区月度序列：月降水 vs 常年（柔佛 3717mm 事故后新增的关卡）
+bad_seas, warn_seas, n_seas = 0, 0, 0
+for k, r in (DATA.get('seas') or {}).items():
+    p = r.get('p') or {}
+    t = r.get('t') or {}
+    for m in range(12):
+        cl, la = (p.get('clim') or [None]*12)[m], (p.get('last') or [None]*12)[m]
+        if isinstance(cl, (int, float)) and cl > 0 and isinstance(la, (int, float)) and la >= 0:
+            n_seas += 1
+            if la / cl > 6 and la - cl > 50: bad_seas += 1
+            elif la / cl > 4 and la - cl > 30: warn_seas += 1
+        tc, ta = (t.get('clim') or [None]*12)[m], (t.get('last') or [None]*12)[m]
+        if isinstance(ta, (int, float)) and not (-35 <= ta <= 45):
+            bad_seas += 1
+if bad_seas:
+    rec('FAIL', f'  月度序列越界 {bad_seas} 处（月降水超常年 6 倍或月温出 [-35,45]）')
+elif warn_seas:
+    rec('WARN', f'  月度序列 {warn_seas} 处月降水达常年 4-6 倍（极端事件或口径异常，留意）')
+else:
+    rec('PASS', f'  月度序列合理（{n_seas} 个产区·月，降水≤常年 4 倍、温度域内）')
+
 # ---------- 汇总与写回 ----------
 print('\n'.join(f'{lv} {tx}' for lv, tx in items))
 total = 3
