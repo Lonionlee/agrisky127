@@ -322,3 +322,12 @@ python refresh.py all       # 全量（约 8–12 分钟，Open-Meteo 配额紧�
   a17ca11→本地 HEAD，blob 逐个上传，base_tree/parent 挂远端 main 当前 SHA（bot 链保留），
   成功态 `d788754`。等 git fetch 恢复后 `git fetch && git reset --hard origin/main` 重同步
   （bridge 提交与本地 SHA 不同，内容已一致）。注意用前先核远端 compare 确认 bot 无新增文件名。
+
+## 2026-12-23 下线「报告口径」页
+
+- 用户决定整页删除：`agrisky/reports.html` 移除（五板块含抓取日历一并下线）。
+- 导航 `common.js` PAGES 删行；`index.html` 首页卡片数组删 05 行（4 张卡偶数布局正常）；
+  `knowledge.html` 阅读顺序 li 04「先去报告口径页核数」整条删；
+  `ocean.html` 四数字对照句尾链接摘除（正文逻辑保留）。
+- 此前 PIPELINE 里「reports.html 抓取日历加 07/08」的条目随之失效——INA 日更节奏已记录在
+  fetch_ina 链路条目内；印度 Rabi 周五发稿的核对惯例保留在会话人工流程里。
