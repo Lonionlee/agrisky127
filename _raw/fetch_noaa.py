@@ -33,8 +33,8 @@ def main():
     html = grab(BASE + 'fxus06.html').read().decode('utf-8', 'replace')
     txt = re.sub(r'<[^>]+>', ' ', html)
     txt = re.sub(r'[\u00a0\s]+', ' ', txt)
-    # 有效期有两种写法：跨月「Nov 30 - Dec 04, 2026」与同月省略「Dec 01 - 05, 2026」
-    m_v = re.search(r'Valid:\s*([A-Z][a-z]{2} \d{1,2} - (?:[A-Z][a-z]{2} )?\d{1,2}, \d{4})\s*\(6-10 Day', txt)
+    # 有效期有三种写法：跨年「Dec 28, 2026 - Jan 01, 2027」、跨月「Nov 30 - Dec 04, 2026」、同月省略「Dec 01 - 05, 2026」
+    m_v = re.search(r'Valid:\s*([A-Z][a-z]{2} \d{1,2}(?:, \d{4})? - (?:[A-Z][a-z]{2} )?\d{1,2}, \d{4})\s*\(6-10 Day', txt)
     m_i = re.search(r'Issued:\s*([A-Z][a-z]{2} \d{1,2}, \d{4})', txt)
     if not (m_v and m_i):
         print('FAIL 解析不到 6-10 天的 Valid/Issued，放弃（不覆盖旧图）')
@@ -62,12 +62,12 @@ def main():
     mm = {'Jan': 1, 'Feb': 2, 'Mar': 3, 'Apr': 4, 'May': 5, 'Jun': 6,
           'Jul': 7, 'Aug': 8, 'Sep': 9, 'Oct': 10, 'Nov': 11, 'Dec': 12}
     # 有效期有两种写法：跨月「Nov 30 - Dec 04, 2026」与同月省略「Dec 01 - 05, 2026」
-    mv = re.match(r'([A-Z][a-z]{2}) (\d{1,2}) - (?:([A-Z][a-z]{2}) )?(\d{1,2}), (\d{4})$', valid.strip())
+    mv = re.match(r'([A-Z][a-z]{2}) (\d{1,2})(?:, \d{4})? - (?:([A-Z][a-z]{2}) )?(\d{1,2}), (\d{4})$', valid.strip())
     if not mv:
         print(f'FAIL 有效期格式不认识：{valid}')
         return 1
     m1, dd1, m2, dd2 = mv.group(1), mv.group(2), mv.group(3) or mv.group(1), mv.group(4)
-    vmd = f'{mm[m1]}/{int(dd1):02d}–{mm[m2]}/{int(dd2):02d}'
+    vmd = f'{mm[m1]:02d}/{int(dd1):02d}–{mm[m2]:02d}/{int(dd2):02d}'
     im_ = issue.replace(',', '').split()
     issue_md = f'{mm[im_[0]]}/{int(im_[1]):02d}'
 

@@ -133,6 +133,21 @@ CY = json.load(open(os.path.join(HERE, 'city.json'), encoding='utf-8'))
 out['cities'] = {'list': CY['cities'], 'built': CY['built'], 'base': CY['base'],
                  'src_t': CY['src_t'], 'src_f': CY['src_f']}
 
+# 巴拉那河水位（INA 日更）。ina.json 缺失（如 CI 冷启动且 fetch_ina 挂掉）时跳过，
+# 页面河运板块沿用前端旧值；序列太长会撑爆 data.js，只带末 92 天（约 3 个月）进页面
+_inap = os.path.join(HERE, 'ina.json')
+if os.path.exists(_inap):
+    INA = json.load(open(_inap, encoding='utf-8'))
+    keep = []
+    for s in INA['series']:
+        keep.append({'name': s['name'], 'alerta': s['alerta'], 'evac': s['evac'],
+                     'pts': s['pts'][-92:]})
+    _in_last = max(s['pts'][-1][0] for s in INA['series'])
+    _in_meta = {'src': INA['src'], 'url': INA['url'], 'last': _in_last,
+                'n_st': len(INA['stations'])}
+    out['rivers'] = {'meta': _in_meta, 'series': keep,
+                     'stations': INA['stations']}
+
 js = 'window.DATA = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n'
 open(os.path.join(HERE, '..', 'agrisky', 'assets', 'data.js'), 'w', encoding='utf-8').write(js)
 

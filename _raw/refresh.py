@@ -194,6 +194,7 @@ def main():
         run('fetch_drought.py', '干旱百分位')
         run('fetch_city.py', '5 城气温 + 15 天')
         run('update_city_tail.py', '5 城月度尾段补到最新')
+        run('fetch_ina.py', '巴拉那河 21 站水位 + 5 站序列（INA 日更）')
         run('parse.py', 'agri 块写入 panel.json（data.js 的 agri 取自这里）')
 
     log.append('---- 构建 ----')
