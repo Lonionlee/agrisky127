@@ -331,3 +331,20 @@ python refresh.py all       # 全量（约 8–12 分钟，Open-Meteo 配额紧�
   `ocean.html` 四数字对照句尾链接摘除（正文逻辑保留）。
 - 此前 PIPELINE 里「reports.html 抓取日历加 07/08」的条目随之失效——INA 日更节奏已记录在
   fetch_ina 链路条目内；印度 Rabi 周五发稿的核对惯例保留在会话人工流程里。
+
+## 2026-12-23 三道数据校准（verify_data.py，更新流程固定关卡）
+
+用户要求「更新的时候做 3 次数据校准」。实现为 `_raw/verify_data.py`，挂在
+refresh.py 的 build() 里（build_data 之后、_smoke 之前），本地与云端 CI 同一生效。
+
+- **校准一 · 跨源一致性**：Niño3.4/ONI/RONI 三口径同号+极差≤1.5℃、两套分级差≤1 档、
+  SOI 与强 Niño3.4 反相、Rosario 站表 valor vs 序列末点差≤0.3m（INA 双接口互证）、
+  区域 obs_end 与汇总戳一致。
+- **校准二 · 新鲜度**：built/obs_end/fcst_start/fcst_end/河水/USDM 按日判，月索引按月判
+  （ONI/SOI 容忍 4 个月滞后；drought.last 是'YYYY-MM'月份口径别当日期解析）。
+- **校准三 · 物理合理性**：stats 全套数值域（nino±6、soi±50…）+ 相邻期跳变（nino≤1.2、
+  nao≤3.5…）+ 产区距平域 + 干旱百分位 [0,100] + 河站 0<valor<40。
+- **定级**：PASS / WARN（超经验带宽，记观察）/ FAIL（exit 1 → refresh failed 列表 → CI ::warning，
+  数据照常部署但 meta.audit 带 FAIL 标记上线，页面控制台 window.DATA.meta.audit 可查）。
+- 阈值刻意从宽：宁可少报 FAIL 也不把正常波动标成事故（绿灯陷阱的反面教训）。
+- 当前基线：3/3 道 PASS（唯一常驻 WARN 是清晨构建的 built=昨天）。

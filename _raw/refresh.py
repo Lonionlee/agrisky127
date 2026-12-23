@@ -86,6 +86,8 @@ def merge_agri():
 def build():
     ok = run('build_data.py', '合并为 data.js')
     if ok:
+        # 三道数据校准（跨源一致性/新鲜度/物理合理性），FAIL 会进 failed 列表 → CI 可见
+        run('verify_data.py', '三道数据校准 + 写回 meta.audit')
         p = subprocess.run(['node', '_smoke.js'], cwd=HERE, capture_output=True, text=True,
                            encoding='utf-8', errors='replace', timeout=180)
         out = (p.stdout or '').strip()
