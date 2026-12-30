@@ -72,6 +72,8 @@ def main():
     if new != src:
         open(p, 'w', encoding='utf-8').write(new)
         print(f'    build_data.py 已指向 {day.isoformat()}')
+    elif f"'usdm_date': '{day.isoformat()}'" in src:
+        print(f'    build_data.py 已是 {day.isoformat()}，无需改动')
     else:
         print('    build_data.py 未匹配到 usdm 字段，需手工确认')
     return 0

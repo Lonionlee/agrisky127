@@ -195,7 +195,13 @@ bad_ag = 0
 for r in (DATA.get('agri') or {}).get('regions', []):
     ta, pa, fta = r.get('ta'), r.get('pa'), r.get('fta')
     if isinstance(ta, (int, float)) and abs(ta) > 25: bad_ag += 1
-    if isinstance(pa, (int, float)) and not (-100 <= pa <= 400): bad_ag += 1
+    if isinstance(pa, (int, float)) and pa < -100: bad_ag += 1
+    if isinstance(pa, (int, float)) and pa > 400:
+        # 小基数站点（如那空沙旺 30 天常年仅 8mm）百分比天然放大：
+        # 绝对距平不足 50mm 的按物理合理放行，只有量级也异常才算越界
+        pv, pc = r.get('p'), r.get('p_clim')
+        small = isinstance(pv, (int, float)) and isinstance(pc, (int, float)) and abs(pv - pc) < 50
+        if not small: bad_ag += 1
     if isinstance(fta, (int, float)) and abs(fta) > 25: bad_ag += 1
 if bad_ag:
     rec('FAIL', f'  产区距平越界 {bad_ag} 处（|ta/fta|>25℃ 或 pa 出 [-100,400]%）')

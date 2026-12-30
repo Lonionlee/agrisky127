@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>海洋指数 · AgriSky 云稼</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml"/>
-<link rel="stylesheet" href="assets/base.css?v=122919"/>
+<link rel="stylesheet" href="assets/base.css?v=1230a"/>
 </head>
 <body>
 <div id="hdr"></div>
@@ -17,7 +17,7 @@
     <p class="lede">
       线型图是 2006 年以来的逐月序列，鼠标划过任意一张，六张图的游标会一起走，方便看同一时刻各个指数在做什么。
       季节图只画三条：1991–2020 的常年值、这 30 年里每个月的最高与最低，以及今年走到哪。
-      往下一组四区图专门对口径——同一个 Niño3.4，官方写 2.5、本页写 3.6，差在哪一块说明白。再往下两块看深层：热含量拆到经度带与深度剖面，环流拆成信风、Walker、SOI 和季风季降水。
+      往下一组四区图专门对口径——同一个 Niño3.4，官方写 2.6、本页写 3.6，差在哪一块说明白。再往下两块看深层：热含量拆到经度带与深度剖面，环流拆成信风、Walker、SOI 和季风季降水。
     </p>
   </div>
 
@@ -36,15 +36,15 @@
       <div class="cc">
         <div class="cc-top"><div>
           <div class="cc-name">Niño 四区海温距平演变</div>
-          <span class="cc-sub" id="n4-sub">CPC 周度绝对距平 · 近 52 周 · 四行共用一套纵轴 · 截至 2026-12-09</span>
+          <span class="cc-sub" id="n4-sub">CPC 周度绝对距平 · 近 52 周 · 四行共用一套纵轴 · 截至 2026-12-16</span>
         </div></div>
         <canvas id="n4cv" style="height:248px"></canvas>
         <div class="read">
-          一年前四区全是负的（2025-12-17：−0.3 / −0.7 / −0.9 / −0.5，拉尼娜尾声），现在梯度拉得很开：
-          东端 <b>Niño1+2 +6.4℃</b>、Niño3 +4.8℃、Niño3.4 +3.6℃，西端 Niño4 只剩 <b>+1.4℃</b>，
-          最东与最西差 5℃，仍是这一季最陡的一次。
-          但东端这周停住了：1+2 涨到 6.4 后连两周钉住，3 从 4.9 回落 0.1 到 4.8，
-          只有 3.4 从 3.5 再挪到 3.6、创近 52 周新高；Niño4 在 1.3–1.6 之间横了六周，本周仍 1.4。
+          一年前四区全是负的（2025-12-24：−0.4 / −0.7 / −0.7 / −0.3，拉尼娜尾声），现在梯度拉得很开：
+          东端 <b>Niño1+2 +6.0℃</b>、Niño3 +4.9℃、Niño3.4 +3.6℃，西端 Niño4 只剩 <b>+1.4℃</b>，
+          最东与最西差 4.6℃，仍是这一季最陡的一档。
+          但东端这周开始回头：1+2 从 6.4 的高位回落 0.4 到 6.0，3 从 4.8 回升 0.1 到 4.9、追平 12-02 的 52 周高点，
+          3.4 站上 3.6 后连两周守住 52 周新高；Niño4 在 1.3–1.5 之间横了六周，本周仍 1.4。
           这种「东强西弱、西端早停」是<b>东太平洋型</b>暖事件走到成熟期的形态，正距平压在日界线以东，
           对我国冬季风、菲律宾—印尼降水的传导比中太平洋型更直接；但这一季被冷 PDO 削了一层，
           与下方耦合判读里 PDO 判「不一致」是同一件事。
@@ -54,7 +54,7 @@
       <div class="cc">
         <div class="cc-top"><div>
           <div class="cc-name">同一周，两套口径</div>
-          <span class="cc-sub" id="n4tab-sub">同一周（截至 2026-12-09）的两套算法</span>
+          <span class="cc-sub" id="n4tab-sub">同一周（截至 2026-12-16）的两套算法</span>
         </div></div>
         <table class="mini" style="margin-top:6px;line-height:1.55">
           <thead><tr>
@@ -63,9 +63,9 @@
           </tr></thead>
           <tbody>
             <tr><td>Niño 4</td><td class="num">0.0</td><td class="num">+1.4</td><td class="num">1.4</td></tr>
-            <tr><td>Niño 3.4</td><td class="num"><b>+2.5</b></td><td class="num"><b>+3.6</b></td><td class="num">1.1</td></tr>
-            <tr><td>Niño 3</td><td class="num">+3.9</td><td class="num">+4.8</td><td class="num">0.9</td></tr>
-            <tr><td>Niño 1+2</td><td class="num">+5.8</td><td class="num">+6.4</td><td class="num">0.6</td></tr>
+            <tr><td>Niño 3.4</td><td class="num"><b>+2.6</b></td><td class="num"><b>+3.6</b></td><td class="num">1.0</td></tr>
+            <tr><td>Niño 3</td><td class="num">+4.1</td><td class="num">+4.9</td><td class="num">0.8</td></tr>
+            <tr><td>Niño 1+2</td><td class="num">+5.3</td><td class="num">+6.0</td><td class="num">0.7</td></tr>
           </tbody>
         </table>
         <p class="note">
@@ -73,10 +73,10 @@
           讲东太比常年高多少、会不会压住对流，用绝对距平。两套混着讲，最容易被同行问住。
         </p>
         <div class="read" style="margin-top:14px">
-          两列差 0.6–1.4℃，量级正好是热带平均海温比常年高出的那一截（本季约 +1.0℃）——
+          两列差 0.7–1.4℃，量级正好是热带平均海温比常年高出的那一截（本季约 +1.0℃）——
           相对距平就是减掉这块全热带共同的增暖，只看「这一个区比热带整体多暖多少」。
           各区差不完全一样，是因为相对距平的常年基准自带一点区域差异，不是算错。
-          这也解释了为什么官方幻灯片同一周写 2.5、本页那条周度曲线写 3.6（12-09 周值）：<b>不是数据打架，是分母不同</b>。
+          这也解释了为什么官方幻灯片同一周写 2.6、本页那条周度曲线写 3.6（12-16 周值）：<b>不是数据打架，是分母不同</b>。
           判定用哪套：NOAA 正式判据 RONI 走相对口径（本页 <b>+2.15℃</b>，与官方图最接近）；
           绝对距平适合看物理量，蒸发、对流触发这些阈值都按绝对升温定。
           WMO 12 月 3 日通报里的 3.7℃ 属于右边这一列（绝对、月均），跟这里的 3.6（绝对、周度）是同一条线。
@@ -270,8 +270,8 @@
 
 <div class="wrap"><div class="foot" id="ftr"></div></div>
 
-<script src="assets/data.js?v=122919"></script>
-<script src="assets/common.js?v=122919"></script>
+<script src="assets/data.js?v=1230a"></script>
+<script src="assets/common.js?v=1230a"></script>
 <script>
 window.__pageInit = function () {
   const D = window.DATA, OC = D.ocean, S = D.stats, M = D.meta, FC = D.fcst;
@@ -556,10 +556,10 @@ window.__pageInit = function () {
     说明次表层的补给开始跟不上表层放热。`;
 
   document.getElementById('sec-read').innerHTML = `
-    东侧 140°–90°W、80–140m 的深红是东移下沉的暖水，核心色阶已顶到 <b>+12℃</b>；
-    西侧 150°E–170°E、120–200m 的蓝色，是暖池被抽空后留下的冷水，核心到 <b>−8℃</b>。
-    一深一浅同时出现，说明暖水已经完成东移，眼下处在「热量到位、还在往表层放」的阶段——这也是 Niño1+2 站上 +6.4℃ 的物理来源。
-    <span style="color:var(--ink-3)">图件为 NOAA/CPC 逐候滚动动画（近 16 个候），最新一候中心为 2026-12-09。</span>`;
+    东侧 130°–90°W、50–110m 的深红是东移下沉的暖水，核心在 95°W 附近、色阶顶到 <b>+12℃</b> 以上；
+    中西太 140°E–150°W、70–170m 的蓝色，是暖池被抽空后留下的冷水，核心在 160°W 附近、低于 <b>−6℃</b>。
+    一深一浅同时出现，说明暖水已经完成东移，眼下处在「热量到位、还在往表层放」的阶段——这也是 Niño1+2 仍高达 +6.0℃ 的物理来源。
+    <span style="color:var(--ink-3)">图件为 NOAA/CPC 逐候滚动动画（近 16 个候），最新一候中心为 2026-12-19。</span>`;
 
   const lagDrop = (HT.lag.find(x => x[0] > HT.best_lag && x[1] < 0.5) || [HT.best_lag + 3])[0];
   document.getElementById('lag-read').innerHTML = `
@@ -637,10 +637,10 @@ window.__pageInit = function () {
   const epPrev = CIR.epac.line[CIR.epac.line.length - 2];
   document.getElementById('wind-read').innerHTML = `
     ${mLab(CIR.epac.latest[0])}东太 <b>${fx(S.epac.latest, 1)}</b>，同月常年 ${fx(S.epac.clim, 1)}；西太 ${fx(S.wpac.latest, 1)}，常年 ${fx(S.wpac.clim, 1)}。
-    两边都掉到常年以下，东太差得更多。信风一弱，暖水就往东走，这是上面那层热含量能堆到 180°–100°W 的直接原因。
+    两边都还在常年以下，东太差得更多。信风一弱，暖水就往东走，这是上面那层热含量能堆到 180°–100°W 的直接原因。
     ${mLab(epPrev[0])}东太 ${fx(epPrev[1], 1)} m/s，${mLab(CIR.epac.latest[0])}${S.epac.latest >= epPrev[1] ? '回到' : '再掉到'} ${fx(S.epac.latest, 1)}——
     ${S.epac.latest >= epPrev[1]
-      ? `一个月回升 ${(S.epac.latest - epPrev[1]).toFixed(1)} m/s，但只有常年 ${fx(S.epac.clim, 1)} 的三分之一，谈不上恢复。`
+      ? `一个月回升 ${(S.epac.latest - epPrev[1]).toFixed(1)} m/s，但只有常年 ${fx(S.epac.clim, 1)} 的四成不到，谈不上恢复。`
       : `一个月又弱了 ${Math.abs(epPrev[1] - S.epac.latest).toFixed(1)} m/s，谈不上恢复。`}`;
 
   const wkLow = WK.line.slice(-12).reduce((a, b) => b[1] < a[1] ? b : a);
@@ -687,7 +687,10 @@ window.__pageInit = function () {
     ['RONI', fx(S.roni.latest) + '℃', '≥ +2.0℃ 为超强', '一致', '扣除增暖趋势后的真实强度，本月也已越过超强阈值'],
     ['PDO', fx(S.pdo.latest), '应为正位相（暖）', '不一致', '冷背景削弱东亚响应、放大北美暖干'],
     ['NAO', fx(S.nao.latest), '无稳定约束', '中性', `月际摆动 ${S.nao.swing}σ，本月正位相不足以定性`],
-    ['IOD DMI', fx(S.iod.latest), '易出现正偶极子', '一致', `正 IOD 事件进行中：${iodPk[0].slice(5)} 月见顶 ${fx(iodPk[1])} 后回落，已连续 ${iodStreak} 个月越过 +0.4；截至 ${S.iod.end}（BoM 周值月均）`],
+    ['IOD DMI', fx(S.iod.latest), '易出现正偶极子', S.iod.latest >= 0.4 ? '一致' : '中性',
+      S.iod.latest >= 0.4
+        ? `正 IOD 事件进行中：${iodPk[0].slice(5)} 月见顶 ${fx(iodPk[1])} 后回落，已连续 ${iodStreak} 个月越过 +0.4；截至 ${S.iod.end}（BoM 周值月均）`
+        : `已从 ${iodPk[0].slice(5)} 月峰顶 ${fx(iodPk[1])} 回落至 ±0.4 中性区间（截至 ${S.iod.end}，BoM 周值月均），正偶极子对季风的额外压制正在退场`],
     ['OHC 300m', fx(S.ohc.latest) + '℃', '偏高，蓄热充足', '一致', '次表层仍有热量供应，事件不至于快速崩塌'],
     ['信风 850hPa', `东 ${fx(S.epac.latest, 1)}<br/>西 ${fx(S.wpac.latest, 1)}`, '两区同时转西风异常', '一致', '东太弱得更多，是暖水东移的直接推手'],
     ['Walker 环流', fx(S.walker.latest) + 'σ', '应为塌陷（≤ −1σ）', '一致', '大气端已经跟上，不是单边加热'],
